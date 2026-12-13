@@ -1,0 +1,13 @@
+004187F0 56                 push esi
+004187F1 8bf1               mov esi, ecx
+004187F3 e818000000         call 0x418810
+004187F8 f644240801         test byte ptr [esp + 8], 1
+004187FD 7409               je 0x418808
+004187FF 56                 push esi
+00418800 e8b9af1f00         call 0x6137be
+00418805 83c404             add esp, 4
+00418808 8bc6               mov eax, esi
+0041880A 5e                 pop esi
+0041880B c20400             ret 4
+0041880E 90                 nop
+0041880F 90                 nop

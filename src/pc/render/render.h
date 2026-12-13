@@ -104,36 +104,72 @@ static_assert(offsetof(BlendGroup, layerRows) == 0x08);
 static_assert(offsetof(BlendGroup, activeLayers) == 0x84);
 static_assert(sizeof(BlendGroup) == 0xa4);
 
+// Layout verified from 0x004187F0 and 0x00418810. The vtable slot is
+// restored explicitly because the target scalar destructor writes 0x00635F84
+// before running the destruction sequence.
 struct RenderManager {
-    std::uint8_t padding000[0x14];
+    void *vtablePointer;
+    std::uint8_t padding004[0x14 - 0x04];
     std::uint32_t terrainWidth;
     std::uint32_t terrainHeight;
-    std::uint8_t padding1c[4];
+    std::uint8_t padding1c[0x20 - 0x1c];
     const void *primaryRenderTarget;
 
     std::uint8_t padding024[0x110 - 0x24];
     RenderSupportObject *renderSupportObject;
-    std::uint8_t padding114[0x198 - 0x114];
+    std::uint8_t padding114[0x15c - 0x114];
+
+    // 0x00418A10 stores a stock GDI object, a created pen, a helper result,
+    // and the dynamic SLP constructed from g_wtr.slp.
+    void *stockGdiObject;
+    void *createdPen;
+    void *resource0164;
+    DynamicSlp *waterAnimationSlp;
+    std::uint8_t padding16c[0x18c - 0x16c];
+
+    // 0x00418810 destroys these three objects through 0x004D70F0 and then
+    // releases their storage through 0x006137BE.
+    void *ownedObject018c;
+    void *ownedObject0190;
+    void *ownedObject0194;
     void *tileEdgeData;
     void *blockEdgeData;
     std::uint8_t padding1a0[0x1b4 - 0x1a0];
     std::uint8_t edgeTransitionTable[0x100];
-    std::uint8_t padding2b4[0x2e4 - 0x2b4];
+    std::uint8_t padding2b4[0x2dc - 0x2b4];
+
+    void *release02dc;
+    std::uint8_t padding2e0[0x2e4 - 0x2e0];
 
     std::uint32_t terrainField2E4;
     std::uint32_t terrainField2E8;
+    std::uint8_t padding2ec[0x2f0 - 0x2ec];
 
-    std::uint8_t padding2ec[0x338 - 0x2ec];
+    void *release02f0;
+    std::uint8_t padding2f4[0x310 - 0x2f4];
+
+    // 0x00418A10 allocates five arrays as calloc(0x40, 0x14), and
+    // 0x00418810 releases all five through 0x006139B4.
+    void *allocatedArrays310[5];
+    std::uint8_t padding324[0x338 - 0x324];
+
     std::uint32_t fullMapMode;
     GraphicSurface *fullMapSurface;
     const RenderDimensions *dimensions;
     GraphicSurface *terrainSurface;
+    std::uint8_t padding348[0x34c - 0x348];
+    void *release034c;
+    std::uint8_t padding350[0x354 - 0x350];
 
-    std::uint8_t padding348[0x354 - 0x348];
     TerrainLayer *terrainLayerPrimary;
     TerrainLayer *terrainLayerSecondary;
+    std::uint8_t padding35c[0x374 - 0x35c];
 
-    std::uint8_t padding35c[0x384 - 0x35c];
+    // 0x00421D00 drains this singly linked chain and clears the head field.
+    void *nodeChain374;
+    void *release378;
+    std::uint8_t padding37c[0x384 - 0x37c];
+
     void *viewIcmMaps[10];
     void *terrainTemplates[17];
     void *filterMapBlocks[17];
@@ -148,6 +184,9 @@ struct RenderManager {
     std::uint8_t (*blendCombinationTable)[4];
     DynamicSlp *renderAssetObject;
 
+    void Destroy();
+    RenderManager *DeletingDestroy(std::uint32_t flags);
+
     void SetFullMapMode(std::uint32_t mode);
     const void *GetActiveRenderTarget() const;
 
@@ -161,21 +200,33 @@ struct RenderManager {
     void ReleaseTerrainBuffer();
 };
 
-static_assert(offsetof(RenderManager, terrainWidth) == 0x14);
+static_assert(offsetof(RenderManager, vtablePointer) == 0x000);
+static_assert(offsetof(RenderManager, terrainWidth) == 0x014);
 static_assert(offsetof(RenderManager, renderSupportObject) == 0x110);
-static_assert(offsetof(RenderManager, terrainHeight) == 0x18);
-static_assert(offsetof(RenderManager, primaryRenderTarget) == 0x20);
+static_assert(offsetof(RenderManager, stockGdiObject) == 0x15c);
+static_assert(offsetof(RenderManager, createdPen) == 0x160);
+static_assert(offsetof(RenderManager, resource0164) == 0x164);
+static_assert(offsetof(RenderManager, waterAnimationSlp) == 0x168);
+static_assert(offsetof(RenderManager, ownedObject018c) == 0x18c);
+static_assert(offsetof(RenderManager, ownedObject0190) == 0x190);
+static_assert(offsetof(RenderManager, ownedObject0194) == 0x194);
+static_assert(offsetof(RenderManager, tileEdgeData) == 0x198);
+static_assert(offsetof(RenderManager, blockEdgeData) == 0x19c);
+static_assert(offsetof(RenderManager, edgeTransitionTable) == 0x1b4);
+static_assert(offsetof(RenderManager, release02dc) == 0x2dc);
 static_assert(offsetof(RenderManager, terrainField2E4) == 0x2e4);
 static_assert(offsetof(RenderManager, terrainField2E8) == 0x2e8);
+static_assert(offsetof(RenderManager, release02f0) == 0x2f0);
+static_assert(offsetof(RenderManager, allocatedArrays310) == 0x310);
 static_assert(offsetof(RenderManager, fullMapMode) == 0x338);
 static_assert(offsetof(RenderManager, fullMapSurface) == 0x33c);
 static_assert(offsetof(RenderManager, dimensions) == 0x340);
 static_assert(offsetof(RenderManager, terrainSurface) == 0x344);
+static_assert(offsetof(RenderManager, release034c) == 0x34c);
 static_assert(offsetof(RenderManager, terrainLayerPrimary) == 0x354);
 static_assert(offsetof(RenderManager, terrainLayerSecondary) == 0x358);
-static_assert(offsetof(RenderManager, tileEdgeData) == 0x198);
-static_assert(offsetof(RenderManager, blockEdgeData) == 0x19c);
-static_assert(offsetof(RenderManager, edgeTransitionTable) == 0x1b4);
+static_assert(offsetof(RenderManager, nodeChain374) == 0x374);
+static_assert(offsetof(RenderManager, release378) == 0x378);
 static_assert(offsetof(RenderManager, viewIcmMaps) == 0x384);
 static_assert(offsetof(RenderManager, terrainTemplates) == 0x3ac);
 static_assert(offsetof(RenderManager, filterMapBlocks) == 0x3f0);
@@ -188,6 +239,7 @@ static_assert(offsetof(RenderManager, blendMaskTable) == 0xbe8);
 static_assert(offsetof(RenderManager, blendCombinationTable) == 0xbec);
 static_assert(offsetof(RenderManager, renderAssetObject) == 0xbf0);
 static_assert(sizeof(RenderManager) >= 0xbf4);
+
 
 } // namespace aoe2::pc
 

@@ -188,6 +188,12 @@ configure_reconstruction_target(aoe2_pc_memory_helper_test)
 target_link_libraries(aoe2_pc_memory_helper_test PRIVATE aoe2_pc_promoted)
 add_test(NAME aoe2_pc_memory_helper_tests COMMAND aoe2_pc_memory_helper_test)
 
+add_executable(aoe2_pc_render_manager_destroy_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/render/pc_render_manager_destroy_test.cpp")
+configure_reconstruction_target(aoe2_pc_render_manager_destroy_test)
+target_link_libraries(aoe2_pc_render_manager_destroy_test PRIVATE aoe2_pc_promoted)
+add_test(NAME aoe2_pc_render_manager_destroy_tests COMMAND aoe2_pc_render_manager_destroy_test)
+
 if(AOE2_BUILD_NATIVE_TESTS AND TEST_SOURCES)
     add_library(aoe2_native_test_corpus OBJECT ${TEST_SOURCES})
     configure_reconstruction_target(aoe2_native_test_corpus)

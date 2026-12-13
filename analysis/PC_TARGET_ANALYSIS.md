@@ -70,25 +70,28 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. The clean Ninja graph executed 1,243 build edges. It
-compiled 1,185 production reconstruction translation units and 22 recovered
-and PC-native test translation units. The 22 test units comprise 14 recovered
-native tests and eight modern PC-native behavior tests. The main output is
+for x86 and CMake 4.2.3. The clean Ninja graph executed 1,250 build edges. It
+compiled 1,187 production reconstruction translation units and 23 recovered
+and PC-native test translation units. The 23 test units comprise 14 recovered
+native tests and nine modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All fifteen promoted source units are 32-bit x86 reconstruction slices.
-Thirteen render routines use `thiscall`, and ten of those have no stack
+All seventeen promoted source units are 32-bit x86 reconstruction slices.
+Fifteen render routines use `thiscall`, and eleven of those have no stack
 arguments. The reconstructed `GraphicSurface` type is modeled as `0x208`
-bytes. `0x00419E40` takes one stack argument and removes four bytes on return.
-The two memory helpers use caller-cleaned x86 conventions. `0x00543950` takes
-an address and signed size and returns an integer. `0x006139B4` takes one
-pointer. Every source cites the target range and unresolved helper or import
-addresses. Byte-equivalence verification remains pending.
+bytes. `0x004187F0` and `0x00419E40` each take one stack argument and remove
+four bytes on return. The two memory helpers use caller-cleaned x86
+conventions. `0x00543950` takes an address and signed size and returns an
+integer. `0x006139B4` takes one pointer. Every source cites the target range
+and unresolved helper or import addresses. Byte-equivalence verification
+remains pending.
 
 | Target range | Machine-code size | Behavior | Source |
 |---|---:|---|---|
+| `0x004187F0` to `0x0041880B` | 32 bytes including the symbol grouping through `0x00418810` | Call the scalar destructor, honor the deleting flags bit, and return the object | `src/pc/render/render_manager_deleting_destroy_4187f0.cpp` |
+| `0x00418810` to `0x00418A06` | 912 bytes including the symbol grouping and initializer through `0x00418BA0` | Tear down the complete `RenderManager`, including the water-animation SLP, GDI pen, render data, owned objects, arrays, global state, and full-map surface | `src/pc/render/render_manager_scalar_destroy_418810.cpp` |
 | `0x00418BD0` to `0x00418F26` | 864 bytes including the symbol slot through `0x00418F30` | Load the two retail terrain edge databases and build the edge transition table | `src/pc/render/edge_data_loader_418bd0.cpp` |
 | `0x00418F30` to `0x004193F6` | 1,232 bytes including the symbol slot through `0x00419400` | Load the seven retail terrain-render data files | `src/pc/render/render_data_loader_418f30.cpp` |
 | `0x00419400` to `0x004195CD` | 462 bytes | Build the terrain blend mask and combination tables | `src/pc/render/blend_tables_419400.cpp` |
@@ -286,6 +289,40 @@ reconstruction targets. Complete grouping identities and dependency-call
 evidence are recorded in
 [`pc_memory_helpers_543950_6139b4.md`](pc_memory_helpers_543950_6139b4.md).
 
+`0x004187F0` is the `RenderManager` deleting destructor. It takes one flags
+word, always calls the scalar destructor at `0x00418810`, frees the object
+through `0x006137BE` when bit zero is set, returns the original object pointer,
+and removes four argument bytes with `ret 4`.
+
+`0x00418810` restores the vtable pointer at `+0x000` to `0x00635F84`. The
+first dword of that vtable is `0x004187F0`, linking the scalar and deleting
+destructors through the object vtable.
+
+The scalar destructor destroys and releases the water-animation dynamic SLP at
+`+0x168`, calls `0x0041A440` to release and clear the terrain surface at
+`+0x344`, and deletes and clears the GDI pen at `+0x160`. It clears the
+render-data loaded flag at `0x00683CC0`, clears the render-data table pointer
+at `0x00683C80`, and calls `0x00419610`.
+
+It then releases four CRT-owned pointers at `+0x34C`, `+0x2DC`, `+0x2F0`, and
+`+0x378`; destroys and releases three objects at `+0x18C`, `+0x190`, and
+`+0x194`; releases both edge databases at `+0x198` and `+0x19C`; destroys and
+releases both terrain layers at `+0x354` and `+0x358`; and releases the five
+pointers beginning at `+0x310`. If the global state pointer at `0x0078795C`
+is non-null, it calls the two zero-writing setters at `0x00576B60` and
+`0x00576B70`. It calls `0x00421D00` to drain and clear the node-chain head at
+`+0x374`, destroys and releases the full-map surface at `+0x33C` without
+clearing its pointer, and calls `0x00560F60` twice.
+
+The embedded initializer at `0x00418A10` established the surrounding layout.
+It stores a stock GDI object at `+0x15C`, a created pen at `+0x160`, a helper
+result at `+0x164`, and the dynamic SLP constructed from `g_wtr.slp` at
+`+0x168`. It allocates five blocks as sixty-four twenty-byte elements and
+stores their pointers at `+0x310` through `+0x320`. Complete grouping hashes,
+instruction counts, calling conventions, field ownership, red-build
+corrections, and event-order evidence are recorded in
+[`render_manager_destructors_4187f0_418810.md`](render_manager_destructors_4187f0_418810.md).
+
 The render-data cleanup routine at `0x00419610` releases the buffers loaded by
 `0x00418F30`. It releases all ten view-ICM blocks, seventeen terrain
 templates, seventeen filter blocks, eighteen light blocks, and forty pattern
@@ -404,15 +441,21 @@ small-block search, small-block release, and `HeapFree` dependencies. It checks
 all decommit argument and return combinations and both non-null release
 dispatch paths. CTest registers this executable as `aoe2_pc_memory_helper_tests`.
 
+`src/pc/render/pc_render_manager_destroy_test.cpp` records every unresolved
+dependency call in the scalar and deleting destructors. It supplies two
+independent dynamic SLPs, checks the exact event sequence, verifies retained
+and cleared fields, and exercises both flags cases of the deleting destructor.
+CTest registers this executable as `aoe2_pc_render_manager_destroy_tests`.
+
 ## Source corpus scope
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,207 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,185 |
+| Selected high-level C++ sources | 1,210 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,187 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 15 |
-| Modern PC-native behavior test units | 8 |
+| Promoted PC-native production source units | 17 |
+| Modern PC-native behavior test units | 9 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |
@@ -428,7 +471,7 @@ byte-identical replacement game executable is still pending. The broader
 native-Windows pytest corpus is not a green baseline because one agy wrapper
 imports Unix-only `fcntl` and because several historical matcher suites assume
 a different compiler, Docker, or symlink-capable environment. The clean MSVC
-x86 build and its seven PC-native CTest executables remain the primary modern
+x86 build and its eight PC-native CTest executables remain the primary modern
 gate. Many
 target-specific symbols remain unresolved and several reconstructed translation
 units still overlap at source boundaries. A trusted PC function-name map is

@@ -19,37 +19,44 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,243 Ninja build edges, compiled 1,185 production reconstruction translation
-units, and compiled 22 test translation units. The 22 test units comprise 14
-recovered native tests and eight modern PC-native behavior tests. The build
-promotes thirteen PC-native render routines and two PC-native memory helpers.
+1,250 Ninja build edges, compiled 1,187 production reconstruction translation
+units, and compiled 23 test translation units. The 23 test units comprise 14
+recovered native tests and nine modern PC-native behavior tests. The build
+promotes fifteen PC-native render routines and two PC-native memory helpers.
 
-The newest render routines are the dynamically generated SLP destructor at
-`0x004DB110` and its indexed frame cleanup at `0x004DC160`. They complete the
-constructor lifecycle, release format-specific internal allocations, and clean
-indexed frames. The constructor at `0x004DB010` receives the first retail
-STEMPLET descriptor and builds the complete one-frame dynamic SLP object and
-its 3,380-byte retail internal buffer.
+The newest render routines are the RenderManager deleting destructor at
+`0x004187F0` and its scalar destructor at `0x00418810`. They restore the
+`0x00635F84` vtable, tear down the `g_wtr.slp` dynamic SLP, release terrain and
+render data, drain owned objects and arrays, call both global-state setters,
+and invoke the shared base cleanup twice. The deleting destructor honors bit
+zero of its flags word before returning the object pointer.
 
-The newest memory helpers are `0x00543950` and `0x006139B4`. The first validates
-a signed size and calls `VirtualFree` with `MEM_DECOMMIT`. The second dispatches
-between the CRT small-block release path and `HeapFree`. The next render routine
-is terrain edge-data loading at `0x00418BD0`. It loads the retail
-`TILEEDGE.DAT` and `BLKEDGE.DAT` databases, verifies every decoded byte, and
-reconstructs the complete 256-entry edge transition table. The next routine is
-render-data loading at `0x00418F30`. It loads all seven retail terrain-render
-data files and verifies the decoded bytes exactly against the local retail
-inputs. The other render routines are terrain blend-table construction at
-`0x00419400`, render-data cleanup at `0x00419610`, full-map mode assignment at
-`0x00419E40`, full-map buffer construction at `0x00419E60`, full-map buffer
-release at `0x00419F00`, active render-target selection at `0x00419F40`,
-terrain buffer release at `0x0041A440`, and terrain buffer construction at
-`0x0041A470`. CTest registers `aoe2_pc_render_tests`, `aoe2_pc_loader_tests`,
-`aoe2_pc_edge_loader_tests`, `aoe2_pc_cleanup_tests`,
-`aoe2_pc_dynamic_slp_tests`, `aoe2_pc_dynamic_slp_destructor_tests`, and
-`aoe2_pc_memory_helper_tests`. The build script also runs
-`aoe2_pc_loader_retail_test` and `aoe2_pc_edge_loader_test` against the local
-retail game data.
+The dynamically generated SLP routines remain the deepest recovered object
+lifecycle. The constructor at `0x004DB010` receives the first retail STEMPLET
+descriptor, the destructor at `0x004DB110` handles both allocation formats and
+indexed frame cleanup, and `0x004DC160` releases one indexed frame and its two
+resources.
+
+The two newest memory helpers are `0x00543950` and `0x006139B4`. The first
+validates a signed size and calls `VirtualFree` with `MEM_DECOMMIT`. The second
+dispatches between the CRT small-block release path and `HeapFree`.
+
+The next render routine is terrain edge-data loading at `0x00418BD0`. It loads
+the retail `TILEEDGE.DAT` and `BLKEDGE.DAT` databases, verifies every decoded
+byte, and reconstructs the complete 256-entry edge transition table. The next
+routine is render-data loading at `0x00418F30`. It loads all seven retail
+terrain-render data files and verifies the decoded bytes exactly against the
+local retail inputs. The other render routines are terrain blend-table
+construction at `0x00419400`, render-data cleanup at `0x00419610`, full-map mode
+assignment at `0x00419E40`, full-map buffer construction at `0x00419E60`,
+full-map buffer release at `0x00419F00`, active render-target selection at
+`0x00419F40`, terrain buffer release at `0x0041A440`, and terrain buffer
+construction at `0x0041A470`. CTest registers `aoe2_pc_render_tests`,
+`aoe2_pc_loader_tests`, `aoe2_pc_edge_loader_tests`, `aoe2_pc_cleanup_tests`,
+`aoe2_pc_dynamic_slp_tests`, `aoe2_pc_dynamic_slp_destructor_tests`,
+`aoe2_pc_memory_helper_tests`, and `aoe2_pc_render_manager_destroy_tests`. The
+build script also runs `aoe2_pc_loader_retail_test` and
+`aoe2_pc_edge_loader_test` against the local retail game data.
 
 The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`. The production
@@ -71,8 +78,10 @@ the dynamically generated SLP constructor notes are in
 [`analysis/dynamic_slp_4db010.md`](analysis/dynamic_slp_4db010.md), the
 destructor and frame cleanup notes are in
 [`analysis/dynamic_slp_destructor_4db110.md`](analysis/dynamic_slp_destructor_4db110.md),
-and the memory helper notes are in
-[`analysis/pc_memory_helpers_543950_6139b4.md`](analysis/pc_memory_helpers_543950_6139b4.md).
+the memory helper notes are in
+[`analysis/pc_memory_helpers_543950_6139b4.md`](analysis/pc_memory_helpers_543950_6139b4.md),
+and the RenderManager destructor notes are in
+[`analysis/render_manager_destructors_4187f0_418810.md`](analysis/render_manager_destructors_4187f0_418810.md).
 
 The focused PC integration gate passes with `python -m pytest -q
 tests/test_pc_target.py`. The broader native-Windows pytest corpus is not a

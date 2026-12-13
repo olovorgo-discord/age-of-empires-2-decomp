@@ -128,10 +128,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,185 production reconstruction translation units" in normalized_analysis
-    assert "1,207" in normalized_analysis
-    assert "22 test units comprise" in normalized_analysis
-    assert "All fifteen promoted source units" in normalized_analysis
+    assert "1,187 production reconstruction translation units" in normalized_analysis
+    assert "1,210" in normalized_analysis
+    assert "23 test units comprise" in normalized_analysis
+    assert "All seventeen promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -180,6 +180,42 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "edgeTransitionTable",
             '"DATA\\\\TILEEDGE.DAT"',
             '"DATA\\\\BLKEDGE.DAT"',
+        ),
+        "render_manager_deleting_destroy_4187f0.cpp": (
+            "0x004187F0",
+            "0x0041880B",
+            "0x0041880D",
+            "0x0041880E",
+            "0x00418810",
+            "0x006137BE",
+            "Destroy()",
+            "(flags & 1u) != 0",
+            "return this;",
+            "ret instruction at 0x0041880B",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "render_manager_scalar_destroy_418810.cpp": (
+            "0x00418810",
+            "0x00418A06",
+            "0x00418A10",
+            "0x00418BA0",
+            "0x00635f84",
+            "0x0041A440",
+            "0x00635034",
+            "0x00683CC0",
+            "0x00683C80",
+            "0x00421D00",
+            "0x004D70F0",
+            "0x00560F60",
+            "0x00576B60",
+            "0x00576B70",
+            "0x00418A07",
+            "0x00418A0F",
+            "0x00418B92",
+            "0x00418B9F",
+            "waterAnimationSlp->Destroy()",
+            "InvokeSharedBaseCleanup_00560F60(this)",
+            "Byte-equivalence verification is still pending.",
         ),
         "dynamic_slp_destructor_4db110.cpp": (
             "0x004DB110",
@@ -432,6 +468,31 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "offsetof(DynamicSlp, frameArray) == 0x08)",
         "offsetof(DynamicSlp, allocation) == 0x0c)",
         "offsetof(DynamicSlp, frameTable) == 0x10)",
+        "offsetof(RenderManager, vtablePointer) == 0x000)",
+        "offsetof(RenderManager, renderSupportObject) == 0x110)",
+        "offsetof(RenderManager, stockGdiObject) == 0x15c)",
+        "offsetof(RenderManager, createdPen) == 0x160)",
+        "offsetof(RenderManager, resource0164) == 0x164)",
+        "offsetof(RenderManager, waterAnimationSlp) == 0x168)",
+        "offsetof(RenderManager, ownedObject018c) == 0x18c)",
+        "offsetof(RenderManager, ownedObject0190) == 0x190)",
+        "offsetof(RenderManager, ownedObject0194) == 0x194)",
+        "offsetof(RenderManager, tileEdgeData) == 0x198)",
+        "offsetof(RenderManager, blockEdgeData) == 0x19c)",
+        "offsetof(RenderManager, release02dc) == 0x2dc)",
+        "offsetof(RenderManager, release02f0) == 0x2f0)",
+        "offsetof(RenderManager, allocatedArrays310) == 0x310)",
+        "offsetof(RenderManager, fullMapMode) == 0x338)",
+        "offsetof(RenderManager, fullMapSurface) == 0x33c)",
+        "offsetof(RenderManager, dimensions) == 0x340)",
+        "offsetof(RenderManager, terrainSurface) == 0x344)",
+        "offsetof(RenderManager, release034c) == 0x34c)",
+        "offsetof(RenderManager, terrainLayerPrimary) == 0x354)",
+        "offsetof(RenderManager, terrainLayerSecondary) == 0x358)",
+        "offsetof(RenderManager, nodeChain374) == 0x374)",
+        "offsetof(RenderManager, release378) == 0x378)",
+        "Destroy()",
+        "DeletingDestroy(std::uint32_t flags)",
         "offsetof(DynamicSlp, isValid) == 0x14)",
         "offsetof(DynamicSlp, frameCount) == 0x18)",
         "sizeof(DynamicSlp) == 0x1c)",
@@ -593,6 +654,43 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in dynamic_slp_destructor_test, token
 
+    render_manager_destroy_test_path = (
+        render_root / "pc_render_manager_destroy_test.cpp"
+    )
+    assert render_manager_destroy_test_path.is_file()
+    render_manager_destroy_test = render_manager_destroy_test_path.read_text(
+        encoding="utf-8"
+    )
+    for token in (
+        "EventKind::Release",
+        "EventKind::Decommit",
+        "EventKind::Free",
+        "EventKind::DeleteObject",
+        "EventKind::SurfaceDestroy",
+        "EventKind::CleanupRenderSupport",
+        "EventKind::DestroyOwnedObject",
+        "EventKind::DestroyTerrainLayer",
+        "EventKind::SetGlobalState144",
+        "EventKind::SetGlobalState148",
+        "EventKind::CleanupNodeChain",
+        "EventKind::SharedBaseCleanup",
+        "Import_DeleteObject_00635034",
+        "Import_VirtualFree_006350E8",
+        "DestroyOwnedObject_004D70F0",
+        "DestroyTerrainLayer_00422FC0",
+        "SetGlobalState144_00576B60",
+        "SetGlobalState148_00576B70",
+        "CleanupNodeChain_00421D00",
+        "InvokeSharedBaseCleanup_00560F60",
+        "waterAnimationSlp",
+        "renderAssetSlp",
+        "reinterpret_cast<void *>(0x00635f84)",
+        "DeletingDestroy(0)",
+        "DeletingDestroy(1)",
+        "is retained",
+    ):
+        assert token in render_manager_destroy_test, token
+
     cleanup_test_path = render_root / "pc_cleanup_test.cpp"
     assert cleanup_test_path.is_file()
     cleanup_test = cleanup_test_path.read_text(encoding="utf-8")
@@ -736,6 +834,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "add_test(NAME aoe2_pc_dynamic_slp_destructor_tests COMMAND "
         "aoe2_pc_dynamic_slp_destructor_test)"
     ) in cmake
+    assert "add_executable(aoe2_pc_render_manager_destroy_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_render_manager_destroy_test)"
+    ) in cmake
+    assert (
+        "target_link_libraries(aoe2_pc_render_manager_destroy_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_render_manager_destroy_tests COMMAND "
+        "aoe2_pc_render_manager_destroy_test)"
+    ) in cmake
     assert "add_executable(aoe2_pc_memory_helper_test" in cmake
     assert "configure_reconstruction_target(aoe2_pc_memory_helper_test)" in cmake
     assert (
@@ -765,7 +875,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_dynamic_slp_test'",
         "'aoe2_pc_dynamic_slp_destructor_test'",
         "'aoe2_pc_memory_helper_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests)$",
+        "'aoe2_pc_render_manager_destroy_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):
