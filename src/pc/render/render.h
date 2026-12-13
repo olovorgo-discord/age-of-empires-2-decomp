@@ -48,18 +48,31 @@ static_assert(offsetof(TerrainTemplate, firstTable) == 0x14);
 static_assert(offsetof(TerrainTemplate, secondTable) == 0x18);
 static_assert(sizeof(TerrainTemplate) == 0x1c);
 
-// Layout verified from 0x004DB010 and 0x004DB110.
+// Layout verified from the constructor at 0x004DB010, the destructor at
+// 0x004DB110, and the frame cleanup helper at 0x004DC160.
+struct DynamicSlpFrame {
+    std::uint8_t padding000[0x0c];
+    void *resource00c;
+    void *resource010;
+};
+
+static_assert(offsetof(DynamicSlpFrame, resource00c) == 0x0c);
+static_assert(offsetof(DynamicSlpFrame, resource010) == 0x10);
+static_assert(sizeof(DynamicSlpFrame) == 0x14);
+
 struct DynamicSlp {
     std::uint32_t format;
     std::uint32_t allocationSize;
-    void *frameArray;
+    DynamicSlpFrame **frameArray;
     std::uint8_t *allocation;
     std::uint32_t *frameTable;
     bool isValid;
     std::uint8_t padding115[3];
-    std::uint32_t frameCount;
+    std::int32_t frameCount;
 
     DynamicSlp *ConstructFromTerrainTemplate(const TerrainTemplate &templateDescriptor);
+    bool DestroyFrameAt(std::uint32_t index);
+    void Destroy();
 };
 
 static_assert(offsetof(DynamicSlp, format) == 0x00);

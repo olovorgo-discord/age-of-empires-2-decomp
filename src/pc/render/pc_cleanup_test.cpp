@@ -12,7 +12,8 @@ namespace {
 enum class EventKind : std::uint8_t {
     Free,
     CleanupRenderSupport,
-    DestroyDynamicSlp,
+    Release,
+    Decommit,
 };
 
 struct CleanupEvent {
@@ -78,8 +79,13 @@ extern "C" void CleanupRenderSupport_00586640(aoe2::pc::RenderSupportObject *sel
     Record(EventKind::CleanupRenderSupport, self);
 }
 
-extern "C" void DestroyDynamicallyGeneratedSlp_004DB110(aoe2::pc::DynamicSlp *self) {
-    Record(EventKind::DestroyDynamicSlp, self);
+extern "C" void ReleaseMemory_006139B4(void *pointer) {
+    Record(EventKind::Release, pointer);
+}
+
+extern "C" void DecommitVirtualMemory_00543950(void *address, std::uint32_t size) {
+    static_cast<void>(size);
+    Record(EventKind::Decommit, address);
 }
 
 int main() {
@@ -88,9 +94,14 @@ int main() {
     aoe2::pc::RenderManager manager{};
 
     int renderSupportStorage = 0;
-    int dynamicSlpStorage = 0;
+    std::uint8_t dynamicSlpAllocationStorage = 0;
+    aoe2::pc::DynamicSlp dynamicSlp{};
+    dynamicSlp.format = 1;
+    dynamicSlp.allocation = &dynamicSlpAllocationStorage;
+    dynamicSlp.frameArray = nullptr;
+    dynamicSlp.frameCount = 0;
     manager.renderSupportObject = reinterpret_cast<aoe2::pc::RenderSupportObject *>(&renderSupportStorage);
-    manager.renderAssetObject = reinterpret_cast<aoe2::pc::DynamicSlp *>(&dynamicSlpStorage);
+    manager.renderAssetObject = &dynamicSlp;
 
     FillAlternating(manager.viewIcmMaps, 0x1000);
     FillAlternating(manager.terrainTemplates, 0x1100);
@@ -157,7 +168,7 @@ int main() {
     expected.push_back({EventKind::Free, manager.blendCombinationTable});
     expected.push_back({EventKind::CleanupRenderSupport, manager.renderSupportObject});
     if (manager.renderAssetObject != nullptr) {
-        expected.push_back({EventKind::DestroyDynamicSlp, manager.renderAssetObject});
+        expected.push_back({EventKind::Release, dynamicSlp.allocation});
         expected.push_back({EventKind::Free, manager.renderAssetObject});
     }
     for (void *pointer : manager.loqMapBlocks) {

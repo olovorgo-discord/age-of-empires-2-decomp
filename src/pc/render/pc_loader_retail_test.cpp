@@ -97,9 +97,17 @@ extern "C" void CleanupRenderSupport_00586640(aoe2::pc::RenderSupportObject *sel
     cleanupSupportSelf = self;
 }
 
-extern "C" void DestroyDynamicallyGeneratedSlp_004DB110(aoe2::pc::DynamicSlp *self) {
+extern "C" void ReleaseMemory_006139B4(void *pointer) {
+    if (pointer == nullptr)
+        return;
     ++dynamicSlpDestructorCalls;
-    dynamicSlpDestructorSelf = self;
+    dynamicSlpDestructorSelf = pointer;
+    std::free(pointer);
+}
+
+extern "C" void DecommitVirtualMemory_00543950(void *address, std::uint32_t size) {
+    static_cast<void>(address);
+    static_cast<void>(size);
 }
 
 int main(int argc, char **argv) {
@@ -289,13 +297,13 @@ int main(int argc, char **argv) {
 
     int renderSupportStorage = 0;
     manager.renderSupportObject = reinterpret_cast<aoe2::pc::RenderSupportObject *>(&renderSupportStorage);
-    void *expectedAssetPointer = manager.renderAssetObject;
+    void *expectedDynamicSlpAllocation = renderAsset->allocation;
     manager.ReleaseRenderData();
 
     Check(cleanupSupportCalls == 1, "render-support cleanup ran once");
     Check(cleanupSupportSelf == manager.renderSupportObject, "render-support cleanup received the owner");
-    Check(dynamicSlpDestructorCalls == 1, "dynamically generated SLP destructor ran once");
-    Check(dynamicSlpDestructorSelf == expectedAssetPointer, "dynamically generated SLP destructor received the object");
+    Check(dynamicSlpDestructorCalls == 1, "dynamically generated SLP internal allocation was released once");
+    Check(dynamicSlpDestructorSelf == expectedDynamicSlpAllocation, "dynamically generated SLP internal allocation was released");
     Check(freedPointers.size() == allocations.size(), "render-data cleanup freed every allocation");
 
     std::vector<void *> actualFreed;
@@ -326,7 +334,6 @@ int main(int argc, char **argv) {
         std::cerr << failures << " retail loader checks failed\n";
         return 2;
     }
-    std::free(dynamicSlpAllocations[0].pointer);
     std::cout << "PASS: retail render-data loader, " << allocations.size() << " allocations and one dynamic SLP verified\n";
     return 0;
 }

@@ -128,9 +128,9 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,181 production reconstruction translation units" in normalized_analysis
-    assert "1,201" in normalized_analysis
-    assert "20 test units comprise" in normalized_analysis
+    assert "1,183 production reconstruction translation units" in normalized_analysis
+    assert "1,204" in normalized_analysis
+    assert "21 test units comprise" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -179,6 +179,36 @@ def test_pc_native_render_translations_exist() -> None:
             '"DATA\\\\TILEEDGE.DAT"',
             '"DATA\\\\BLKEDGE.DAT"',
         ),
+        "dynamic_slp_destructor_4db110.cpp": (
+            "0x004DB110",
+            "0x004DB16C",
+            "0x004DB170",
+            "0x004DB380",
+            "0x006139B4",
+            "0x00543950",
+            "0x004DC160",
+            "0x006137BE",
+            "DestroyFrameAt(static_cast<std::uint32_t>(index))",
+            "format == 1",
+            "format == 0",
+            "frameCount > 0",
+            "allocation != nullptr",
+            "frameArray != nullptr",
+            "Destroy()",
+        ),
+        "dynamic_slp_frame_cleanup_4dc160.cpp": (
+            "0x004DC160",
+            "0x004DC1B2",
+            "0x004DC1C0",
+            "0x004DC660",
+            "0x006137BE",
+            "FreeMemory_006137BE",
+            "DestroyFrameAt",
+            "resource00c",
+            "resource010",
+            "return true",
+            "return false",
+        ),
         "dynamic_slp_4db010.cpp": (
             "0x004DB010",
             "0x004DB104",
@@ -211,7 +241,8 @@ def test_pc_native_render_translations_exist() -> None:
             "0x004DB110",
             "FreeMemory_006137BE",
             "CleanupRenderSupport_00586640",
-            "DestroyDynamicallyGeneratedSlp_004DB110",
+            "0x006139B4",
+            "0x00543950",
             "0x384",
             "0x3AC",
             "0x3F0",
@@ -352,6 +383,11 @@ def test_pc_native_render_translations_exist() -> None:
         "offsetof(DynamicSlp, isValid) == 0x14)",
         "offsetof(DynamicSlp, frameCount) == 0x18)",
         "sizeof(DynamicSlp) == 0x1c)",
+        "sizeof(DynamicSlpFrame) == 0x14)",
+        "offsetof(DynamicSlpFrame, resource00c) == 0x0c)",
+        "offsetof(DynamicSlpFrame, resource010) == 0x10)",
+        "DestroyFrameAt",
+        "Destroy()",
         "offsetof(RenderManager, renderSupportObject) == 0x110)",
         "offsetof(RenderManager, tileEdgeData) == 0x198)",
         "offsetof(RenderManager, blockEdgeData) == 0x19c)",
@@ -482,6 +518,29 @@ def test_pc_native_render_translations_exist() -> None:
     ):
         assert token in dynamic_slp_test, token
 
+    dynamic_slp_destructor_test_path = (
+        render_root / "pc_dynamic_slp_destructor_test.cpp"
+    )
+    assert dynamic_slp_destructor_test_path.is_file()
+    dynamic_slp_destructor_test = dynamic_slp_destructor_test_path.read_text(
+        encoding="utf-8"
+    )
+    for token in (
+        "DynamicSlpFrame",
+        "Destroy()",
+        "ReleaseMemory_006139B4",
+        "DecommitVirtualMemory_00543950",
+        "FreeMemory_006137BE",
+        "format = 1",
+        "format = 0",
+        "frameCount = 2",
+        "frameCount = 0",
+        "frameCount = -1",
+        "resource00c",
+        "resource010",
+    ):
+        assert token in dynamic_slp_destructor_test, token
+
     cleanup_test_path = render_root / "pc_cleanup_test.cpp"
     assert cleanup_test_path.is_file()
     cleanup_test = cleanup_test_path.read_text(encoding="utf-8")
@@ -491,7 +550,8 @@ def test_pc_native_render_translations_exist() -> None:
         "FillAlternating",
         "ReleaseRenderData",
         "CleanupRenderSupport_00586640",
-        "DestroyDynamicallyGeneratedSlp_004DB110",
+        "ReleaseMemory_006139B4",
+        "DecommitVirtualMemory_00543950",
         "FreeMemory_006137BE",
         "0x110",
         "0x384",
@@ -526,7 +586,8 @@ def test_pc_native_render_translations_exist() -> None:
         "freedPointers",
         "ReleaseRenderData",
         "CleanupRenderSupport_00586640",
-        "DestroyDynamicallyGeneratedSlp_004DB110",
+        "ReleaseMemory_006139B4",
+        "DecommitVirtualMemory_00543950",
         "dynamicSlpAllocations",
         "0x322e304eu",
         '"Dynamically GeneratedSLP"',
@@ -589,6 +650,18 @@ def test_pc_native_render_translations_exist() -> None:
         "add_test(NAME aoe2_pc_dynamic_slp_tests COMMAND "
         "aoe2_pc_dynamic_slp_test)"
     ) in cmake
+    assert "add_executable(aoe2_pc_dynamic_slp_destructor_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_dynamic_slp_destructor_test)"
+    ) in cmake
+    assert (
+        "target_link_libraries(aoe2_pc_dynamic_slp_destructor_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_dynamic_slp_destructor_tests COMMAND "
+        "aoe2_pc_dynamic_slp_destructor_test)"
+    ) in cmake
 
 
 def test_windows_build_script_registers_all_pc_validation_gates() -> None:
@@ -606,7 +679,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_edge_loader_test'",
         "'aoe2_pc_cleanup_test'",
         "'aoe2_pc_dynamic_slp_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests)$",
+        "'aoe2_pc_dynamic_slp_destructor_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

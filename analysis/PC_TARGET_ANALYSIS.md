@@ -70,15 +70,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. It executed 1,229 C++ build jobs and compiled 1,181
-production reconstruction translation units and 20 recovered and PC-native
-test translation units. The 20 test units comprise 14 recovered native tests and
-six modern PC-native behavior tests. The main output is
+for x86 and CMake 4.2.3. The clean Ninja graph executed 1,236 build edges. It
+compiled 1,183 production reconstruction translation units and 21 recovered
+and PC-native test translation units. The 21 test units comprise 14 recovered
+native tests and seven modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All eleven promoted routines are 32-bit `thiscall` methods. Nine have no stack
+All thirteen promoted routines are 32-bit `thiscall` methods. Ten have no stack
 arguments. The reconstructed `GraphicSurface`
 type is modeled as `0x208` bytes. `0x00419E40` takes one stack argument and removes four bytes on
 return. Their source cites the target address range and unresolved helper
@@ -91,6 +91,8 @@ addresses. Byte-equivalence verification remains pending.
 | `0x00419400` to `0x004195CD` | 462 bytes | Build the terrain blend mask and combination tables | `src/pc/render/blend_tables_419400.cpp` |
 | `0x00419610` to `0x004197C7` | 448 bytes including the symbol slot through `0x004197D0` | Release every render-data buffer and destroy the dynamic SLP object | `src/pc/render/render_data_cleanup_419610.cpp` |
 | `0x004DB010` to `0x004DB104` | 256 bytes including the symbol slot through `0x004DB110` | Construct the one-frame dynamically generated SLP object from the first terrain template | `src/pc/render/dynamic_slp_4db010.cpp` |
+| `0x004DB110` to `0x004DB16C` | 624 bytes including the symbol grouping through `0x004DB380` | Release the dynamic SLP internal allocation and frame array | `src/pc/render/dynamic_slp_destructor_4db110.cpp` |
+| `0x004DC160` to `0x004DC1B2` | 1,280 bytes including the symbol grouping through `0x004DC660` | Release one indexed dynamic SLP frame and its resources | `src/pc/render/dynamic_slp_frame_cleanup_4dc160.cpp` |
 | `0x00419E40` to `0x00419E52` | 19 bytes | Store the full-map mode and lazily construct the full-map buffer | `src/pc/render/full_map_mode_419e40.cpp` |
 | `0x00419E60` to `0x00419EF2` | 147 bytes | Construct and initialize the full-map buffer | `src/pc/render/full_map_buffer_419e60.cpp` |
 | `0x00419F00` to `0x00419F34` | 53 bytes | Release the full-map buffer and clear the full-map mode | `src/pc/render/full_map_buffer_419f00.cpp` |
@@ -241,6 +243,26 @@ reserved pixel storage size 2,924. Its internal allocation size is therefore
 identity, and all verification evidence are recorded in
 [`dynamic_slp_4db010.md`](dynamic_slp_4db010.md).
 
+The dynamically generated SLP destructor at `0x004DB110` is a thiscall method
+without stack arguments. For a non-null internal allocation it releases
+format-one allocations through `0x006139B4` and calls `0x00543950` for format
+zero with the allocation and its size. `0x00543950` wraps `VirtualFree(address,
+size, MEM_DECOMMIT)`. Any other format retains the internal allocation.
+
+If the frame-array pointer at `+0x08` is non-null and the signed count at
+`+0x18` is greater than zero, the destructor calls the frame cleanup method at
+`0x004DC160` with indices `0`, `1`, and so on. It then releases the frame
+array through `0x006137BE`. A zero or negative count skips the frame calls but
+still releases a non-null frame array. No object fields are cleared.
+
+`DynamicSlpFrame` is `0x14` bytes. `0x004DC160` reads a pointer-sized
+frame-array entry, returns false for a null frame, and otherwise releases the
+non-null resources at frame `+0x0C` and `+0x10` before releasing the frame
+itself. It does not clear the frame-array entry or either resource pointer.
+The complete grouping hashes, instruction counts, calling conventions, retail
+release path, corrections, and verification evidence are recorded in
+[`dynamic_slp_destructor_4db110.md`](dynamic_slp_destructor_4db110.md).
+
 The render-data cleanup routine at `0x00419610` releases the buffers loaded by
 `0x00418F30`. It releases all ten view-ICM blocks, seventeen terrain
 templates, seventeen filter blocks, eighteen light blocks, and forty pattern
@@ -348,15 +370,21 @@ the reconstructed dynamic SLP. It verifies its separate 3,380-byte internal
 allocation, header, frame table, first and last values from both tables, and
 its storage at `RenderManager +0xBF0`.
 
+`src/pc/render/pc_dynamic_slp_destructor_test.cpp` verifies the `0x14`-byte
+frame layout, format-one release, format-zero decommit, all other formats, a
+null allocation, indexed cleanup of two real frames, null frame handling, and
+zero and negative signed frame counts. CTest registers this executable as
+`aoe2_pc_dynamic_slp_destructor_tests`.
+
 ## Source corpus scope
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,201 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,181 |
+| Selected high-level C++ sources | 1,204 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,183 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 11 |
-| Modern PC-native behavior test units | 6 |
+| Promoted PC-native production source units | 13 |
+| Modern PC-native behavior test units | 7 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |
@@ -372,7 +400,7 @@ byte-identical replacement game executable is still pending. The broader
 native-Windows pytest corpus is not a green baseline because one agy wrapper
 imports Unix-only `fcntl` and because several historical matcher suites assume
 a different compiler, Docker, or symlink-capable environment. The clean MSVC
-x86 build and its four PC-native CTest executables remain the primary modern
+x86 build and its six PC-native CTest executables remain the primary modern
 gate. Many
 target-specific symbols remain unresolved and several reconstructed translation
 units still overlap at source boundaries. A trusted PC function-name map is

@@ -176,6 +176,12 @@ configure_reconstruction_target(aoe2_pc_dynamic_slp_test)
 target_link_libraries(aoe2_pc_dynamic_slp_test PRIVATE aoe2_pc_promoted)
 add_test(NAME aoe2_pc_dynamic_slp_tests COMMAND aoe2_pc_dynamic_slp_test)
 
+add_executable(aoe2_pc_dynamic_slp_destructor_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/render/pc_dynamic_slp_destructor_test.cpp")
+configure_reconstruction_target(aoe2_pc_dynamic_slp_destructor_test)
+target_link_libraries(aoe2_pc_dynamic_slp_destructor_test PRIVATE aoe2_pc_promoted)
+add_test(NAME aoe2_pc_dynamic_slp_destructor_tests COMMAND aoe2_pc_dynamic_slp_destructor_test)
+
 if(AOE2_BUILD_NATIVE_TESTS AND TEST_SOURCES)
     add_library(aoe2_native_test_corpus OBJECT ${TEST_SOURCES})
     configure_reconstruction_target(aoe2_native_test_corpus)

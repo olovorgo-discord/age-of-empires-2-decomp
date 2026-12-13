@@ -17,15 +17,18 @@ The verified modern build command is:
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -CleanConfigure
 ```
 
-The latest clean run used MSVC 14.50 for x86 and completed with exit code 0. It
-verified all three reference binaries, generated the PC inventory, compiled
-1,181 production reconstruction translation units and 20 test translation
-units. The 20 test units comprise 14 recovered native tests and six modern
-PC-native behavior tests. The build promotes eleven PC-native render routines.
-The newest is the dynamically generated SLP constructor at `0x004DB010`. It
-receives the first retail STemplet descriptor and builds the complete one-frame
-dynamic SLP object and its 3,380-byte retail internal buffer. The next routine
-is terrain edge-data loading at `0x00418BD0`. It loads the retail
+The latest clean run used MSVC 14.50 for x86 and completed with exit code 0.
+It verified all three reference binaries, generated the PC inventory, executed
+1,236 Ninja build edges, compiled 1,183 production reconstruction translation
+units, and compiled 21 test translation units. The 21 test units comprise 14
+recovered native tests and seven modern PC-native behavior tests. The build promotes thirteen PC-native
+render routines. The newest are the dynamically generated SLP destructor at `0x004DB110` and
+its indexed frame cleanup at `0x004DC160`. They complete the constructor
+lifecycle, release format-specific internal allocations, and clean indexed
+frames. The constructor at `0x004DB010` receives the first retail STemplet
+descriptor and builds the complete one-frame dynamic SLP object and its
+3,380-byte retail internal buffer. The next routine is terrain edge-data
+loading at `0x00418BD0`. It loads the retail
 `TILEEDGE.DAT` and `BLKEDGE.DAT` databases, verifies every decoded byte, and
 reconstructs the complete 256-entry edge transition table. The next routine is
 render-data loading at `0x00418F30`. It loads all seven retail terrain-render
@@ -36,8 +39,9 @@ construction at `0x00419E60`, full-map buffer release at `0x00419F00`, active
 render-target selection at `0x00419F40`, terrain buffer release at
 `0x0041A440`, and terrain buffer construction at `0x0041A470`. CTest registers
 `aoe2_pc_render_tests`, `aoe2_pc_loader_tests`,
-`aoe2_pc_edge_loader_tests`, `aoe2_pc_cleanup_tests`, and
-`aoe2_pc_dynamic_slp_tests`. The build script also runs
+`aoe2_pc_edge_loader_tests`, `aoe2_pc_cleanup_tests`,
+`aoe2_pc_dynamic_slp_tests`, and
+`aoe2_pc_dynamic_slp_destructor_tests`. The build script also runs
 `aoe2_pc_loader_retail_test` and `aoe2_pc_edge_loader_test` against the local
 retail game data.
 
@@ -57,8 +61,10 @@ render-data loader notes are in
 [`analysis/render_loader_418f30.md`](analysis/render_loader_418f30.md), the
 render-data cleanup notes are in
 [`analysis/render_cleanup_419610.md`](analysis/render_cleanup_419610.md), and
-the dynamically generated SLP notes are in
-[`analysis/dynamic_slp_4db010.md`](analysis/dynamic_slp_4db010.md).
+the dynamically generated SLP constructor notes are in
+[`analysis/dynamic_slp_4db010.md`](analysis/dynamic_slp_4db010.md), and the
+destructor and frame cleanup notes are in
+[`analysis/dynamic_slp_destructor_4db110.md`](analysis/dynamic_slp_destructor_4db110.md).
 
 The focused PC integration gate passes with `python -m pytest -q
 tests/test_pc_target.py`. The broader native-Windows pytest corpus is not a

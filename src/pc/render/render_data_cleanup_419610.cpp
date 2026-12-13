@@ -17,6 +17,8 @@
 // render-support cleanup method at 0x00586640 on the object referenced from
 // RenderManager +0x110. If the dynamically generated SLP object at +0xBF0 is
 // present, its destructor at 0x004DB110 runs before its storage is released.
+// The destructor releases a format-one internal allocation through
+// 0x006139B4 and a format-zero internal allocation through 0x00543950.
 // The seventeen LOQ blocks are released last.
 //
 // The participating RenderManager fields are the support object at +0x110,
@@ -40,7 +42,6 @@ namespace aoe2::pc {
 
 extern "C" void FreeMemory_006137BE(void *pointer);
 extern "C" void CleanupRenderSupport_00586640(RenderSupportObject *self);
-extern "C" void DestroyDynamicallyGeneratedSlp_004DB110(DynamicSlp *self);
 
 namespace {
 
@@ -90,7 +91,7 @@ void RenderManager::ReleaseRenderData() {
     CleanupRenderSupport_00586640(renderSupportObject);
 
     if (renderAssetObject != nullptr) {
-        DestroyDynamicallyGeneratedSlp_004DB110(renderAssetObject);
+        renderAssetObject->Destroy();
         FreeMemory_006137BE(renderAssetObject);
         renderAssetObject = nullptr;
     }
