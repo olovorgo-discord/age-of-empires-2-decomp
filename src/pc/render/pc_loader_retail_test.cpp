@@ -105,9 +105,11 @@ extern "C" void ReleaseMemory_006139B4(void *pointer) {
     std::free(pointer);
 }
 
-extern "C" void DecommitVirtualMemory_00543950(void *address, std::uint32_t size) {
+extern "C" std::int32_t DecommitVirtualMemory_00543950(
+    void *address, std::uint32_t size) {
     static_cast<void>(address);
     static_cast<void>(size);
+    return 0;
 }
 
 int main(int argc, char **argv) {

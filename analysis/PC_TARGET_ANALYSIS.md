@@ -70,18 +70,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. The clean Ninja graph executed 1,236 build edges. It
-compiled 1,183 production reconstruction translation units and 21 recovered
-and PC-native test translation units. The 21 test units comprise 14 recovered
-native tests and seven modern PC-native behavior tests. The main output is
+for x86 and CMake 4.2.3. The clean Ninja graph executed 1,243 build edges. It
+compiled 1,185 production reconstruction translation units and 22 recovered
+and PC-native test translation units. The 22 test units comprise 14 recovered
+native tests and eight modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All thirteen promoted routines are 32-bit `thiscall` methods. Ten have no stack
-arguments. The reconstructed `GraphicSurface`
-type is modeled as `0x208` bytes. `0x00419E40` takes one stack argument and removes four bytes on
-return. Their source cites the target address range and unresolved helper
+All fifteen promoted source units are 32-bit x86 reconstruction slices.
+Thirteen render routines use `thiscall`, and ten of those have no stack
+arguments. The reconstructed `GraphicSurface` type is modeled as `0x208`
+bytes. `0x00419E40` takes one stack argument and removes four bytes on return.
+The two memory helpers use caller-cleaned x86 conventions. `0x00543950` takes
+an address and signed size and returns an integer. `0x006139B4` takes one
+pointer. Every source cites the target range and unresolved helper or import
 addresses. Byte-equivalence verification remains pending.
 
 | Target range | Machine-code size | Behavior | Source |
@@ -99,6 +102,8 @@ addresses. Byte-equivalence verification remains pending.
 | `0x00419F40` to `0x00419F56` | 23 bytes | Select the active render target | `src/pc/render/active_render_target_419f40.cpp` |
 | `0x0041A440` to `0x0041A46A` | 43 bytes | Release the terrain buffer | `src/pc/render/terrain_buffer_41a440.cpp` |
 | `0x0041A470` to `0x0041A67B` | 524 bytes | Construct, resize, and rebuild the terrain buffer and its two layers | `src/pc/render/terrain_buffer_41a470.cpp` |
+| `0x00543950` to `0x00543970` | 304 bytes including the inventory grouping through `0x00543A00` | Validate an address and signed size, then call `VirtualFree` with `MEM_DECOMMIT` | `src/pc/memory/virtual_memory_decommit_543950.cpp` |
+| `0x006139B4` to `0x006139E2` | 48 bytes including the separator through `0x006139E4` | Dispatch between the CRT small-block release path and `HeapFree` | `src/pc/memory/release_memory_6139b4.cpp` |
 
 The candidate interval for `0x00419400` extends through `0x00419E40`. Its
 machine code ends at `0x004195CD`. The candidate interval for `0x00419E40` extends through `0x00419E60`. The
@@ -246,8 +251,10 @@ identity, and all verification evidence are recorded in
 The dynamically generated SLP destructor at `0x004DB110` is a thiscall method
 without stack arguments. For a non-null internal allocation it releases
 format-one allocations through `0x006139B4` and calls `0x00543950` for format
-zero with the allocation and its size. `0x00543950` wraps `VirtualFree(address,
-size, MEM_DECOMMIT)`. Any other format retains the internal allocation.
+zero with the allocation and its size. `0x00543950` validates the signed size
+before calling `VirtualFree(address, size, MEM_DECOMMIT)` and returns zero for
+a null address or non-positive size. Any other format retains the internal
+allocation.
 
 If the frame-array pointer at `+0x08` is non-null and the signed count at
 `+0x18` is greater than zero, the destructor calls the frame cleanup method at
@@ -262,6 +269,22 @@ itself. It does not clear the frame-array entry or either resource pointer.
 The complete grouping hashes, instruction counts, calling conventions, retail
 release path, corrections, and verification evidence are recorded in
 [`dynamic_slp_destructor_4db110.md`](dynamic_slp_destructor_4db110.md).
+
+`0x00543950` is a caller-cleaned function with an address argument and a signed
+size argument. It returns zero without calling the import for a null address or
+non-positive size. For a valid pair it calls the `KERNEL32.VirtualFree` slot at
+`0x006350E8` with `MEM_DECOMMIT` and returns the imported Boolean result.
+
+`0x006139B4` is a caller-cleaned release function with one pointer argument. It
+ignores a null pointer. For a non-null pointer it calls the small-block-header
+search at `0x006178C8`. A non-null result sends the header and original pointer
+to the small-block release at `0x006178F3`. A null result reads the CRT process
+heap from `0x0079314C` and calls the `KERNEL32.HeapFree` slot at `0x00635250`
+with zero flags. The surrounding CRT code identifies the managed path as the
+small-block heap, but `0x006178C8` and `0x006178F3` remain future
+reconstruction targets. Complete grouping identities and dependency-call
+evidence are recorded in
+[`pc_memory_helpers_543950_6139b4.md`](pc_memory_helpers_543950_6139b4.md).
 
 The render-data cleanup routine at `0x00419610` releases the buffers loaded by
 `0x00418F30`. It releases all ten view-ICM blocks, seventeen terrain
@@ -376,15 +399,20 @@ null allocation, indexed cleanup of two real frames, null frame handling, and
 zero and negative signed frame counts. CTest registers this executable as
 `aoe2_pc_dynamic_slp_destructor_tests`.
 
+`src/pc/memory/pc_memory_helper_test.cpp` records the `VirtualFree`, CRT
+small-block search, small-block release, and `HeapFree` dependencies. It checks
+all decommit argument and return combinations and both non-null release
+dispatch paths. CTest registers this executable as `aoe2_pc_memory_helper_tests`.
+
 ## Source corpus scope
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,204 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,183 |
+| Selected high-level C++ sources | 1,207 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,185 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 13 |
-| Modern PC-native behavior test units | 7 |
+| Promoted PC-native production source units | 15 |
+| Modern PC-native behavior test units | 8 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |
@@ -400,7 +428,7 @@ byte-identical replacement game executable is still pending. The broader
 native-Windows pytest corpus is not a green baseline because one agy wrapper
 imports Unix-only `fcntl` and because several historical matcher suites assume
 a different compiler, Docker, or symlink-capable environment. The clean MSVC
-x86 build and its six PC-native CTest executables remain the primary modern
+x86 build and its seven PC-native CTest executables remain the primary modern
 gate. Many
 target-specific symbols remain unresolved and several reconstructed translation
 units still overlap at source boundaries. A trusted PC function-name map is

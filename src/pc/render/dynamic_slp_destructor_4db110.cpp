@@ -21,7 +21,8 @@
 namespace aoe2::pc {
 
 extern "C" void ReleaseMemory_006139B4(void *pointer);
-extern "C" void DecommitVirtualMemory_00543950(void *address, std::uint32_t size);
+extern "C" std::int32_t DecommitVirtualMemory_00543950(
+    void *address, std::uint32_t size);
 extern "C" void FreeMemory_006137BE(void *pointer);
 
 void DynamicSlp::Destroy() {

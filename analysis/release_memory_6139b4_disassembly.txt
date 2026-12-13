@@ -1,0 +1,22 @@
+006139B4 56                 push esi
+006139B5 8b742408           mov esi, dword ptr [esp + 8]
+006139B9 85f6               test esi, esi
+006139BB 7424               je 0x6139e1
+006139BD 56                 push esi
+006139BE e8053f0000         call 0x6178c8
+006139C3 59                 pop ecx
+006139C4 85c0               test eax, eax
+006139C6 56                 push esi
+006139C7 740a               je 0x6139d3
+006139C9 50                 push eax
+006139CA e8243f0000         call 0x6178f3
+006139CF 59                 pop ecx
+006139D0 59                 pop ecx
+006139D1 5e                 pop esi
+006139D2 c3                 ret
+006139D3 6a00               push 0
+006139D5 ff354c317900       push dword ptr [0x79314c]
+006139DB ff1550526300       call dword ptr [0x635250]
+006139E1 5e                 pop esi
+006139E2 c3                 ret
+006139E3 cc                 int3

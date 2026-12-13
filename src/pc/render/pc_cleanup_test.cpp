@@ -83,9 +83,11 @@ extern "C" void ReleaseMemory_006139B4(void *pointer) {
     Record(EventKind::Release, pointer);
 }
 
-extern "C" void DecommitVirtualMemory_00543950(void *address, std::uint32_t size) {
+extern "C" std::int32_t DecommitVirtualMemory_00543950(
+    void *address, std::uint32_t size) {
     static_cast<void>(size);
     Record(EventKind::Decommit, address);
+    return 0;
 }
 
 int main() {

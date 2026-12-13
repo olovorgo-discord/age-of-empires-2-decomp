@@ -128,14 +128,16 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,183 production reconstruction translation units" in normalized_analysis
-    assert "1,204" in normalized_analysis
-    assert "21 test units comprise" in normalized_analysis
+    assert "1,185 production reconstruction translation units" in normalized_analysis
+    assert "1,207" in normalized_analysis
+    assert "22 test units comprise" in normalized_analysis
+    assert "All fifteen promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
-def test_pc_native_render_translations_exist() -> None:
+def test_pc_native_render_and_memory_translations_exist() -> None:
     render_root = PROJECT_ROOT / "src" / "pc" / "render"
+    memory_root = PROJECT_ROOT / "src" / "pc" / "memory"
     expected_sources = {
         "blend_tables_419400.cpp": (
             "0x00419400",
@@ -346,17 +348,67 @@ def test_pc_native_render_translations_exist() -> None:
         ),
     }
 
-    for filename, required_tokens in expected_sources.items():
-        source_path = render_root / filename
-        assert source_path.is_file(), filename
+    expected_memory_sources = {
+        "virtual_memory_decommit_543950.cpp": (
+            "0x005438D0",
+            "0x0054394F",
+            "0x00543950",
+            "0x00543970",
+            "0x0054397F",
+            "0x00543980",
+            "0x00543A00",
+            "0x006350E8",
+            "Import_VirtualFree_006350E8",
+            "size <= 0",
+            "kMemDecommit = 0x4000",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "release_memory_6139b4.cpp": (
+            "0x006139B4",
+            "0x006139E2",
+            "0x006139E3",
+            "0x006139E4",
+            "0x006178C8",
+            "FindSmallBlockHeader_006178C8",
+            "0x006178F3",
+            "ReleaseSmallBlock_006178F3",
+            "0x0079314C",
+            "CrtProcessHeap_00679314C",
+            "0x00635250",
+            "Import_HeapFree_00635250",
+            "pointer == nullptr",
+            "smallBlockHeader != nullptr",
+            "flags zero",
+            "Byte-equivalence verification is still pending.",
+        ),
+    }
 
-        source = source_path.read_text(encoding="utf-8")
-        normalized_source = " ".join(source.split())
-        for token in required_tokens:
-            assert token in source, (filename, token)
-        assert (
-            "Byte-equivalence verification is still pending." in normalized_source
-        ), filename
+    source_groups = {
+        "render": (render_root, expected_sources),
+        "memory": (memory_root, expected_memory_sources),
+    }
+    for group_name, (source_root, grouped_sources) in source_groups.items():
+        for filename, required_tokens in grouped_sources.items():
+            source_path = source_root / filename
+            assert source_path.is_file(), (group_name, filename)
+
+            source = source_path.read_text(encoding="utf-8")
+            normalized_source = " ".join(source.split())
+            for token in required_tokens:
+                assert token in source, (group_name, filename, token)
+            assert (
+                "Byte-equivalence verification is still pending." in normalized_source
+            ), (group_name, filename)
+
+    abi_header_path = memory_root / "win32_abi.h"
+    assert abi_header_path.is_file()
+    abi_header = abi_header_path.read_text(encoding="utf-8")
+    for token in (
+        "PC_WINAPI",
+        "__stdcall",
+        "__attribute__((stdcall))",
+    ):
+        assert token in abi_header, token
 
     header_path = render_root / "render.h"
     assert header_path.is_file()
@@ -598,6 +650,28 @@ def test_pc_native_render_translations_exist() -> None:
     ):
         assert token in retail_test, token
 
+    memory_helper_test_path = memory_root / "pc_memory_helper_test.cpp"
+    assert memory_helper_test_path.is_file()
+    memory_helper_test = memory_helper_test_path.read_text(encoding="utf-8")
+    for token in (
+        "CheckedResult",
+        "Import_VirtualFree_006350E8",
+        "Import_HeapFree_00635250",
+        "FindSmallBlockHeader_006178C8",
+        "ReleaseSmallBlock_006178F3",
+        "CrtProcessHeap_00679314C",
+        "nullptr, 0x4000",
+        "address, 0",
+        "address, -1",
+        "address, 0x1234",
+        "heapFreeCalls[0].flags == 0",
+        "nextSmallBlockHeader = nullptr",
+        "nextSmallBlockHeader = smallBlockHeader",
+        "header first",
+        "pointer second",
+    ):
+        assert token in memory_helper_test, token
+
     cmake = (PROJECT_ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
     assert re.search(r"^    pc$", cmake, re.MULTILINE) is not None
     assert "add_library(aoe2_pc_promoted STATIC ${PC_PROMOTED_SOURCES})" in cmake
@@ -662,6 +736,16 @@ def test_pc_native_render_translations_exist() -> None:
         "add_test(NAME aoe2_pc_dynamic_slp_destructor_tests COMMAND "
         "aoe2_pc_dynamic_slp_destructor_test)"
     ) in cmake
+    assert "add_executable(aoe2_pc_memory_helper_test" in cmake
+    assert "configure_reconstruction_target(aoe2_pc_memory_helper_test)" in cmake
+    assert (
+        "target_link_libraries(aoe2_pc_memory_helper_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_memory_helper_tests COMMAND "
+        "aoe2_pc_memory_helper_test)"
+    ) in cmake
 
 
 def test_windows_build_script_registers_all_pc_validation_gates() -> None:
@@ -680,7 +764,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_cleanup_test'",
         "'aoe2_pc_dynamic_slp_test'",
         "'aoe2_pc_dynamic_slp_destructor_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests)$",
+        "'aoe2_pc_memory_helper_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

@@ -71,8 +71,10 @@ extern "C" void ReleaseMemory_006139B4(void *pointer) {
     events.push_back({EventKind::Release, pointer, 0});
 }
 
-extern "C" void DecommitVirtualMemory_00543950(void *address, std::uint32_t size) {
+extern "C" std::int32_t DecommitVirtualMemory_00543950(
+    void *address, std::uint32_t size) {
     events.push_back({EventKind::Decommit, address, size});
+    return 0;
 }
 
 extern "C" void FreeMemory_006137BE(void *pointer) {
