@@ -1,0 +1,54 @@
+param(
+    [Parameter()]
+    [ValidateSet('RelWithDebInfo', 'Debug', 'Release')]
+    [string]$Configuration = 'RelWithDebInfo',
+
+    [Parameter()]
+    [switch]$SkipAnalysis,
+
+    [Parameter()]
+    [switch]$CleanConfigure
+)
+
+$ErrorActionPreference = 'Stop'
+$repo = Split-Path -Parent $PSScriptRoot
+$buildDir = Join-Path $repo 'build\windows-msvc-x86'
+$vcvars = 'C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvarsall.bat'
+$ninja = 'C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe'
+
+if (-not (Test-Path -LiteralPath $vcvars)) {
+    throw "Visual Studio vcvarsall.bat was not found at $vcvars"
+}
+if (-not (Test-Path -LiteralPath $ninja)) {
+    throw "Visual Studio's Ninja was not found at $ninja"
+}
+
+# Bind the inventory to the interpreter that carries pefile and capstone.
+$python = (Get-Command python -ErrorAction Stop).Source
+& $python -c "import pefile, capstone" | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    throw "The selected Python interpreter ($python) is missing pefile or capstone."
+}
+
+if ($CleanConfigure -and (Test-Path -LiteralPath $buildDir)) {
+    Remove-Item -LiteralPath $buildDir -Recurse -Force
+}
+
+$pythonOption = "-DPython3_EXECUTABLE=`"$python`""
+$configurationOption = "-DCMAKE_BUILD_TYPE=$Configuration"
+$targets = @()
+if (-not $SkipAnalysis) {
+    $targets += 'pc_inventory'
+    $targets += 'pc_reference_verification'
+}
+$targets += 'aoe2_native_test_corpus'
+$targets += 'aoe2_generic_reconstruction'
+$targetArgs = ($targets | ForEach-Object { '--target'; $_ }) -join ' '
+
+$command = "`"$vcvars`" x86 && cmake -S `"$repo`" -B `"$buildDir`" -G Ninja $pythonOption $configurationOption -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_MAKE_PROGRAM=`"$ninja`" && cmake --build `"$buildDir`" --config $Configuration $targetArgs"
+& cmd.exe /s /c $command
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+Write-Host "Completed MSVC x86 reconstruction build: $buildDir"

@@ -1,4 +1,45 @@
-# Age of Empires II Decompilation
+# Age of Empires II The Conquerors reversal
+
+## Local PC status on December 13 2026
+
+The local PC target now uses three verified 1.0c files under
+`orig/AGE2_X1_1_0C_EN`. The expansion-folder `age2_x1.exe` is the 344 KB
+SafeDisc loader. The shipped `age2_x1.icd` is the protected 2.7 MB game image.
+A readable 2.7 MB local `age2_x1.exe` from the game root is the current
+analysis target.
+
+Run `tools/restore_originals.ps1` to copy and verify all three local reference
+files. The tool checks both SHA-1 and SHA-256 before accepting each file.
+
+The verified modern build command is:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -CleanConfigure
+```
+
+The latest clean run used MSVC 14.50 for x86 and completed with exit code 0. It
+verified all three reference binaries, generated the PC inventory, compiled
+1,171 production reconstruction translation units, and compiled 14 recovered
+native test translation units. The build includes the first promoted PC-native
+function at `0x00419E60` in
+`src/pc/render/full_map_buffer_419e60.cpp` for full-map buffer construction.
+The main output is
+`build/windows-msvc-x86/aoe2_generic_reconstruction.lib`. The production
+selection covers the current high-level C++ reconstruction groups and excludes
+the PlayStation 2 KCET, MSL, and overlay layers.
+
+The current PC inventory records 22,081 strings, 255 imported symbols, 4,809
+potential entry points, 651 high-confidence entries backed by direct calls or
+the PE entry point, and 122 string-backed semantic anchor candidates carrying
+174 conservative hints. Full evidence and limitations are in
+[`analysis/PC_TARGET_ANALYSIS.md`](analysis/PC_TARGET_ANALYSIS.md).
+
+The current artifact is a large compilable reconstruction corpus. A runnable
+replacement game executable and a measured byte-for-byte PC coverage percentage
+are still pending. `NOTICE.md` records the upstream commit and the unresolved
+upstream license question.
+
+## Baseline project and legacy matching workflow
 
 Work-in-progress matching decompilation of **Age of Empires II** for:
 

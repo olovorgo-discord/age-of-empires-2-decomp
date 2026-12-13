@@ -1,0 +1,143 @@
+cmake_minimum_required(VERSION 3.24)
+
+project(theconquerors_reversal
+    VERSION 0.1.0
+    DESCRIPTION "Evidence-driven Age of Empires II: The Conquerors reconstruction workspace"
+    LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_C_STANDARD 99)
+set(C_STANDARD_REQUIRED ON)
+
+option(AOE2_BUILD_NATIVE_TESTS "Compile recovered native test translation units." ON)
+
+set(AOE2_RETAIL_LOADER
+    "${CMAKE_CURRENT_SOURCE_DIR}/orig/AGE2_X1_1_0C_EN/age2_x1.exe")
+set(AOE2_RETAIL_PROTECTED_IMAGE
+    "${CMAKE_CURRENT_SOURCE_DIR}/orig/AGE2_X1_1_0C_EN/age2_x1.icd")
+set(AOE2_UNWRAPPED_IMAGE
+    "${CMAKE_CURRENT_SOURCE_DIR}/orig/AGE2_X1_1_0C_EN/age2_x1.unwrapped.exe")
+
+foreach(required_binary IN ITEMS
+        AOE2_RETAIL_LOADER
+        AOE2_RETAIL_PROTECTED_IMAGE
+        AOE2_UNWRAPPED_IMAGE)
+    if(NOT EXISTS "${${required_binary}}")
+        message(FATAL_ERROR
+            "Required local 1.0c binary is missing: ${${required_binary}}. "
+            "Run tools/restore_originals.ps1 or place the three files under "
+            "orig/AGE2_X1_1_0C_EN.")
+    endif()
+endforeach()
+
+set(PC_SOURCE_GROUPS
+    ai
+    app
+    core
+    engine
+    pc
+    network
+    render
+    trade
+    ui
+    unit
+    zone)
+
+set(PRODUCTION_SOURCES)
+set(TEST_SOURCES)
+foreach(group IN LISTS PC_SOURCE_GROUPS)
+    file(GLOB_RECURSE group_sources CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/${group}/*.cpp")
+    if(NOT group_sources)
+        message(FATAL_ERROR "No C++ sources found for reconstruction group ${group}.")
+    endif()
+    foreach(source IN LISTS group_sources)
+        cmake_path(GET source FILENAME filename)
+        if(filename MATCHES "_(test|support|fixture)\\.cpp$")
+            list(APPEND TEST_SOURCES "${source}")
+        else()
+            list(APPEND PRODUCTION_SOURCES "${source}")
+        endif()
+    endforeach()
+endforeach()
+
+list(REMOVE_DUPLICATES PRODUCTION_SOURCES)
+list(REMOVE_DUPLICATES TEST_SOURCES)
+list(LENGTH PRODUCTION_SOURCES PRODUCTION_SOURCE_COUNT)
+list(LENGTH TEST_SOURCES TEST_SOURCE_COUNT)
+message(STATUS "PC production source translation units: ${PRODUCTION_SOURCE_COUNT}")
+message(STATUS "Recovered native test translation units: ${TEST_SOURCE_COUNT}")
+
+function(configure_reconstruction_target target)
+    target_include_directories("${target}"
+        PRIVATE
+            "${CMAKE_CURRENT_SOURCE_DIR}/src"
+            "${CMAKE_CURRENT_SOURCE_DIR}/include"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/native"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/ai"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/app"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/core"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/engine"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/kcet"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/msl"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/network"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/overlays"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/render"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/trade"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/ui"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/unit"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/zone")
+
+    target_compile_definitions("${target}" PRIVATE
+        AOE2_TARGET_PC=1
+        AOE2_SOURCE_BASE=0x00400000
+        AOE2_TEXT_BASE=0x00401000)
+
+    if(MSVC)
+        target_compile_options("${target}" PRIVATE
+            "/FI${CMAKE_CURRENT_SOURCE_DIR}/include/reconstruction_compat.h"
+            "/W3"
+            "/Zc:__cplusplus"
+            "/permissive-"
+            "/wd4068" "/wd4100" "/wd4189" "/wd4505" "/wd4996")
+    else()
+        target_compile_options("${target}" PRIVATE
+            "-Wno-unknown-pragmas"
+            "-Wno-unused-parameter"
+            "-Wno-unused-variable")
+    endif()
+endfunction()
+
+add_library(aoe2_generic_reconstruction STATIC ${PRODUCTION_SOURCES})
+configure_reconstruction_target(aoe2_generic_reconstruction)
+
+if(AOE2_BUILD_NATIVE_TESTS AND TEST_SOURCES)
+    add_library(aoe2_native_test_corpus OBJECT ${TEST_SOURCES})
+    configure_reconstruction_target(aoe2_native_test_corpus)
+endif()
+
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+
+add_custom_target(pc_reference_verification
+    COMMAND
+        "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tools/verify_pc_references.py"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+    COMMENT "Verifying the pinned local PC reference binaries"
+    VERBATIM)
+add_custom_target(pc_inventory
+    COMMAND
+        "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tools/pc_inventory.py"
+        "${AOE2_UNWRAPPED_IMAGE}"
+        "--output-dir" "${CMAKE_CURRENT_BINARY_DIR}/pc-inventory"
+    BYPRODUCTS
+        "${CMAKE_CURRENT_BINARY_DIR}/pc-inventory/manifest.json"
+        "${CMAKE_CURRENT_BINARY_DIR}/pc-inventory/semantic_anchors.json"
+        "${CMAKE_CURRENT_BINARY_DIR}/pc-inventory/functions.csv"
+        "${CMAKE_CURRENT_BINARY_DIR}/pc-inventory/strings.csv"
+        "${CMAKE_CURRENT_BINARY_DIR}/pc-inventory/imports.json"
+    COMMENT "Generating the PC image inventory"
+    VERBATIM)

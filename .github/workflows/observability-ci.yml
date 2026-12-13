@@ -1,4 +1,4 @@
-name: Observability CI
+name: Python and observability CI
 on:
   push:
     branches: [main]
@@ -21,6 +21,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install pytest flake8
+      - name: Run PC target checks
+        run: |
+          python -m flake8 tools/pc_inventory.py tools/verify_pc_references.py analysis/compare_pc_images.py tests/test_pc_target.py
+          python -m pytest -q -ra tests/test_pc_target.py
       - name: Run Python observability tests
         run: |
           python -m flake8 scripts/observability tests/observability

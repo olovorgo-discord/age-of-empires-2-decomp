@@ -2,6 +2,8 @@
 
 Start with the top-level [README](../README.md).
 
+- [../analysis/PC_TARGET_ANALYSIS.md](../analysis/PC_TARGET_ANALYSIS.md): local PC target evidence, SafeDisc comparison, function-entry metrics, and verified build status
+
 - [testing.md](testing.md): mandatory TDD workflow, Docker test commands, and regression completion evidence
 - [game_files.md](game_files.md): where each original file comes from, how to extract it, and how to verify it
 - [ps2_disc_architecture.md](ps2_disc_architecture.md): complete PS2 CD-ROM architecture, boot flow, CodeWarrior overlays, and 85-file verified catalog

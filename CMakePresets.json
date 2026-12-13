@@ -1,0 +1,29 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 24,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "windows-msvc-x86",
+      "displayName": "Windows MSVC x86",
+      "description": "Build the reconstruction with the installed MSVC x86 compiler.",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/windows-msvc-x86",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": true,
+        "CMAKE_MAKE_PROGRAM": "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "windows-msvc-x86",
+      "configurePreset": "windows-msvc-x86",
+      "jobs": 0
+    }
+  ]
+}

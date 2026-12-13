@@ -1,7 +1,12 @@
-# PC target: Age of Empires II: The Conquerors 1.0c (English), age2_x1/age2_x1.exe
-# Layout and hashes: docs/game_files.md. Edition rationale: docs/adr/0001-target-editions.md.
-target_path: orig/AGE2_X1_1_0C_EN/age2_x1.exe
+# PC target: Age of Empires II: The Conquerors 1.0c, local English installation
+#
+# age2_x1.exe in the Age2_X1 folder is the SafeDisc loader.
+# age2_x1.icd carries the SafeDisc-protected retail game image.
+# age2_x1.unwrapped.exe is the local readable 1.0c image used for PC analysis.
+target_path: orig/AGE2_X1_1_0C_EN/age2_x1.unwrapped.exe
+retail_loader_path: orig/AGE2_X1_1_0C_EN/age2_x1.exe
+retail_protected_path: orig/AGE2_X1_1_0C_EN/age2_x1.icd
 
-# Filled in once the binary has been analysed (see docs/game_files.md).
+# Required for legacy objdiff splitting once a trusted symbol map is available.
 splits_path: config/AGE2_X1_1_0C_EN/splits.json
 symbols_path: config/AGE2_X1_1_0C_EN/symbols.json

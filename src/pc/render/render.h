@@ -1,0 +1,43 @@
+#ifndef AOE2_PC_RENDER_H
+#define AOE2_PC_RENDER_H
+
+#include <cstddef>
+#include <cstdint>
+
+namespace aoe2::pc {
+
+static_assert(sizeof(void *) == 4, "the PC reconstruction targets 32-bit x86");
+
+class GraphicSurface {
+public:
+    GraphicSurface(const char *name, std::uint32_t type);
+    void Initialize(std::uint32_t target,
+                    std::uint32_t field18,
+                    std::uint32_t field1c,
+                    std::uint32_t field0,
+                    std::uint32_t field1);
+};
+
+struct RenderDimensions {
+    std::uint8_t padding000[0x18];
+    std::uint32_t field18;
+    std::uint32_t field1c;
+};
+
+struct RenderManager {
+    std::uint8_t padding000[0x20];
+    const std::uint32_t *renderTarget;
+    std::uint8_t padding024[0x33c - 0x24];
+    GraphicSurface *fullMapSurface;
+    const RenderDimensions *dimensions;
+
+    void EnsureFullMapBuffer();
+};
+
+static_assert(offsetof(RenderManager, renderTarget) == 0x20);
+static_assert(offsetof(RenderManager, fullMapSurface) == 0x33c);
+static_assert(offsetof(RenderManager, dimensions) == 0x340);
+
+}  // namespace aoe2::pc
+
+#endif

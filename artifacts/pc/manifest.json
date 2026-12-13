@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "binary": "age2_x1.unwrapped.exe",
+  "byte_size": 2699309,
+  "sha256": "dc237d160e4f556b2202c483ca88ed598a212159984e8fa8ab59a624b674c05e",
+  "image_base": "0x00400000",
+  "entry_point": "0x00617522",
+  "machine": "i386",
+  "sections": [
+    {
+      "name": ".text",
+      "virtual_address": "0x00401000",
+      "virtual_size": 2257305,
+      "raw_size": 2260992,
+      "raw_offset": "0x1000",
+      "characteristics": "0x60000020",
+      "entropy": 6.508012
+    },
+    {
+      "name": "THIS_COD",
+      "virtual_address": "0x00629000",
+      "virtual_size": 47481,
+      "raw_size": 49152,
+      "raw_offset": "0x229000",
+      "characteristics": "0x60000020",
+      "entropy": 5.975805
+    },
+    {
+      "name": ".rdata",
+      "virtual_address": "0x00635000",
+      "virtual_size": 218229,
+      "raw_size": 221184,
+      "raw_offset": "0x235000",
+      "characteristics": "0x40000040",
+      "entropy": 5.438503
+    },
+    {
+      "name": ".data",
+      "virtual_address": "0x0066B000",
+      "virtual_size": 1216872,
+      "raw_size": 98304,
+      "raw_offset": "0x26B000",
+      "characteristics": "0xC0000040",
+      "entropy": 5.193206
+    },
+    {
+      "name": "THIS_DAT",
+      "virtual_address": "0x00795000",
+      "virtual_size": 188,
+      "raw_size": 4096,
+      "raw_offset": "0x283000",
+      "characteristics": "0xC0000040",
+      "entropy": 0.009845
+    },
+    {
+      "name": "Inf32Dat",
+      "virtual_address": "0x00796000",
+      "virtual_size": 44432,
+      "raw_size": 45056,
+      "raw_offset": "0x284000",
+      "characteristics": "0xC0000040",
+      "entropy": 0.001125
+    },
+    {
+      "name": ".rsrc",
+      "virtual_address": "0x007A1000",
+      "virtual_size": 14438,
+      "raw_size": 16384,
+      "raw_offset": "0x28F000",
+      "characteristics": "0x40000040",
+      "entropy": 4.109902
+    }
+  ],
+  "import_count": 255,
+  "string_count": 22081,
+  "function_candidate_count": 4809,
+  "high_confidence_function_count": 651,
+  "function_candidate_string_reference_count": 937,
+  "semantic_function_candidate_count": 122,
+  "semantic_anchor_count": 122,
+  "semantic_anchor_artifact": "semantic_anchors.json",
+  "referenced_string_count": 4248,
+  "semantic_hint_count": 174,
+  "evidence_histogram": {
+    "data_pointer": 3685,
+    "direct_call": 650,
+    "image_entry": 1,
+    "msvc_push_ebp_mov_ebp_esp": 208,
+    "msvc_push_esi_mov_esi_ecx": 742
+  },
+  "rtti_detection_status": "no MSVC type descriptors were found by the heuristic scanner",
+  "rtti_type_descriptor_count": 0,
+  "rtti_complete_object_locator_count": 0,
+  "rtti_vtable_count": 0,
+  "semantic_anchor_sha256": "c4411c8f7347a77abefc3b55c3baed5a56707ea03f99dae111eef1f395f29277"
+}

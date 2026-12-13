@@ -1,15 +1,13 @@
 # Toolchain
 
-**Status: unverified.** No compiler has been identified for any target yet.
-Every compiler setting in `configure.py` is a placeholder marked `TODO`. This
-document lists how to identify each toolchain from the original binaries, and
-what `configure.py` expects.
+**Status.** The local PC target and its readable image are identified and a modern MSVC x86 reconstruction build is verified. Original PC byte matching still needs the historical Visual C++ 6.0 toolchain and a trusted function map. The legacy `configure.py` route remains intentionally strict about original compilers.
 
 ## What the build needs
 
 | Platform | Compiler                 | Assembler / linker       | How it is provided                       |
 |----------|--------------------------|--------------------------|------------------------------------------|
-| PC       | Microsoft C/C++ (version TBD) | MSVC `link`, PDB output | `--compilers <DIR>`. Licensed, not downloaded. |
+| PC       | Visual C++ 6.0 family, historical build still needed | MSVC 6 `link`, PDB output | `--compilers <DIR>`. Historical tooling is user-supplied. |
+| PC       | MSVC 14.50 for x86 | CMake and Ninja | Used by `tools/build_windows.ps1` for the verified reconstruction corpus. |
 | PC       | (run under wibo on Linux) | wibo 1.2.0 (auto-downloaded) | `ninja tools`                        |
 | PS2      | EE GCC (version TBD)     | MIPS binutils 2.45       | `--compilers <DIR>` for EE GCC. binutils is downloaded. |
 
@@ -42,52 +40,48 @@ format.
 The PS2 split does not need IDA. `splat` reads `config.yml` directly, and its
 `ninja -n` dry run resolves.
 
-## Identifying the PC compiler
+## Identified local PC target and toolchain evidence
 
-The PE file records the linker and build tools in its Rich header. Use
-`pefile` (`pip install pefile`) to read it:
+The retail expansion loader has the following properties.
 
-```sh
-python3 -c "import pefile, sys; pe = pefile.PE(sys.argv[1]); print(pe.OPTIONAL_HEADER.MajorLinkerVersion, pe.OPTIONAL_HEADER.MinorLinkerVersion); print(pe.parse_rich_header())" orig/AGE2_X1_1_0C_EN/age2_x1.exe
-```
+| Property | Value |
+|---|---|
+| Image size | 344,863 bytes |
+| SHA-256 | `83F79C176160C2F246BB61ADBAE665753AFF66DCFB72011FBE9D8D5F225E6B9F` |
+| Linker | 5.10 |
+| Executable sections | `.txt`, `.text`, `.txt2` |
+| Code size | About 159 KB |
 
-Result for `AGE2_X1_1_0C_EN` (`age2_x1.exe`, SHA-1 `c95a1e8c…`):
+The protected retail `.icd` has the following properties.
 
-- Linker: `MajorLinkerVersion 5`, `MinorLinkerVersion 10` (link 5.10).
-- Rich header: one tool entry besides 333 unmarked objects. `prodid 0x0006`,
-  build `1668`.
-- Per the `dishather/richprint` `comp_id.txt` table, `0x0006 / 1668` is
-  `VS97 (5.0) SP3 cvtres 5.00.1668`, and `link 5.10.7303` is also VS97 SP3.
-- The binary contains the string `Microsoft Visual C++ Runtime Library`, which
-  does not identify a version.
+| Property | Value |
+|---|---|
+| Image size | 2,699,309 bytes |
+| SHA-256 | `A57EE3B6B2A0E5AC566DB215F846E73FC659E69FA0CAAF72E111167777514E11` |
+| Linker | 6.0 |
+| PE timestamp | 997471212 |
+| Executable sections | `.text`, `THIS_COD` |
+| Protected `.text` entropy | 8.000 |
+| Rich compiler build | 8447 |
 
-Status: **the linker and resource compiler point to VS97 (MSVC 5.0) SP3. The
-`cl.exe` build is not confirmed**, because no compiler entry appears in the
-Rich header. `configure.py` sets `linker_version = "Win32/VS97-SP3-unconfirmed"`.
-The `/Ox` optimisation flags are still a guess.
+A direct file comparison against the readable local 1.0c image shows 2,442,480 differing bytes out of 2,699,309. The differing bytes cover 90.485 percent of the file and coincide with the executable and SafeDisc-related sections. This resolves the earlier loader-versus-game ambiguity for this installation.
 
-### Important: `age2_x1.exe` is the SafeDisc loader, not the game code
+The readable local image is now `target_path` in `config/AGE2_X1_1_0C_EN/config.yml`.
 
-Checked with pefile:
+| Property | Value |
+|---|---|
+| Image size | 2,699,309 bytes |
+| SHA-256 | `DC237D160E4F556B2202C483CA88ED598A212159984E8FA8AB59A624B674C05E` |
+| Image base | `0x00400000` |
+| Entry point | `0x00617522` |
+| `.text` virtual size | 2,257,305 bytes |
+| `THIS_COD` virtual size | 47,481 bytes |
+| Readable `.text` entropy | 6.514 |
+| String-backed semantic anchor candidates | 122 |
 
-- `age2_x1.exe`: linker 5.10, sections `.txt`, `.txt2`, entropy 4.88. This is
-  the wrapper that carries the VS97 SP3 tools.
-- `orig/AGE2_X1_1_0C_EN/age2_x1.icd` (2.6 MB, shipped alongside): linker 6.0,
-  timestamp 997471212 (10 Aug 2001), sections `THIS_COD` and `THIS_DAT`
-  (SafeDisc markers), entropy 7.90. Its Rich header has entries for VC++ 6.0
-  SP3 (`build 8447`, 304 objects), MASM 6.13/6.14, and cvtres 1735.
+The Rich header points to the Visual C++ 6.0 family, with compiler build 8447, MASM 6.13/6.14, and cvtres 1735. The exact original optimization flags have not yet been reproduced. The current modern build uses MSVC 14.50 for x86 with `include/reconstruction_compat.h`. That build proves the recovered corpus compiles, and it does not by itself establish byte equivalence with the original image.
 
-The likely reading is that the game code is in `age2_x1.icd`, built with VC++
-6.0, and `age2_x1.exe` is the SafeDisc stub around it. That reading comes from a
-read-only `agy` research run. The Rich header and section evidence match it. The
-compiler version from the `.icd` Rich header is not yet confirmed by compiling
-or disassembling code. The entropy suggests the code sections may be encrypted,
-so this has to be checked before the `.icd` can be used as a split target.
-
-Decision still open: keep `age2_x1.exe` as the pinned target (what the
-pinned hash covers today), or move the target to the `.icd` (needs the `.icd`
-hash, a decryption step, and possibly a different `config.yml`). See ADR 0001,
-open item 6.
+The highest-value remaining PC toolchain work is acquiring or identifying an exact Visual C++ 6.0 installation, reproducing the original optimizer settings, and validating reconstructed functions against the readable image with objdiff.
 
 ## Identifying the PS2 compiler
 
@@ -138,8 +132,12 @@ The `compilers/` directory is gitignored and must never be committed.
 
 ## Checklist before any object is added
 
-- [~] PC toolchain partly identified from the Rich header (VS97 SP3 linker and
-      resource compiler). `cl.exe` build still to confirm
+- [x] Local PC images identified, pinned, and verified with SHA-1 and SHA-256
+- [x] Modern MSVC x86 reconstruction build verified
+- [~] Historical Visual C++ 6.0 compiler and original optimization flags still
+- [~] One PC-native function at `0x00419E60` was translated to C++;
+      byte-equivalence verification is still pending
+      need reproduction for byte matching
 - [x] PS2 compiler identified from `.comment`, `linker_version` updated (`MW MIPS C Compiler 2.3.1.01`)
 - [x] PS2 compiler downloaded and verified (`compilers/PS2/mwcc-2.3.1.01/mwccps2.exe` and `compilers/PS2/ee-gcc2.9-991111` with wibo)
 - [x] Optimisation and debug flags confirmed by compiling known functions and

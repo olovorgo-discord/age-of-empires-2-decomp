@@ -1,0 +1,161 @@
+from __future__ import annotations
+
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+import yaml
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+VERSION = "AGE2_X1_1_0C_EN"
+ORIGINALS = PROJECT_ROOT / "orig" / VERSION
+REFERENCE_FILES = (
+    ORIGINALS / "age2_x1.exe",
+    ORIGINALS / "age2_x1.icd",
+    ORIGINALS / "age2_x1.unwrapped.exe",
+)
+REQUIRED_REFERENCES = pytest.mark.skipif(
+    not all(path.is_file() for path in REFERENCE_FILES),
+    reason="the local The Conquerors 1.0c reference binaries are not present",
+)
+
+
+@REQUIRED_REFERENCES
+def test_reference_verifier_accepts_the_pinned_local_binaries() -> None:
+    result = subprocess.run(
+        [
+            "python",
+            str(PROJECT_ROOT / "tools" / "verify_pc_references.py"),
+        ],
+        cwd=PROJECT_ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0
+    assert "All local The Conquerors 1.0c reference binaries match" in result.stdout
+
+
+def test_pc_configuration_targets_the_readable_game_image() -> None:
+    config = yaml.safe_load(
+        (PROJECT_ROOT / "config" / VERSION / "config.yml").read_text(encoding="utf-8")
+    )
+
+    assert config["target_path"].endswith("age2_x1.unwrapped.exe")
+    assert config["retail_loader_path"].endswith("age2_x1.exe")
+    assert config["retail_protected_path"].endswith("age2_x1.icd")
+
+
+def test_pc_checksum_pin_covers_all_three_local_reference_images() -> None:
+    checksum_lines = (
+        (PROJECT_ROOT / "config" / VERSION / "build.sha1")
+        .read_text(encoding="ascii")
+        .splitlines()
+    )
+
+    assert len(checksum_lines) == 3
+    pinned = [line.split() for line in checksum_lines]
+
+    assert pinned[0][0] == "f31b1a6d946d60a811dda90360748531ed48309d"
+    assert pinned[1][0] == "a9f78a09d7ae1b3f98b66a752a1dbd5beeb5edd4"
+    assert pinned[2][0] == "c95a1e8c8b2ff5865e057ff5ba3cc8f089006894"
+    assert pinned[0][1].endswith("age2_x1.unwrapped.exe")
+    assert pinned[1][1].endswith("age2_x1.icd")
+    assert pinned[2][1].endswith("age2_x1.exe")
+
+
+def test_inventory_artifact_matches_the_readable_reference_image() -> None:
+    manifest_path = PROJECT_ROOT / "artifacts" / "pc" / "manifest.json"
+    if not manifest_path.is_file():
+        pytest.skip("the generated PC inventory artifact is not present")
+
+    import json
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    assert manifest["sha256"] == "dc237d160e4f556b2202c483ca88ed598a212159984e8fa8ab59a624b674c05e"
+    assert manifest["binary"] == "age2_x1.unwrapped.exe"
+    assert manifest["entry_point"] == "0x00617522"
+    assert manifest["import_count"] == 255
+    assert manifest["string_count"] == 22081
+    assert manifest["function_candidate_count"] == 4809
+    assert manifest["high_confidence_function_count"] == 651
+    assert manifest["semantic_function_candidate_count"] == 122
+    assert manifest["semantic_anchor_count"] == 122
+    assert manifest["semantic_hint_count"] == 174
+
+
+def test_semantic_anchor_artifact_preserves_first_world_lifecycle_anchor() -> None:
+    anchor_path = PROJECT_ROOT / "artifacts" / "pc" / "semantic_anchors.json"
+    if not anchor_path.is_file():
+        pytest.skip("the generated semantic-anchor artifact is not present")
+
+    import hashlib
+    import json
+
+    anchors = json.loads(anchor_path.read_text(encoding="utf-8"))
+    assert anchors["candidate_count"] == 122
+    assert len(anchors["records"]) == 122
+
+    first = anchors["records"][0]
+    assert first["address"] == "0x0040BDF0"
+    assert first["end"] == "0x0040C3A0"
+    assert first["size"] == 1456
+    assert "RGE_Game_World::new_game lifecycle" in first["semantic_hints"]
+    assert any("World: new_game" in text for text in first["strings"])
+
+    second = anchors["records"][1]
+    assert second["address"] == "0x0040C4D0"
+    assert "RGE_Game_World::map_generation lifecycle" in second["semantic_hints"]
+    assert "RGE_Game_World::new_game lifecycle" in second["semantic_hints"]
+
+    manifest_path = PROJECT_ROOT / "artifacts" / "pc" / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest["semantic_anchor_sha256"] == hashlib.sha256(anchor_path.read_bytes()).hexdigest()
+
+
+def test_pc_analysis_documents_limits_and_source_scope() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "PC_TARGET_ANALYSIS.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    assert "90.485 percent" in normalized_analysis
+    assert "4,809" in normalized_analysis
+    assert "651" in normalized_analysis
+    assert "122" in normalized_analysis
+    assert "1,171 production reconstruction translation units" in normalized_analysis
+    assert "large static reconstruction corpus" in normalized_analysis
+
+
+def test_pc_native_full_map_buffer_translation_exists() -> None:
+    source_path = PROJECT_ROOT / "src" / "pc" / "render" / "full_map_buffer_419e60.cpp"
+    assert source_path.is_file()
+
+    source = source_path.read_text(encoding="utf-8")
+    normalized_source = " ".join(source.split())
+    assert "0x00419E60" in source
+    assert "0x005A2250" in source
+    assert "0x005A24D0" in source
+    assert "0x006137B0" in source
+    assert '"Full Map Buffer"' in source
+    assert "Byte-equivalence verification is still pending." in normalized_source
+
+    cmake = (PROJECT_ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    assert re.search(r"^    pc$", cmake, re.MULTILINE) is not None
+
+
+def test_python_requirements_cover_the_pc_inventory_dependencies() -> None:
+    requirements = {
+        line.strip().lower()
+        for line in (PROJECT_ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    }
+
+    assert "pefile" in requirements
+    assert "capstone" in requirements
+    assert "pytest" in requirements
