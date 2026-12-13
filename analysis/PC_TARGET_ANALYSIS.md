@@ -70,7 +70,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. It compiled 1,173 production reconstruction
+for x86 and CMake 4.2.3. It compiled 1,175 production reconstruction
 translation units and 15 recovered and PC-native test translation
 units. The 15 test units comprise 14 recovered native tests and one modern
 PC-native behavior test. The main
@@ -78,19 +78,30 @@ output is `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All three promoted routines are 32-bit `thiscall` methods with no stack
-arguments. Their source cites the target address range and the unresolved
-helper addresses. Byte-equivalence verification remains pending.
+All five promoted routines are 32-bit `thiscall` methods. Four have no stack
+arguments. `0x00419E40` takes one stack argument and removes four bytes on
+return. Their source cites the target address range and unresolved helper
+addresses. Byte-equivalence verification remains pending.
 
 | Target range | Machine-code size | Behavior | Source |
 |---|---:|---|---|
+| `0x00419E40` to `0x00419E52` | 19 bytes | Store the full-map mode and lazily construct the full-map buffer | `src/pc/render/full_map_mode_419e40.cpp` |
 | `0x00419E60` to `0x00419EF2` | 147 bytes | Construct and initialize the full-map buffer | `src/pc/render/full_map_buffer_419e60.cpp` |
-| `0x00419F00` to `0x00419F34` | 53 bytes | Release the full-map buffer and clear its companion field | `src/pc/render/full_map_buffer_419f00.cpp` |
+| `0x00419F00` to `0x00419F34` | 53 bytes | Release the full-map buffer and clear the full-map mode | `src/pc/render/full_map_buffer_419f00.cpp` |
+| `0x00419F40` to `0x00419F56` | 23 bytes | Select the active render target | `src/pc/render/active_render_target_419f40.cpp` |
 | `0x0041A440` to `0x0041A46A` | 43 bytes | Release the terrain buffer | `src/pc/render/terrain_buffer_41a440.cpp` |
 
-The candidate interval for `0x00419E60` extends through `0x00419F00`. The
-interval for `0x00419F00` extends through `0x00419F40`. The interval for
-`0x0041A440` extends through `0x0041A470`.
+The candidate interval for `0x00419E40` extends through `0x00419E60`. The
+interval for `0x00419E60` extends through `0x00419F00`. The interval for
+`0x00419F00` extends through `0x00419F40`. The interval for `0x00419F40`
+extends through `0x00419F60`. The interval for `0x0041A440` extends through
+`0x0041A470`.
+
+The full-map mode routine stores its argument at `RenderManager +0x338`
+and calls the full-map construction routine only when the value is nonzero.
+The active render-target getter returns the full-map surface only when the
+mode is exactly `1` and the surface is non-null. Otherwise it returns the
+primary render target at `RenderManager +0x20`.
 
 The full-map construction routine allocates a `0x208`-byte graphic-surface
 object through `0x006137B0`, constructs it through `0x005A2250`, stores it at
@@ -100,7 +111,7 @@ referenced from `+0x340`.
 
 The two release routines destroy a `GraphicSurface` through `0x005A2390`, free
 its storage through `0x006137BE`, and null their owning fields. The full-map
-release also clears the companion pointer at `RenderManager + 0x338`. The
+release also clears the full-map mode at `RenderManager + 0x338`. The
 terrain-surface field is at `RenderManager + 0x344`.
 
 `src/pc/render/pc_render_test.cpp` supplies mock implementations for the target
@@ -112,10 +123,10 @@ field states. CTest registers this executable as `aoe2_pc_render_tests`.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,188 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,173 |
+| Selected high-level C++ sources | 1,190 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,175 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 3 |
+| Promoted PC-native production source units | 5 |
 | Modern PC-native behavior test units | 1 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |

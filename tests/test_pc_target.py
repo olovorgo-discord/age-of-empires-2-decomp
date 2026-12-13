@@ -128,8 +128,8 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,173 production reconstruction translation units" in normalized_analysis
-    assert "1,188" in normalized_analysis
+    assert "1,175 production reconstruction translation units" in normalized_analysis
+    assert "1,190" in normalized_analysis
     assert "15 test units comprise" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
@@ -137,6 +137,17 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
 def test_pc_native_render_translations_exist() -> None:
     render_root = PROJECT_ROOT / "src" / "pc" / "render"
     expected_sources = {
+        "full_map_mode_419e40.cpp": (
+            "0x00419E40",
+            "0x00419E60",
+            "+0x338",
+        ),
+        "active_render_target_419f40.cpp": (
+            "0x00419F40",
+            "+0x338",
+            "+0x33C",
+            "+0x20",
+        ),
         "full_map_buffer_419e60.cpp": (
             "0x00419E60",
             "0x005A2250",
@@ -179,7 +190,8 @@ def test_pc_native_render_translations_exist() -> None:
         "0x1024",
         "0x0768",
         '"Full Map Buffer"',
-        "EnsureFullMapBuffer",
+        "SetFullMapMode",
+        "GetActiveRenderTarget",
         "ReleaseFullMapBuffer",
         "ReleaseTerrainBuffer",
     ):

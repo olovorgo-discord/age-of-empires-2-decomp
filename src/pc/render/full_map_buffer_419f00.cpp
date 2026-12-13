@@ -3,7 +3,7 @@
 // The original routine is a 32-bit thiscall method with no stack arguments.
 // It destroys the full-map surface through 0x005A2390, releases its storage
 // through 0x006137BE, clears the surface pointer at +0x33C, and clears the
-// companion pointer at +0x338 in both branches.
+// full-map mode at +0x338 in both branches.
 // Byte-equivalence verification is still pending.
 
 #include "render.h"
@@ -18,7 +18,7 @@ void RenderManager::ReleaseFullMapBuffer() {
         FreeMemory_006137BE(fullMapSurface);
         fullMapSurface = nullptr;
     }
-    fullMapAuxiliaryPointer = nullptr;
+    fullMapMode = 0;
 }
 
 }  // namespace aoe2::pc

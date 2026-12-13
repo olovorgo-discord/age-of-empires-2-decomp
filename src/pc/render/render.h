@@ -28,21 +28,24 @@ struct RenderDimensions {
 
 struct RenderManager {
     std::uint8_t padding000[0x20];
-    const std::uint32_t *renderTarget;
+    const void *primaryRenderTarget;
     std::uint8_t padding024[0x338 - 0x24];
 
-    void *fullMapAuxiliaryPointer;
+    std::uint32_t fullMapMode;
     GraphicSurface *fullMapSurface;
     const RenderDimensions *dimensions;
     GraphicSurface *terrainSurface;
+
+    void SetFullMapMode(std::uint32_t mode);
+    const void *GetActiveRenderTarget() const;
 
     void EnsureFullMapBuffer();
     void ReleaseFullMapBuffer();
     void ReleaseTerrainBuffer();
 };
 
-static_assert(offsetof(RenderManager, renderTarget) == 0x20);
-static_assert(offsetof(RenderManager, fullMapAuxiliaryPointer) == 0x338);
+static_assert(offsetof(RenderManager, primaryRenderTarget) == 0x20);
+static_assert(offsetof(RenderManager, fullMapMode) == 0x338);
 static_assert(offsetof(RenderManager, fullMapSurface) == 0x33c);
 static_assert(offsetof(RenderManager, dimensions) == 0x340);
 static_assert(offsetof(RenderManager, terrainSurface) == 0x344);

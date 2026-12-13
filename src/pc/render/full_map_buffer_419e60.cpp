@@ -29,7 +29,7 @@ void RenderManager::EnsureFullMapBuffer() {
     surface = new (surface) GraphicSurface("Full Map Buffer", 1);
     fullMapSurface = surface;
 
-    surface->Initialize(*renderTarget,
+    surface->Initialize(*static_cast<const std::uint32_t *>(primaryRenderTarget),
                         dimensions->field18,
                         dimensions->field1c,
                         0,

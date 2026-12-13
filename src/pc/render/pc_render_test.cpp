@@ -1,4 +1,4 @@
-// Behavior tests for the first three PC-native render translations. The mock
+// Behavior tests for the first five PC-native render translations. The mock
 // implementations stand in for the unresolved target-specific helper routines.
 
 #include "render.h"
@@ -32,8 +32,10 @@ TestState &state() {
     return value;
 }
 
-alignas(aoe2::pc::GraphicSurface) std::uint8_t fullMapStorage[sizeof(aoe2::pc::GraphicSurface)];
-alignas(aoe2::pc::GraphicSurface) std::uint8_t terrainStorage[sizeof(aoe2::pc::GraphicSurface)];
+alignas(aoe2::pc::GraphicSurface)
+std::uint8_t fullMapStorage[sizeof(aoe2::pc::GraphicSurface)];
+alignas(aoe2::pc::GraphicSurface)
+std::uint8_t terrainStorage[sizeof(aoe2::pc::GraphicSurface)];
 
 constexpr int kMismatch = 2;
 constexpr int kUnexpectedCall = 3;
@@ -64,7 +66,8 @@ void GraphicSurface::Initialize(std::uint32_t target,
                                 std::uint32_t field1c,
                                 std::uint32_t field0,
                                 std::uint32_t field1) {
-    state().initializations.push_back({target, field18, field1c, field0, field1});
+    state().initializations.push_back(
+        {target, field18, field1c, field0, field1});
 }
 
 }  // namespace aoe2::pc
@@ -78,14 +81,21 @@ int main() {
     dimensions.field1c = 0x0768;
 
     aoe2::pc::RenderManager manager{};
-    manager.renderTarget = &renderTarget;
+    manager.primaryRenderTarget = &renderTarget;
     manager.dimensions = &dimensions;
-    manager.fullMapAuxiliaryPointer = &renderTarget;
+    manager.fullMapMode = 0;
     manager.fullMapSurface = nullptr;
+    manager.terrainSurface = nullptr;
 
-    manager.EnsureFullMapBuffer();
+    manager.SetFullMapMode(0);
+    if (!tracking.allocationSizes.empty()) return kUnexpectedCall;
+    if (manager.fullMapMode != 0) return kMismatch;
+    if (manager.GetActiveRenderTarget() != &renderTarget) return kMismatch;
 
-    if (tracking.allocationSizes != std::vector<std::uint32_t>{0x208}) return kMismatch;
+    manager.SetFullMapMode(1);
+    if (tracking.allocationSizes != std::vector<std::uint32_t>{0x208}) {
+        return kMismatch;
+    }
     if (tracking.constructions.size() != 1) return kUnexpectedCall;
     if (tracking.constructions[0].first == nullptr ||
         std::strcmp(tracking.constructions[0].first, "Full Map Buffer") != 0 ||
@@ -100,31 +110,40 @@ int main() {
         tracking.initializations[0].field1 != 0) {
         return kMismatch;
     }
-    if (manager.fullMapSurface !=
+    if (manager.fullMapSurface ==
         reinterpret_cast<aoe2::pc::GraphicSurface *>(fullMapStorage)) {
+        if (manager.fullMapMode != 1) return kMismatch;
+    } else {
         return kMismatch;
     }
 
-    manager.ReleaseFullMapBuffer();
+    manager.SetFullMapMode(1);
+    if (tracking.allocationSizes.size() != 1) return kUnexpectedCall;
+    if (tracking.constructions.size() != 1) return kUnexpectedCall;
+    if (tracking.initializations.size() != 1) return kUnexpectedCall;
+    if (manager.GetActiveRenderTarget() != fullMapStorage) return kMismatch;
 
+    manager.ReleaseFullMapBuffer();
     if (tracking.destructions.size() != 1 ||
-        tracking.destructions[0] != reinterpret_cast<aoe2::pc::GraphicSurface *>(fullMapStorage)) {
+        tracking.destructions[0] !=
+            reinterpret_cast<aoe2::pc::GraphicSurface *>(fullMapStorage)) {
         return kMismatch;
     }
     if (tracking.freedPointers.size() != 1 ||
         tracking.freedPointers[0] != fullMapStorage) {
         return kMismatch;
     }
-    if (manager.fullMapSurface != nullptr || manager.fullMapAuxiliaryPointer != nullptr) {
+    if (manager.fullMapSurface != nullptr || manager.fullMapMode != 0) {
         return kMismatch;
     }
+    if (manager.GetActiveRenderTarget() != &renderTarget) return kMismatch;
 
     manager.terrainSurface =
         reinterpret_cast<aoe2::pc::GraphicSurface *>(terrainStorage);
     manager.ReleaseTerrainBuffer();
-
     if (tracking.destructions.size() != 2 ||
-        tracking.destructions[1] != reinterpret_cast<aoe2::pc::GraphicSurface *>(terrainStorage)) {
+        tracking.destructions[1] !=
+            reinterpret_cast<aoe2::pc::GraphicSurface *>(terrainStorage)) {
         return kMismatch;
     }
     if (tracking.freedPointers.size() != 2 ||
@@ -134,10 +153,12 @@ int main() {
     if (manager.terrainSurface != nullptr) return kMismatch;
 
     const auto countsBefore = tracking.destructions.size();
+    manager.SetFullMapMode(0);
     manager.ReleaseFullMapBuffer();
     manager.ReleaseTerrainBuffer();
     if (tracking.destructions.size() != countsBefore) return kUnexpectedCall;
+    if (tracking.allocationSizes.size() != 1) return kUnexpectedCall;
 
-    std::cout << "PASS: 3 PC-native render routines\n";
+    std::cout << "PASS: 5 PC-native render routines\n";
     return 0;
 }
