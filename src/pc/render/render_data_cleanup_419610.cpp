@@ -40,7 +40,7 @@ namespace aoe2::pc {
 
 extern "C" void FreeMemory_006137BE(void *pointer);
 extern "C" void CleanupRenderSupport_00586640(RenderSupportObject *self);
-extern "C" void DestroyDynamicallyGeneratedSlp_004DB110(void *self);
+extern "C" void DestroyDynamicallyGeneratedSlp_004DB110(DynamicSlp *self);
 
 namespace {
 

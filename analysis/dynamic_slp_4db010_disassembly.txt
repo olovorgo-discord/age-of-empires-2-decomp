@@ -1,0 +1,98 @@
+004DB010 53                 push ebx
+004DB011 55                 push ebp
+004DB012 8b6c240c           mov ebp, dword ptr [esp + 0xc]
+004DB016 8bd9               mov ebx, ecx
+004DB018 56                 push esi
+004DB019 57                 push edi
+004DB01A 8b4504             mov eax, dword ptr [ebp + 4]
+004DB01D 8b4d10             mov ecx, dword ptr [ebp + 0x10]
+004DB020 8d34c540000000     lea esi, [eax*8 + 0x40]
+004DB027 03ce               add ecx, esi
+004DB029 51                 push ecx
+004DB02A e894961300         call 0x6146c3
+004DB02F 8d5020             lea edx, [eax + 0x20]
+004DB032 b901000000         mov ecx, 1
+004DB037 895310             mov dword ptr [ebx + 0x10], edx
+004DB03A 33d2               xor edx, edx
+004DB03C 89430c             mov dword ptr [ebx + 0xc], eax
+004DB03F 884b14             mov byte ptr [ebx + 0x14], cl
+004DB042 894b18             mov dword ptr [ebx + 0x18], ecx
+004DB045 895308             mov dword ptr [ebx + 8], edx
+004DB048 890b               mov dword ptr [ebx], ecx
+004DB04A 8b7d10             mov edi, dword ptr [ebp + 0x10]
+004DB04D 03fe               add edi, esi
+004DB04F be2c846700         mov esi, 0x67842c
+004DB054 897b04             mov dword ptr [ebx + 4], edi
+004DB057 894804             mov dword ptr [eax + 4], ecx
+004DB05A 8b430c             mov eax, dword ptr [ebx + 0xc]
+004DB05D 8b0d24846700       mov ecx, dword ptr [0x678424]
+004DB063 83c404             add esp, 4
+004DB066 8908               mov dword ptr [eax], ecx
+004DB068 8b7b0c             mov edi, dword ptr [ebx + 0xc]
+004DB06B 83c708             add edi, 8
+004DB06E b906000000         mov ecx, 6
+004DB073 f3a5               rep movsd dword ptr es:[edi], dword ptr [esi]
+004DB075 8b4504             mov eax, dword ptr [ebp + 4]
+004DB078 33f6               xor esi, esi
+004DB07A 8d0c8540000000     lea ecx, [eax*4 + 0x40]
+004DB081 8b4310             mov eax, dword ptr [ebx + 0x10]
+004DB084 8908               mov dword ptr [eax], ecx
+004DB086 8b4b10             mov ecx, dword ptr [ebx + 0x10]
+004DB089 c7410440000000     mov dword ptr [ecx + 4], 0x40
+004DB090 8b4310             mov eax, dword ptr [ebx + 0x10]
+004DB093 895008             mov dword ptr [eax + 8], edx
+004DB096 8b4b10             mov ecx, dword ptr [ebx + 0x10]
+004DB099 89510c             mov dword ptr [ecx + 0xc], edx
+004DB09C 8b4310             mov eax, dword ptr [ebx + 0x10]
+004DB09F 8b4d00             mov ecx, dword ptr [ebp]
+004DB0A2 894810             mov dword ptr [eax + 0x10], ecx
+004DB0A5 8b4310             mov eax, dword ptr [ebx + 0x10]
+004DB0A8 8b4d04             mov ecx, dword ptr [ebp + 4]
+004DB0AB 894814             mov dword ptr [eax + 0x14], ecx
+004DB0AE 8b4310             mov eax, dword ptr [ebx + 0x10]
+004DB0B1 8b4d08             mov ecx, dword ptr [ebp + 8]
+004DB0B4 894818             mov dword ptr [eax + 0x18], ecx
+004DB0B7 8b4310             mov eax, dword ptr [ebx + 0x10]
+004DB0BA 8b4d0c             mov ecx, dword ptr [ebp + 0xc]
+004DB0BD 89481c             mov dword ptr [eax + 0x1c], ecx
+004DB0C0 8b430c             mov eax, dword ptr [ebx + 0xc]
+004DB0C3 8b7d04             mov edi, dword ptr [ebp + 4]
+004DB0C6 8b4d14             mov ecx, dword ptr [ebp + 0x14]
+004DB0C9 83c040             add eax, 0x40
+004DB0CC 3bfa               cmp edi, edx
+004DB0CE 7e12               jle 0x4db0e2
+004DB0D0 8b39               mov edi, dword ptr [ecx]
+004DB0D2 83c104             add ecx, 4
+004DB0D5 8938               mov dword ptr [eax], edi
+004DB0D7 8b7d04             mov edi, dword ptr [ebp + 4]
+004DB0DA 83c004             add eax, 4
+004DB0DD 46                 inc esi
+004DB0DE 3bf7               cmp esi, edi
+004DB0E0 7cee               jl 0x4db0d0
+004DB0E2 8b7504             mov esi, dword ptr [ebp + 4]
+004DB0E5 8b4d18             mov ecx, dword ptr [ebp + 0x18]
+004DB0E8 3bf2               cmp esi, edx
+004DB0EA 7e12               jle 0x4db0fe
+004DB0EC 8b31               mov esi, dword ptr [ecx]
+004DB0EE 83c104             add ecx, 4
+004DB0F1 8930               mov dword ptr [eax], esi
+004DB0F3 8b7504             mov esi, dword ptr [ebp + 4]
+004DB0F6 83c004             add eax, 4
+004DB0F9 42                 inc edx
+004DB0FA 3bd6               cmp edx, esi
+004DB0FC 7cee               jl 0x4db0ec
+004DB0FE 5f                 pop edi
+004DB0FF 5e                 pop esi
+004DB100 8bc3               mov eax, ebx
+004DB102 5d                 pop ebp
+004DB103 5b                 pop ebx
+004DB104 c20400             ret 4
+004DB107 90                 nop
+004DB108 90                 nop
+004DB109 90                 nop
+004DB10A 90                 nop
+004DB10B 90                 nop
+004DB10C 90                 nop
+004DB10D 90                 nop
+004DB10E 90                 nop
+004DB10F 90                 nop

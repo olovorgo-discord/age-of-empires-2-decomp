@@ -19,10 +19,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0. It
 verified all three reference binaries, generated the PC inventory, compiled
-1,180 production reconstruction translation units and 19 test translation
-units. The 19 test units comprise 14 recovered native tests and five modern
-PC-native behavior tests. The build promotes ten PC-native render routines.
-The newest is terrain edge-data loading at `0x00418BD0`. It loads the retail
+1,181 production reconstruction translation units and 20 test translation
+units. The 20 test units comprise 14 recovered native tests and six modern
+PC-native behavior tests. The build promotes eleven PC-native render routines.
+The newest is the dynamically generated SLP constructor at `0x004DB010`. It
+receives the first retail STemplet descriptor and builds the complete one-frame
+dynamic SLP object and its 3,380-byte retail internal buffer. The next routine
+is terrain edge-data loading at `0x00418BD0`. It loads the retail
 `TILEEDGE.DAT` and `BLKEDGE.DAT` databases, verifies every decoded byte, and
 reconstructs the complete 256-entry edge transition table. The next routine is
 render-data loading at `0x00418F30`. It loads all seven retail terrain-render
@@ -33,7 +36,8 @@ construction at `0x00419E60`, full-map buffer release at `0x00419F00`, active
 render-target selection at `0x00419F40`, terrain buffer release at
 `0x0041A440`, and terrain buffer construction at `0x0041A470`. CTest registers
 `aoe2_pc_render_tests`, `aoe2_pc_loader_tests`,
-`aoe2_pc_edge_loader_tests`, and `aoe2_pc_cleanup_tests`. The build script also runs
+`aoe2_pc_edge_loader_tests`, `aoe2_pc_cleanup_tests`, and
+`aoe2_pc_dynamic_slp_tests`. The build script also runs
 `aoe2_pc_loader_retail_test` and `aoe2_pc_edge_loader_test` against the local
 retail game data.
 
@@ -50,9 +54,11 @@ the PE entry point, and 122 string-backed semantic anchor candidates carrying
 terrain edge-loader notes are in
 [`analysis/edge_loader_418bd0.md`](analysis/edge_loader_418bd0.md), the
 render-data loader notes are in
-[`analysis/render_loader_418f30.md`](analysis/render_loader_418f30.md), and
-the render-data cleanup notes are in
-[`analysis/render_cleanup_419610.md`](analysis/render_cleanup_419610.md).
+[`analysis/render_loader_418f30.md`](analysis/render_loader_418f30.md), the
+render-data cleanup notes are in
+[`analysis/render_cleanup_419610.md`](analysis/render_cleanup_419610.md), and
+the dynamically generated SLP notes are in
+[`analysis/dynamic_slp_4db010.md`](analysis/dynamic_slp_4db010.md).
 
 The focused PC integration gate passes with `python -m pytest -q
 tests/test_pc_target.py`. The broader native-Windows pytest corpus is not a
@@ -78,7 +84,7 @@ The choice of editions and the reasons for it are in
 
 Expected dynamic dashboard (pending GitHub Pages activation): `https://samuelcaldas.github.io/age-of-empires-2-decomp/`
 
-Badges show the last verified integrated C++ measurement, not the current HEAD. Refresh them after a new successful verification; GitHub may cache images briefly:
+Badges show the last verified integrated C++ measurement, not the current HEAD. Refresh them after a new successful verification. GitHub may cache images briefly.
 
 ![Last verified C++](docs/badges/bytes.svg) ![Current verification](docs/badges/state.svg) ![Last verified UTC](docs/badges/verified-at.svg)
 

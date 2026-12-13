@@ -19,7 +19,7 @@ struct Allocation {
 std::vector<Allocation> allocations;
 std::vector<std::uint32_t> allocationSizes;
 std::vector<void *> freedPointers;
-void *assetTerrainTemplates = nullptr;
+std::vector<Allocation> dynamicSlpAllocations;
 void *cleanupSupportSelf = nullptr;
 void *dynamicSlpDestructorSelf = nullptr;
 int cleanupSupportCalls = 0;
@@ -78,6 +78,13 @@ extern "C" void *AllocateMemory_006137B0(std::uint32_t size) {
     return pointer;
 }
 
+extern "C" void *AllocateMemory_006146C3(std::uint32_t size) {
+    void *pointer = std::malloc(size == 0 ? 1 : size);
+    Check(pointer != nullptr, "dynamic SLP allocation succeeded");
+    dynamicSlpAllocations.push_back({pointer, size});
+    return pointer;
+}
+
 extern "C" void FreeMemory_006137BE(void *pointer) {
     if (pointer == nullptr)
         return;
@@ -85,17 +92,12 @@ extern "C" void FreeMemory_006137BE(void *pointer) {
     std::free(pointer);
 }
 
-extern "C" void *__stdcall ConstructDynamicallyGeneratedSlp_004DB010(void *terrainTemplates) {
-    assetTerrainTemplates = terrainTemplates;
-    return allocations.back().pointer;
-}
-
 extern "C" void CleanupRenderSupport_00586640(aoe2::pc::RenderSupportObject *self) {
     ++cleanupSupportCalls;
     cleanupSupportSelf = self;
 }
 
-extern "C" void DestroyDynamicallyGeneratedSlp_004DB110(void *self) {
+extern "C" void DestroyDynamicallyGeneratedSlp_004DB110(aoe2::pc::DynamicSlp *self) {
     ++dynamicSlpDestructorCalls;
     dynamicSlpDestructorSelf = self;
 }
@@ -250,7 +252,37 @@ int main(int argc, char **argv) {
     Check(manager.blendMaskTable == allocations[allocationIndex++].pointer, "blend-mask allocation");
     Check(manager.blendCombinationTable == allocations[allocationIndex++].pointer, "blend-combination allocation");
     Check(manager.renderAssetObject == allocations[allocationIndex++].pointer, "render asset object");
-    Check(assetTerrainTemplates == manager.terrainTemplates, "dynamic SLP constructed from terrain templates");
+    Check(dynamicSlpAllocations.size() == 1, "one dynamic SLP allocation");
+    Check(dynamicSlpAllocations[0].size == 3380, "retail dynamic SLP allocation size");
+
+    auto *renderAsset = static_cast<aoe2::pc::DynamicSlp *>(manager.renderAssetObject);
+    Check(renderAsset->format == 1, "retail dynamic SLP format");
+    Check(renderAsset->allocationSize == 3380, "retail dynamic SLP allocation size");
+    Check(renderAsset->frameArray == nullptr, "retail dynamic SLP field +0x08");
+    Check(renderAsset->allocation == dynamicSlpAllocations[0].pointer, "retail dynamic SLP allocation");
+    Check(renderAsset->frameTable == reinterpret_cast<std::uint32_t *>(static_cast<std::uint8_t *>(dynamicSlpAllocations[0].pointer) + 0x20),
+          "retail dynamic SLP frame table");
+    Check(renderAsset->isValid, "retail dynamic SLP is valid");
+    Check(renderAsset->frameCount == 1, "retail dynamic SLP frame count");
+
+    const auto *dynamicSlpHeader = reinterpret_cast<const std::uint32_t *>(renderAsset->allocation);
+    Check(dynamicSlpHeader[0] == 0x322e304eu, "retail dynamic SLP signature");
+    Check(dynamicSlpHeader[1] == 1, "retail dynamic SLP version");
+    Check(std::memcmp(static_cast<std::uint8_t *>(renderAsset->allocation) + 8, "Dynamically GeneratedSLP", 24) == 0,
+          "retail dynamic SLP header name");
+    Check(renderAsset->frameTable[0] == 0x40 + 49 * 4, "retail dynamic SLP second-table offset");
+    Check(renderAsset->frameTable[1] == 0x40, "retail dynamic SLP first-table offset");
+    Check(renderAsset->frameTable[4] == 97, "retail dynamic SLP width");
+    Check(renderAsset->frameTable[5] == 49, "retail dynamic SLP height");
+    Check(renderAsset->frameTable[6] == 0, "retail dynamic SLP origin X");
+    Check(renderAsset->frameTable[7] == 0, "retail dynamic SLP origin Y");
+
+    const auto *firstTable = reinterpret_cast<const std::uint32_t *>(static_cast<std::uint8_t *>(renderAsset->allocation) + 0x40);
+    const auto *secondTable = reinterpret_cast<const std::uint32_t *>(static_cast<std::uint8_t *>(renderAsset->allocation) + 0x40 + 49 * 4);
+    Check(firstTable[0] == 0x00300030, "retail dynamic SLP first-table first value");
+    Check(secondTable[0] == 456, "retail dynamic SLP second-table first value");
+    Check(firstTable[48] == 0x00300030, "retail dynamic SLP first-table last value");
+    Check(secondTable[48] == 2921, "retail dynamic SLP second-table last value");
     Check(RenderDataLoadedFlag_00683CC0 == 1, "success global flag");
     Check(RenderDataTablePointer_00683C80 == manager.viewIcmMaps, "success global table pointer");
     Check(allocationIndex == allocations.size(), "all allocations inspected");
@@ -294,6 +326,7 @@ int main(int argc, char **argv) {
         std::cerr << failures << " retail loader checks failed\n";
         return 2;
     }
-    std::cout << "PASS: retail render-data loader, " << allocations.size() << " allocations verified\n";
+    std::free(dynamicSlpAllocations[0].pointer);
+    std::cout << "PASS: retail render-data loader, " << allocations.size() << " allocations and one dynamic SLP verified\n";
     return 0;
 }

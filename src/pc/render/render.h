@@ -27,6 +27,50 @@ struct RenderDimensions {
     std::uint32_t field1c;
 };
 
+// Layout verified from the STemplet loader at 0x00418F30 and the dynamic
+// SLP constructor at 0x004DB010.
+struct TerrainTemplate {
+    std::uint32_t width;
+    std::uint32_t height;
+    std::uint32_t originX;
+    std::uint32_t originY;
+    std::uint32_t pixelDataSize;
+    std::uint32_t *firstTable;
+    std::uint32_t *secondTable;
+};
+
+static_assert(offsetof(TerrainTemplate, width) == 0x00);
+static_assert(offsetof(TerrainTemplate, height) == 0x04);
+static_assert(offsetof(TerrainTemplate, originX) == 0x08);
+static_assert(offsetof(TerrainTemplate, originY) == 0x0c);
+static_assert(offsetof(TerrainTemplate, pixelDataSize) == 0x10);
+static_assert(offsetof(TerrainTemplate, firstTable) == 0x14);
+static_assert(offsetof(TerrainTemplate, secondTable) == 0x18);
+static_assert(sizeof(TerrainTemplate) == 0x1c);
+
+// Layout verified from 0x004DB010 and 0x004DB110.
+struct DynamicSlp {
+    std::uint32_t format;
+    std::uint32_t allocationSize;
+    void *frameArray;
+    std::uint8_t *allocation;
+    std::uint32_t *frameTable;
+    bool isValid;
+    std::uint8_t padding115[3];
+    std::uint32_t frameCount;
+
+    DynamicSlp *ConstructFromTerrainTemplate(const TerrainTemplate &templateDescriptor);
+};
+
+static_assert(offsetof(DynamicSlp, format) == 0x00);
+static_assert(offsetof(DynamicSlp, allocationSize) == 0x04);
+static_assert(offsetof(DynamicSlp, frameArray) == 0x08);
+static_assert(offsetof(DynamicSlp, allocation) == 0x0c);
+static_assert(offsetof(DynamicSlp, frameTable) == 0x10);
+static_assert(offsetof(DynamicSlp, isValid) == 0x14);
+static_assert(offsetof(DynamicSlp, frameCount) == 0x18);
+static_assert(sizeof(DynamicSlp) == 0x1c);
+
 struct RenderSupportObject;
 struct TerrainLayer;
 
@@ -89,7 +133,7 @@ struct RenderManager {
 
     std::uint32_t *blendMaskTable;
     std::uint8_t (*blendCombinationTable)[4];
-    void *renderAssetObject;
+    DynamicSlp *renderAssetObject;
 
     void SetFullMapMode(std::uint32_t mode);
     const void *GetActiveRenderTarget() const;

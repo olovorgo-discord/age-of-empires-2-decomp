@@ -70,15 +70,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. It executed 1,224 C++ build jobs and compiled 1,180
-production reconstruction translation units and 19 recovered and PC-native
-test translation units. The 19 test units comprise 14 recovered native tests and
-five modern PC-native behavior tests. The main output is
+for x86 and CMake 4.2.3. It executed 1,229 C++ build jobs and compiled 1,181
+production reconstruction translation units and 20 recovered and PC-native
+test translation units. The 20 test units comprise 14 recovered native tests and
+six modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All ten promoted routines are 32-bit `thiscall` methods. Nine have no stack
+All eleven promoted routines are 32-bit `thiscall` methods. Nine have no stack
 arguments. The reconstructed `GraphicSurface`
 type is modeled as `0x208` bytes. `0x00419E40` takes one stack argument and removes four bytes on
 return. Their source cites the target address range and unresolved helper
@@ -90,7 +90,7 @@ addresses. Byte-equivalence verification remains pending.
 | `0x00418F30` to `0x004193F6` | 1,232 bytes including the symbol slot through `0x00419400` | Load the seven retail terrain-render data files | `src/pc/render/render_data_loader_418f30.cpp` |
 | `0x00419400` to `0x004195CD` | 462 bytes | Build the terrain blend mask and combination tables | `src/pc/render/blend_tables_419400.cpp` |
 | `0x00419610` to `0x004197C7` | 448 bytes including the symbol slot through `0x004197D0` | Release every render-data buffer and destroy the dynamic SLP object | `src/pc/render/render_data_cleanup_419610.cpp` |
-
+| `0x004DB010` to `0x004DB104` | 256 bytes including the symbol slot through `0x004DB110` | Construct the one-frame dynamically generated SLP object from the first terrain template | `src/pc/render/dynamic_slp_4db010.cpp` |
 | `0x00419E40` to `0x00419E52` | 19 bytes | Store the full-map mode and lazily construct the full-map buffer | `src/pc/render/full_map_mode_419e40.cpp` |
 | `0x00419E60` to `0x00419EF2` | 147 bytes | Construct and initialize the full-map buffer | `src/pc/render/full_map_buffer_419e60.cpp` |
 | `0x00419F00` to `0x00419F34` | 53 bytes | Release the full-map buffer and clear the full-map mode | `src/pc/render/full_map_buffer_419f00.cpp` |
@@ -98,7 +98,7 @@ addresses. Byte-equivalence verification remains pending.
 | `0x0041A440` to `0x0041A46A` | 43 bytes | Release the terrain buffer | `src/pc/render/terrain_buffer_41a440.cpp` |
 | `0x0041A470` to `0x0041A67B` | 524 bytes | Construct, resize, and rebuild the terrain buffer and its two layers | `src/pc/render/terrain_buffer_41a470.cpp` |
 
-The candidate interval for `0x00419400` extends through `0x00419E40`; its
+The candidate interval for `0x00419400` extends through `0x00419E40`. Its
 machine code ends at `0x004195CD`. The candidate interval for `0x00419E40` extends through `0x00419E60`. The
 interval for `0x00419E60` extends through `0x00419F00`. The interval for
 `0x00419F00` extends through `0x00419F40`. The interval for `0x00419F40`
@@ -202,8 +202,44 @@ Disable bits operate in pairs: bit 4 clears `0x13` and `0x12`, bit 5 clears
 and `0x13`. Upper nibbles `0x1` through `0xF` append codes `0x0C`, `0x04`,
 `0x17`, `0x00`, `0x15`, `0x19`, `0x1D`, `0x08`, `0x16`, `0x14`, `0x1C`,
 `0x18`, `0x1B`, `0x1A`, and `0x1E`, respectively. Upper nibble `0x0` appends
-nothing. The mask table is the union of `1 << selected_code`; it does not
+nothing. The mask table is the union of `1 << selected_code`. It does not
 include the `0xFF` padding. Each four-byte tuple is padded with `0xFF`.
+
+The dynamically generated SLP constructor at `0x004DB010` is a thiscall method
+with one stack argument. The render-data loader allocates a `0x1C`-byte
+`DynamicSlp` object through `0x006137B0`, loads `terrainTemplates[0]`, and
+passes that first STemplet descriptor to the constructor. An earlier
+reconstruction draft passed the address of the seventeen-pointer array. The
+disassembly at `0x004193A0` established that the original passes the first
+block pointer, and the loader and tests were corrected.
+
+A second draft used pointer addition on the two typed table pointers. That
+scaled the block address and corrupted the relocated addresses. The synthetic
+loader test caught the mismatch. The reconstruction now adds the block address
+through `uintptr_t` before restoring each `uint32_t *` field.
+
+The input descriptor is `0x1C` bytes. It contains width at `+0x00`, height at
+`+0x04`, origin X at `+0x08`, origin Y at `+0x0C`, reserved pixel storage size
+at `+0x10`, and relocated pointers to two height-sized tables at `+0x14` and
+`+0x18`.
+
+The constructor allocates one internal buffer through `0x006146C3`. Its size
+is `0x40 + height * 8 + pixelDataSize`. The buffer begins with signature
+`0x322E304E`, format value one, and the 24-byte name
+`Dynamically GeneratedSLP`. The frame table begins at `+0x20`, the first table
+at `+0x40`, and the second table at `+0x40 + height * 4`. The reserved pixel
+area follows the two tables and is left unchanged.
+
+The `DynamicSlp` object stores format one at `+0x00`, the internal allocation
+size at `+0x04`, a null frame-array pointer at `+0x08`, the internal
+allocation at `+0x0C`, the frame-table pointer at `+0x10`, true at `+0x14`,
+and frame count one at `+0x18`.
+
+The local retail first template has width 97, height 49, origin `(0, 0)`, and
+reserved pixel storage size 2,924. Its internal allocation size is therefore
+3,380 bytes. Complete input and output layouts, the 256-byte symbol-slot
+identity, and all verification evidence are recorded in
+[`dynamic_slp_4db010.md`](dynamic_slp_4db010.md).
 
 The render-data cleanup routine at `0x00419610` releases the buffers loaded by
 `0x00418F30`. It releases all ten view-ICM blocks, seventeen terrain
@@ -301,15 +337,26 @@ confirms that the render-support cleanup callback and dynamic-SLP destructor
 each execute once and that all `411` retail allocations are ultimately freed
 exactly once.
 
+`src/pc/render/pc_dynamic_slp_test.cpp` verifies the exact `TerrainTemplate`
+and `DynamicSlp` layouts, one internal allocation, the calculated allocation
+size, signature, format, 24-byte name, eight-word frame table, both copied
+tables, the returned `this` pointer, and the unchanged reserved pixel area.
+CTest registers this executable as `aoe2_pc_dynamic_slp_tests`.
+
+After loading the real retail render data, the retail loader test also checks
+the reconstructed dynamic SLP. It verifies its separate 3,380-byte internal
+allocation, header, frame table, first and last values from both tables, and
+its storage at `RenderManager +0xBF0`.
+
 ## Source corpus scope
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,199 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,180 |
+| Selected high-level C++ sources | 1,201 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,181 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 10 |
-| Modern PC-native behavior test units | 5 |
+| Promoted PC-native production source units | 11 |
+| Modern PC-native behavior test units | 6 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |

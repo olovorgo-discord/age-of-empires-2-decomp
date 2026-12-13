@@ -25,17 +25,12 @@ struct Allocation {
     std::uint32_t size;
 };
 
-struct RenderAssetConstruction {
-    void *self;
-    void *terrainTemplates;
-};
-
 std::vector<Allocation> allocationRecords;
 std::vector<void *> freedPointers;
 std::vector<std::uint32_t> allocationSizes;
-std::vector<RenderAssetConstruction> renderAssetConstructions;
+std::vector<Allocation> dynamicSlpAllocations;
 
-const void *renderAssetSelfForNextConstruction = nullptr;
+void *expectedDynamicSlpAllocation = nullptr;
 
 extern "C" void *AllocateMemory_006137B0(std::uint32_t size) {
     void *pointer = std::malloc(size == 0 ? 1 : size);
@@ -56,10 +51,15 @@ extern "C" void FreeMemory_006137BE(void *pointer) {
     std::free(pointer);
 }
 
-extern "C" void *__stdcall ConstructDynamicallyGeneratedSlp_004DB010(void *terrainTemplates) {
-    void *self = const_cast<void *>(renderAssetSelfForNextConstruction);
-    renderAssetConstructions.push_back({self, terrainTemplates});
-    return self;
+extern "C" void *AllocateMemory_006146C3(std::uint32_t size) {
+    void *pointer = std::malloc(size == 0 ? 1 : size);
+    if (pointer == nullptr) {
+        std::abort();
+    }
+
+    dynamicSlpAllocations.push_back({pointer, size});
+    expectedDynamicSlpAllocation = pointer;
+    return pointer;
 }
 
 constexpr int kMismatch = 2;
@@ -259,7 +259,6 @@ int main() {
     dataDirectory.Write("DATA\\blendomatic.dat", MakeBlendData());
     dataDirectory.Write("DATA\\LoqMaps.dat", MakeIndexedSizedData(17, 0x400));
 
-    renderAssetSelfForNextConstruction = &RenderDataTablePointer_00683C80;
     RenderDataLoadedFlag_00683CC0 = 0;
     RenderDataTablePointer_00683C80 = nullptr;
 
@@ -385,10 +384,31 @@ int main() {
     REQUIRE(manager.blendCombinationTable[0x01][0] == 0x13);
     REQUIRE(manager.blendCombinationTable[0x01][1] == 0xff);
 
-    REQUIRE(renderAssetConstructions.size() == 1);
-    REQUIRE(renderAssetConstructions[0].self == &RenderDataTablePointer_00683C80);
-    REQUIRE(renderAssetConstructions[0].terrainTemplates == manager.terrainTemplates);
-    REQUIRE(manager.renderAssetObject == &RenderDataTablePointer_00683C80);
+    REQUIRE(dynamicSlpAllocations.size() == 1);
+    REQUIRE(dynamicSlpAllocations[0].size == 0x40);
+    REQUIRE(manager.renderAssetObject == allocationRecords[133].pointer);
+
+    auto *renderAsset = static_cast<aoe2::pc::DynamicSlp *>(manager.renderAssetObject);
+    REQUIRE(renderAsset->format == 1);
+    REQUIRE(renderAsset->allocationSize == 0x40);
+    REQUIRE(renderAsset->frameArray == nullptr);
+    REQUIRE(renderAsset->allocation == expectedDynamicSlpAllocation);
+    REQUIRE(renderAsset->frameTable == reinterpret_cast<std::uint32_t *>(static_cast<std::uint8_t *>(expectedDynamicSlpAllocation) + 0x20));
+    REQUIRE(renderAsset->isValid);
+    REQUIRE(renderAsset->frameCount == 1);
+
+    const auto *dynamicSlpHeader = reinterpret_cast<const std::uint32_t *>(renderAsset->allocation);
+    REQUIRE(dynamicSlpHeader[0] == 0x322e304eu);
+    REQUIRE(dynamicSlpHeader[1] == 1);
+    REQUIRE(std::memcmp(static_cast<std::uint8_t *>(renderAsset->allocation) + 8, "Dynamically GeneratedSLP", 24) == 0);
+    REQUIRE(renderAsset->frameTable[0] == 0x40);
+    REQUIRE(renderAsset->frameTable[1] == 0x40);
+    REQUIRE(renderAsset->frameTable[2] == 0);
+    REQUIRE(renderAsset->frameTable[3] == 0);
+    REQUIRE(renderAsset->frameTable[4] == 0x61);
+    REQUIRE(renderAsset->frameTable[5] == 0);
+    REQUIRE(renderAsset->frameTable[6] == 0);
+    REQUIRE(renderAsset->frameTable[7] == 0);
 
     REQUIRE(RenderDataLoadedFlag_00683CC0 == 1);
     REQUIRE(RenderDataTablePointer_00683C80 == manager.viewIcmMaps);
@@ -399,7 +419,9 @@ int main() {
     allocationRecords.clear();
     freedPointers.clear();
     allocationSizes.clear();
-    renderAssetSelfForNextConstruction = nullptr;
+    dynamicSlpAllocations.clear();
+    std::free(expectedDynamicSlpAllocation);
+    expectedDynamicSlpAllocation = nullptr;
     RenderDataLoadedFlag_00683CC0 = 0;
     RenderDataTablePointer_00683C80 = nullptr;
 
@@ -411,7 +433,7 @@ int main() {
     REQUIRE(freedPointers[0] == allocationRecords[0].pointer);
     REQUIRE(RenderDataLoadedFlag_00683CC0 == 0);
     REQUIRE(RenderDataTablePointer_00683C80 == nullptr);
-    REQUIRE(renderAssetConstructions.size() == 1);
+    REQUIRE(dynamicSlpAllocations.empty());
 
     std::cout << "PASS: PC render-data loader 0x00418F30\n";
     return 0;

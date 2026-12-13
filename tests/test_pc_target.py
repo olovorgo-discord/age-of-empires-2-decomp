@@ -128,9 +128,9 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,180 production reconstruction translation units" in normalized_analysis
-    assert "1,199" in normalized_analysis
-    assert "19 test units comprise" in normalized_analysis
+    assert "1,181 production reconstruction translation units" in normalized_analysis
+    assert "1,201" in normalized_analysis
+    assert "20 test units comprise" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -178,6 +178,29 @@ def test_pc_native_render_translations_exist() -> None:
             "edgeTransitionTable",
             '"DATA\\\\TILEEDGE.DAT"',
             '"DATA\\\\BLKEDGE.DAT"',
+        ),
+        "dynamic_slp_4db010.cpp": (
+            "0x004DB010",
+            "0x004DB104",
+            "0x004DB110",
+            "0x006146C3",
+            "AllocateMemory_006146C3",
+            "TerrainTemplate",
+            "DynamicSlp",
+            "ConstructFromTerrainTemplate",
+            "0x322e304eu",
+            '"Dynamically GeneratedSLP"',
+            "0x40",
+            "0x20",
+            "0x14",
+            "0x18",
+            "0x1C",
+            "pixelDataSize",
+            "firstTable",
+            "secondTable",
+            "frameTable",
+            "frameCount",
+            "Byte-equivalence verification is still pending.",
         ),
         "render_data_cleanup_419610.cpp": (
             "0x00419610",
@@ -236,6 +259,8 @@ def test_pc_native_render_translations_exist() -> None:
             "layerRows",
             "activeLayers",
             '"DATA\\\\VIEW_ICM.DAT"',
+            "terrainTemplates[0]",
+            "ConstructFromTerrainTemplate",
             '"DATA\\\\STEMPLET.DAT"',
             '"DATA\\\\FilterMaps.dat"',
             '"DATA\\\\LightMaps.dat"',
@@ -313,6 +338,20 @@ def test_pc_native_render_translations_exist() -> None:
         "offsetof(BlendGroup, layerRows) == 0x08",
         "offsetof(BlendGroup, activeLayers) == 0x84",
         "sizeof(BlendGroup) == 0xa4",
+        "offsetof(TerrainTemplate, width) == 0x00)",
+        "offsetof(TerrainTemplate, height) == 0x04)",
+        "offsetof(TerrainTemplate, pixelDataSize) == 0x10)",
+        "offsetof(TerrainTemplate, firstTable) == 0x14)",
+        "offsetof(TerrainTemplate, secondTable) == 0x18)",
+        "sizeof(TerrainTemplate) == 0x1c)",
+        "offsetof(DynamicSlp, format) == 0x00)",
+        "offsetof(DynamicSlp, allocationSize) == 0x04)",
+        "offsetof(DynamicSlp, frameArray) == 0x08)",
+        "offsetof(DynamicSlp, allocation) == 0x0c)",
+        "offsetof(DynamicSlp, frameTable) == 0x10)",
+        "offsetof(DynamicSlp, isValid) == 0x14)",
+        "offsetof(DynamicSlp, frameCount) == 0x18)",
+        "sizeof(DynamicSlp) == 0x1c)",
         "offsetof(RenderManager, renderSupportObject) == 0x110)",
         "offsetof(RenderManager, tileEdgeData) == 0x198)",
         "offsetof(RenderManager, blockEdgeData) == 0x19c)",
@@ -422,6 +461,27 @@ def test_pc_native_render_translations_exist() -> None:
     ):
         assert token in edge_test, token
 
+    dynamic_slp_test_path = render_root / "pc_dynamic_slp_test.cpp"
+    assert dynamic_slp_test_path.is_file()
+    dynamic_slp_test = dynamic_slp_test_path.read_text(encoding="utf-8")
+    for token in (
+        "VerifyLayoutContracts",
+        "ConstructFromTerrainTemplate",
+        "AllocateMemory_006146C3",
+        "0x322e304eu",
+        '"Dynamically GeneratedSLP"',
+        "0x40",
+        "0x20",
+        "kPixelDataSize",
+        "kFirstTableSize",
+        "kSecondTableOffset",
+        "kAllocationSize",
+        "firstTable",
+        "secondTable",
+        "pixelAreaIsUninitialized",
+    ):
+        assert token in dynamic_slp_test, token
+
     cleanup_test_path = render_root / "pc_cleanup_test.cpp"
     assert cleanup_test_path.is_file()
     cleanup_test = cleanup_test_path.read_text(encoding="utf-8")
@@ -467,6 +527,13 @@ def test_pc_native_render_translations_exist() -> None:
         "ReleaseRenderData",
         "CleanupRenderSupport_00586640",
         "DestroyDynamicallyGeneratedSlp_004DB110",
+        "dynamicSlpAllocations",
+        "0x322e304eu",
+        '"Dynamically GeneratedSLP"',
+        "3380",
+        "0x00300030",
+        "456",
+        "2921",
     ):
         assert token in retail_test, token
 
@@ -512,6 +579,16 @@ def test_pc_native_render_translations_exist() -> None:
         "target_link_libraries(aoe2_pc_cleanup_test PRIVATE aoe2_pc_promoted)"
     ) in cmake
     assert "add_test(NAME aoe2_pc_cleanup_tests COMMAND aoe2_pc_cleanup_test)" in cmake
+    assert "add_executable(aoe2_pc_dynamic_slp_test" in cmake
+    assert "configure_reconstruction_target(aoe2_pc_dynamic_slp_test)" in cmake
+    assert (
+        "target_link_libraries(aoe2_pc_dynamic_slp_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_dynamic_slp_tests COMMAND "
+        "aoe2_pc_dynamic_slp_test)"
+    ) in cmake
 
 
 def test_windows_build_script_registers_all_pc_validation_gates() -> None:
@@ -528,7 +605,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_loader_retail_test'",
         "'aoe2_pc_edge_loader_test'",
         "'aoe2_pc_cleanup_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests)$",
+        "'aoe2_pc_dynamic_slp_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

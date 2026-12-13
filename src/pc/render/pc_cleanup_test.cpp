@@ -78,7 +78,7 @@ extern "C" void CleanupRenderSupport_00586640(aoe2::pc::RenderSupportObject *sel
     Record(EventKind::CleanupRenderSupport, self);
 }
 
-extern "C" void DestroyDynamicallyGeneratedSlp_004DB110(void *self) {
+extern "C" void DestroyDynamicallyGeneratedSlp_004DB110(aoe2::pc::DynamicSlp *self) {
     Record(EventKind::DestroyDynamicSlp, self);
 }
 
@@ -90,7 +90,7 @@ int main() {
     int renderSupportStorage = 0;
     int dynamicSlpStorage = 0;
     manager.renderSupportObject = reinterpret_cast<aoe2::pc::RenderSupportObject *>(&renderSupportStorage);
-    manager.renderAssetObject = &dynamicSlpStorage;
+    manager.renderAssetObject = reinterpret_cast<aoe2::pc::DynamicSlp *>(&dynamicSlpStorage);
 
     FillAlternating(manager.viewIcmMaps, 0x1000);
     FillAlternating(manager.terrainTemplates, 0x1100);

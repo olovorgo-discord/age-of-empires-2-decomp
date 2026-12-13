@@ -20,13 +20,13 @@
 // loader but ignored thereafter. Nine fixed groups follow. Each group reads a
 // layer count, thirty-one non-zero-normalized active flags, a count-by-four
 // table, and one count-byte row for each active layer. The thirty-one row
-// pointers always begin at group +0x08; inactive rows remain null.
+// pointers always begin at group +0x08. Inactive rows remain null.
 //
 // On success, 0xB24 and 0xBE4 receive the same ascending odd sequence 1, 5,
 // ..., 97 from opposite directions. Their 49-word span therefore shares one
 // word at 0xB84. The loader then calls the blend-table constructor at
 // 0x00419400, constructs a 0x1C-byte dynamically generated SLP at 0x004DB010
-// from the terrain-template pointer, stores it at +0xBF0, sets the global flag
+// from the first terrain-template block, stores it at +0xBF0, sets the global flag
 // at 0x00683CC0 to one, and stores the address of the ten view-ICM pointers at
 // 0x00683C80. Any I/O failure falls through to reader close and deallocation
 // without publishing the two success globals.
@@ -44,7 +44,6 @@ namespace aoe2::pc {
 
 extern "C" void *AllocateMemory_006137B0(std::uint32_t size);
 extern "C" void FreeMemory_006137BE(void *pointer);
-extern "C" void *__stdcall ConstructDynamicallyGeneratedSlp_004DB010(void *terrainTemplates);
 
 extern "C" std::uint32_t RenderDataLoadedFlag_00683CC0;
 extern "C" void *RenderDataTablePointer_00683C80;
@@ -60,18 +59,6 @@ constexpr std::uint32_t kLightMapBlockCount = 18;
 constexpr std::uint32_t kPatternMaskBlockCount = 40;
 constexpr std::uint32_t kBlendGroupCount = 9;
 constexpr std::uint32_t kBlendLayerRowCount = 31;
-
-// STemplet blocks have at least 0x1C bytes on the retail disc. The original
-// loader adds the runtime block address to both fields without validating the
-// payload size.
-struct TerrainTemplateBlock {
-    std::uint8_t header[0x14];
-    std::uintptr_t offset14;
-    std::uintptr_t offset18;
-};
-
-static_assert(offsetof(TerrainTemplateBlock, offset14) == 0x14);
-static_assert(offsetof(TerrainTemplateBlock, offset18) == 0x18);
 
 bool OpenNextFile(BinaryFileReader &reader, const char *fileName) {
     static_cast<void>(reader.Close());
@@ -105,9 +92,10 @@ bool LoadTerrainTemplates(RenderManager &manager, BinaryFileReader &reader) {
             return false;
         }
 
-        auto *block = static_cast<TerrainTemplateBlock *>(storage);
-        block->offset14 += reinterpret_cast<std::uintptr_t>(block);
-        block->offset18 += reinterpret_cast<std::uintptr_t>(block);
+        auto *block = static_cast<TerrainTemplate *>(storage);
+        const auto blockAddress = reinterpret_cast<std::uintptr_t>(block);
+        block->firstTable = reinterpret_cast<std::uint32_t *>(reinterpret_cast<std::uintptr_t>(block->firstTable) + blockAddress);
+        block->secondTable = reinterpret_cast<std::uint32_t *>(reinterpret_cast<std::uintptr_t>(block->secondTable) + blockAddress);
     }
     return true;
 }
@@ -211,9 +199,10 @@ void RenderManager::LoadRenderData() {
         BuildBlendTables();
 
         void *assetStorage = AllocateMemory_006137B0(0x1c);
-        void *asset = nullptr;
+        auto *asset = static_cast<DynamicSlp *>(assetStorage);
         if (assetStorage != nullptr) {
-            asset = ConstructDynamicallyGeneratedSlp_004DB010(terrainTemplates);
+            auto *templateDescriptor = static_cast<TerrainTemplate *>(terrainTemplates[0]);
+            asset->ConstructFromTerrainTemplate(*templateDescriptor);
         }
         renderAssetObject = asset;
 
