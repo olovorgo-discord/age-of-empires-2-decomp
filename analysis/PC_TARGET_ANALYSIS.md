@@ -70,7 +70,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. It compiled 1,176 production reconstruction
+for x86 and CMake 4.2.3. It compiled 1,177 production reconstruction
 translation units and 15 recovered and PC-native test translation
 units. The 15 test units comprise 14 recovered native tests and one modern
 PC-native behavior test. The main
@@ -78,7 +78,7 @@ output is `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All six promoted routines are 32-bit `thiscall` methods. Five have no stack
+All seven promoted routines are 32-bit `thiscall` methods. Six have no stack
 arguments. The reconstructed `GraphicSurface`
 type is modeled as `0x208` bytes. `0x00419E40` takes one stack argument and removes four bytes on
 return. Their source cites the target address range and unresolved helper
@@ -86,6 +86,7 @@ addresses. Byte-equivalence verification remains pending.
 
 | Target range | Machine-code size | Behavior | Source |
 |---|---:|---|---|
+| `0x00419400` to `0x004195CD` | 462 bytes | Build the terrain blend mask and combination tables | `src/pc/render/blend_tables_419400.cpp` |
 | `0x00419E40` to `0x00419E52` | 19 bytes | Store the full-map mode and lazily construct the full-map buffer | `src/pc/render/full_map_mode_419e40.cpp` |
 | `0x00419E60` to `0x00419EF2` | 147 bytes | Construct and initialize the full-map buffer | `src/pc/render/full_map_buffer_419e60.cpp` |
 | `0x00419F00` to `0x00419F34` | 53 bytes | Release the full-map buffer and clear the full-map mode | `src/pc/render/full_map_buffer_419f00.cpp` |
@@ -93,11 +94,31 @@ addresses. Byte-equivalence verification remains pending.
 | `0x0041A440` to `0x0041A46A` | 43 bytes | Release the terrain buffer | `src/pc/render/terrain_buffer_41a440.cpp` |
 | `0x0041A470` to `0x0041A67B` | 524 bytes | Construct, resize, and rebuild the terrain buffer and its two layers | `src/pc/render/terrain_buffer_41a470.cpp` |
 
-The candidate interval for `0x00419E40` extends through `0x00419E60`. The
+The candidate interval for `0x00419400` extends through `0x00419E40`; its
+machine code ends at `0x004195CD`. The candidate interval for `0x00419E40` extends through `0x00419E60`. The
 interval for `0x00419E60` extends through `0x00419F00`. The interval for
 `0x00419F00` extends through `0x00419F40`. The interval for `0x00419F40`
 extends through `0x00419F60`. The interval for `0x0041A440` extends through
 `0x0041A470`. The interval for `0x0041A470` extends through `0x0041A680`.
+
+The blend-table builder at `0x00419400` allocates two `0x400` tables, stored at
+`RenderManager +0xBE8` and `+0xBEC`, and enumerates all `0x100` combination
+indices. Low bits select codes in this order:
+
+| Selection bit | Code |
+|---|---:|
+| Bit 0 | `0x13` |
+| Bit 1 | `0x12` |
+| Bit 2 | `0x10` |
+| Bit 3 | `0x11` |
+
+Disable bits operate in pairs: bit 4 clears `0x13` and `0x12`, bit 5 clears
+`0x12` and `0x10`, bit 6 clears `0x10` and `0x11`, and bit 7 clears `0x11`
+and `0x13`. Upper nibbles `0x1` through `0xF` append codes `0x0C`, `0x04`,
+`0x17`, `0x00`, `0x15`, `0x19`, `0x1D`, `0x08`, `0x16`, `0x14`, `0x1C`,
+`0x18`, `0x1B`, `0x1A`, and `0x1E`, respectively. Upper nibble `0x0` appends
+nothing. The mask table is the union of `1 << selected_code`; it does not
+include the `0xFF` padding. Each four-byte tuple is padded with `0xFF`.
 
 The terrain constructor at `0x0041A470` returns true when both terrain
 dimensions are zero. For nonzero dimensions it allocates a `0x208`-byte
@@ -144,10 +165,10 @@ field states. CTest registers this executable as `aoe2_pc_render_tests`.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,191 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,176 |
+| Selected high-level C++ sources | 1,192 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,177 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 6 |
+| Promoted PC-native production source units | 7 |
 | Modern PC-native behavior test units | 1 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |

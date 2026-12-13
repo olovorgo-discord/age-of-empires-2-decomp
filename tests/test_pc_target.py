@@ -128,8 +128,8 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,176 production reconstruction translation units" in normalized_analysis
-    assert "1,191" in normalized_analysis
+    assert "1,177 production reconstruction translation units" in normalized_analysis
+    assert "1,192" in normalized_analysis
     assert "15 test units comprise" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
@@ -137,6 +137,19 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
 def test_pc_native_render_translations_exist() -> None:
     render_root = PROJECT_ROOT / "src" / "pc" / "render"
     expected_sources = {
+        "blend_tables_419400.cpp": (
+            "0x00419400",
+            "0x004195D0",
+            "0x006137B0",
+            "0x400",
+            "0xBE8",
+            "0xBEC",
+            "0x13",
+            "0x12",
+            "0x10",
+            "0x11",
+            "0xff",
+        ),
         "full_map_mode_419e40.cpp": (
             "0x00419E40",
             "0x00419E60",
@@ -202,6 +215,8 @@ def test_pc_native_render_translations_exist() -> None:
     for token in (
         "storage[0x208]",
         "sizeof(GraphicSurface) == 0x208",
+        "blendMaskTable",
+        "blendCombinationTable",
         "terrainWidth",
         "terrainHeight",
         "fullMapMode",
@@ -221,10 +236,14 @@ def test_pc_native_render_translations_exist() -> None:
         "0x424",
         "0x212",
         "0x149",
+        "0x17",
+        "0x1e",
+        "0x400",
         "0x7c",
         '"Full Map Buffer"',
         "SetFullMapMode",
         "GetActiveRenderTarget",
+        "BuildBlendTables",
         "EnsureTerrainBuffer",
         "ReleaseFullMapBuffer",
         "ReleaseTerrainBuffer",

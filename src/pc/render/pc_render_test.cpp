@@ -1,11 +1,13 @@
-// Behavior tests for the first six PC-native render translations. The mock
+// Behavior tests for the first seven PC-native render translations. The mock
 // implementations stand in for the unresolved target-specific helper routines.
 
 #include "render.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <initializer_list>
 #include <iostream>
 #include <utility>
 #include <vector>
@@ -69,6 +71,7 @@ TestState &state() {
 
 std::size_t surfaceAllocationIndex = 0;
 std::size_t layerAllocationIndex = 0;
+std::size_t blendTableAllocationIndex = 0;
 
 alignas(aoe2::pc::GraphicSurface)
 std::uint8_t fullMapStorage[sizeof(aoe2::pc::GraphicSurface)];
@@ -78,6 +81,10 @@ alignas(void *)
 std::uint8_t layerPrimaryStorage[0x7c];
 alignas(void *)
 std::uint8_t layerSecondaryStorage[0x7c];
+alignas(4)
+std::uint32_t blendMaskStorage[0x100];
+alignas(4)
+std::uint8_t blendCombinationStorage[0x100][4];
 
 constexpr int kMismatch = 2;
 constexpr int kUnexpectedCall = 3;
@@ -96,6 +103,11 @@ extern "C" void *AllocateMemory_006137B0(std::uint32_t size) {
         ++layerAllocationIndex;
         const std::size_t slot = (layerAllocationIndex - 1) % 2;
         return slot == 0 ? layerPrimaryStorage : layerSecondaryStorage;
+    }
+    if (size == 0x400) {
+        ++blendTableAllocationIndex;
+        if (blendTableAllocationIndex == 1) return blendMaskStorage;
+        if (blendTableAllocationIndex == 2) return blendCombinationStorage;
     }
     return nullptr;
 }
@@ -368,6 +380,54 @@ int main() {
     if (tracking.layerDestructions.size() != layerDestructionsFinal) return kUnexpectedCall;
     if (tracking.allocationSizes.size() != 6) return kUnexpectedCall;
 
-    std::cout << "PASS: 6 PC-native render routines\n";
+    manager.BuildBlendTables();
+    if (tracking.allocationSizes.size() != 8 ||
+        tracking.allocationSizes[6] != 0x400 ||
+        tracking.allocationSizes[7] != 0x400) {
+        return kMismatch;
+    }
+    if (manager.blendMaskTable != blendMaskStorage ||
+        manager.blendCombinationTable !=
+            reinterpret_cast<std::uint8_t (*)[4]>(blendCombinationStorage)) {
+        return kMismatch;
+    }
+
+    const auto expectBlendEntry = [&](std::uint32_t index,
+                                      std::initializer_list<std::uint8_t> selected,
+                                      std::uint32_t expectedMask) {
+        std::uint8_t expected[4] = {0xff, 0xff, 0xff, 0xff};
+        std::copy(selected.begin(), selected.end(), expected);
+
+        std::uint32_t mask = 0;
+        for (std::uint8_t code : selected) {
+            mask |= 1u << code;
+        }
+
+        return manager.blendMaskTable[index] == expectedMask &&
+               manager.blendMaskTable[index] == mask &&
+               std::equal(expected, expected + 4, manager.blendCombinationTable[index]);
+    };
+
+    const auto checkBlend = [&](const char *label, auto checker) {
+        if (!checker()) {
+            std::cerr << "blend mismatch: " << label << "\n";
+            return false;
+        }
+        return true;
+    };
+    if (!checkBlend("00", [&] { return expectBlendEntry(0x00, {}, 0); })) return kMismatch;
+    if (!checkBlend("01", [&] { return expectBlendEntry(0x01, {0x13}, 1u << 0x13); })) return kMismatch;
+    if (!checkBlend("10", [&] { return expectBlendEntry(0x10, {0x0c}, 1u << 0x0c); })) return kMismatch;
+    if (!checkBlend("0f", [&] {
+            return expectBlendEntry(
+                0x0f,
+                {0x13, 0x12, 0x10, 0x11},
+                (1u << 0x13) | (1u << 0x12) | (1u << 0x10) | (1u << 0x11));
+        })) {
+        return kMismatch;
+    }
+    if (!checkBlend("37", [&] { return expectBlendEntry(0x37, {0x17}, 1u << 0x17); })) return kMismatch;
+    if (!checkBlend("f0", [&] { return expectBlendEntry(0xf0, {0x1e}, 1u << 0x1e); })) return kMismatch;
+    std::cout << "PASS: 7 PC-native render routines\n";
     return 0;
 }

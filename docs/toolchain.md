@@ -136,7 +136,7 @@ The `compilers/` directory is gitignored and must never be committed.
 - [x] Modern MSVC x86 reconstruction build verified
 - [~] Historical Visual C++ 6.0 compiler and original optimization flags still
       need reproduction for byte matching
-- [~] Six PC-native render routines at `0x00419E40`, `0x00419E60`,
+- [~] Seven PC-native render routines at `0x00419400`, `0x00419E40`, `0x00419E60`,
       `0x00419F00`, `0x00419F40`, `0x0041A440`, and `0x0041A470` were translated to C++. Their
       native behavior test passes, and byte-equivalence verification is still
       pending

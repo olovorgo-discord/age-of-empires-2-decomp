@@ -54,9 +54,15 @@ struct RenderManager {
     TerrainLayer *terrainLayerPrimary;
     TerrainLayer *terrainLayerSecondary;
 
+    std::uint8_t padding35c[4];
+    std::uint8_t padding360[0xbe8 - 0x360];
+    std::uint32_t *blendMaskTable;
+    std::uint8_t (*blendCombinationTable)[4];
+
     void SetFullMapMode(std::uint32_t mode);
     const void *GetActiveRenderTarget() const;
 
+    void BuildBlendTables();
     void EnsureFullMapBuffer();
     bool EnsureTerrainBuffer();
     void ReleaseFullMapBuffer();
@@ -74,6 +80,8 @@ static_assert(offsetof(RenderManager, dimensions) == 0x340);
 static_assert(offsetof(RenderManager, terrainSurface) == 0x344);
 static_assert(offsetof(RenderManager, terrainLayerPrimary) == 0x354);
 static_assert(offsetof(RenderManager, terrainLayerSecondary) == 0x358);
+static_assert(offsetof(RenderManager, blendMaskTable) == 0xbe8);
+static_assert(offsetof(RenderManager, blendCombinationTable) == 0xbec);
 
 }  // namespace aoe2::pc
 
