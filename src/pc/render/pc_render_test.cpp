@@ -1,8 +1,9 @@
-// Behavior tests for the first five PC-native render translations. The mock
+// Behavior tests for the first six PC-native render translations. The mock
 // implementations stand in for the unresolved target-specific helper routines.
 
 #include "render.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <iostream>
@@ -12,19 +13,53 @@
 namespace {
 
 struct RecordedInitialization {
-    std::uint32_t target;
-    std::uint32_t field18;
-    std::uint32_t field1c;
-    std::uint32_t field0;
-    std::uint32_t field1;
+    const void *target;
+    std::uint32_t width;
+    std::uint32_t height;
+    std::uint32_t mode;
+    std::uint32_t flag;
+};
+
+struct RecordedResize {
+    std::uint32_t width;
+    std::uint32_t height;
+    std::uint32_t mode;
+};
+
+struct RecordedOffsets {
+    std::uint32_t offsetX;
+    std::uint32_t offsetY;
+};
+
+struct RecordedLayerInitialization {
+    aoe2::pc::TerrainLayer *self;
+    std::uint32_t twiceExtent;
+    std::uint32_t extent;
+    std::uint32_t stride;
+    std::int32_t left;
+    std::int32_t right;
+    std::uint32_t maximumCells;
+};
+
+struct RecordedLayerBounds {
+    aoe2::pc::TerrainLayer *self;
+    std::int32_t left;
+    std::int32_t top;
+    std::int32_t right;
+    std::int32_t bottom;
 };
 
 struct TestState {
     std::vector<std::uint32_t> allocationSizes;
     std::vector<void *> freedPointers;
     std::vector<std::pair<const char *, std::uint32_t>> constructions;
-    std::vector<void *> destructions;
+    std::vector<void *> surfaceDestructions;
+    std::vector<aoe2::pc::TerrainLayer *> layerDestructions;
     std::vector<RecordedInitialization> initializations;
+    std::vector<RecordedResize> resizes;
+    std::vector<RecordedOffsets> offsetUpdates;
+    std::vector<RecordedLayerInitialization> layerInitializations;
+    std::vector<RecordedLayerBounds> layerBounds;
 };
 
 TestState &state() {
@@ -32,10 +67,17 @@ TestState &state() {
     return value;
 }
 
+std::size_t surfaceAllocationIndex = 0;
+std::size_t layerAllocationIndex = 0;
+
 alignas(aoe2::pc::GraphicSurface)
 std::uint8_t fullMapStorage[sizeof(aoe2::pc::GraphicSurface)];
 alignas(aoe2::pc::GraphicSurface)
 std::uint8_t terrainStorage[sizeof(aoe2::pc::GraphicSurface)];
+alignas(void *)
+std::uint8_t layerPrimaryStorage[0x7c];
+alignas(void *)
+std::uint8_t layerSecondaryStorage[0x7c];
 
 constexpr int kMismatch = 2;
 constexpr int kUnexpectedCall = 3;
@@ -44,11 +86,47 @@ constexpr int kUnexpectedCall = 3;
 
 extern "C" void *AllocateMemory_006137B0(std::uint32_t size) {
     state().allocationSizes.push_back(size);
-    return fullMapStorage;
+    if (size == 0x208) {
+        ++surfaceAllocationIndex;
+        if (surfaceAllocationIndex == 1) return fullMapStorage;
+        if (surfaceAllocationIndex == 2) return terrainStorage;
+        return nullptr;
+    }
+    if (size == 0x7c) {
+        ++layerAllocationIndex;
+        const std::size_t slot = (layerAllocationIndex - 1) % 2;
+        return slot == 0 ? layerPrimaryStorage : layerSecondaryStorage;
+    }
+    return nullptr;
 }
 
 extern "C" void FreeMemory_006137BE(void *pointer) {
     state().freedPointers.push_back(pointer);
+}
+
+extern "C" void DestroyTerrainLayer_00422FC0(aoe2::pc::TerrainLayer *self) {
+    state().layerDestructions.push_back(self);
+}
+
+extern "C" void InitializeTerrainLayer_00422EF0(
+    aoe2::pc::TerrainLayer *self,
+    std::uint32_t twiceExtent,
+    std::uint32_t extent,
+    std::uint32_t stride,
+    std::int32_t left,
+    std::int32_t right,
+    std::uint32_t maximumCells) {
+    state().layerInitializations.push_back(
+        {self, twiceExtent, extent, stride, left, right, maximumCells});
+}
+
+extern "C" void SetTerrainLayerBounds_004231A0(
+    aoe2::pc::TerrainLayer *self,
+    std::int32_t left,
+    std::int32_t top,
+    std::int32_t right,
+    std::int32_t bottom) {
+    state().layerBounds.push_back({self, left, top, right, bottom});
 }
 
 namespace aoe2::pc {
@@ -58,16 +136,26 @@ GraphicSurface::GraphicSurface(const char *name, std::uint32_t type) {
 }
 
 GraphicSurface::~GraphicSurface() {
-    state().destructions.push_back(this);
+    state().surfaceDestructions.push_back(this);
 }
 
-void GraphicSurface::Initialize(std::uint32_t target,
-                                std::uint32_t field18,
-                                std::uint32_t field1c,
-                                std::uint32_t field0,
-                                std::uint32_t field1) {
-    state().initializations.push_back(
-        {target, field18, field1c, field0, field1});
+void GraphicSurface::Initialize(const void *target,
+                                std::uint32_t width,
+                                std::uint32_t height,
+                                std::uint32_t mode,
+                                std::uint32_t flag) {
+    state().initializations.push_back({target, width, height, mode, flag});
+}
+
+void GraphicSurface::Resize(std::uint32_t width,
+                            std::uint32_t height,
+                            std::uint32_t mode) {
+    state().resizes.push_back({width, height, mode});
+}
+
+void GraphicSurface::UpdateOffsets(std::uint32_t offsetX,
+                                   std::uint32_t offsetY) {
+    state().offsetUpdates.push_back({offsetX, offsetY});
 }
 
 }  // namespace aoe2::pc
@@ -86,6 +174,8 @@ int main() {
     manager.fullMapMode = 0;
     manager.fullMapSurface = nullptr;
     manager.terrainSurface = nullptr;
+    manager.terrainLayerPrimary = nullptr;
+    manager.terrainLayerSecondary = nullptr;
 
     manager.SetFullMapMode(0);
     if (!tracking.allocationSizes.empty()) return kUnexpectedCall;
@@ -103,17 +193,15 @@ int main() {
         return kMismatch;
     }
     if (tracking.initializations.size() != 1) return kUnexpectedCall;
-    if (tracking.initializations[0].target != renderTarget ||
-        tracking.initializations[0].field18 != dimensions.field18 ||
-        tracking.initializations[0].field1c != dimensions.field1c ||
-        tracking.initializations[0].field0 != 0 ||
-        tracking.initializations[0].field1 != 0) {
+    if (tracking.initializations[0].target != &renderTarget ||
+        tracking.initializations[0].width != dimensions.field18 ||
+        tracking.initializations[0].height != dimensions.field1c ||
+        tracking.initializations[0].mode != 0 ||
+        tracking.initializations[0].flag != 0) {
         return kMismatch;
     }
-    if (manager.fullMapSurface ==
+    if (manager.fullMapSurface !=
         reinterpret_cast<aoe2::pc::GraphicSurface *>(fullMapStorage)) {
-        if (manager.fullMapMode != 1) return kMismatch;
-    } else {
         return kMismatch;
     }
 
@@ -123,14 +211,134 @@ int main() {
     if (tracking.initializations.size() != 1) return kUnexpectedCall;
     if (manager.GetActiveRenderTarget() != fullMapStorage) return kMismatch;
 
-    manager.ReleaseFullMapBuffer();
-    if (tracking.destructions.size() != 1 ||
-        tracking.destructions[0] !=
-            reinterpret_cast<aoe2::pc::GraphicSurface *>(fullMapStorage)) {
+    manager.terrainWidth = 0;
+    manager.terrainHeight = 0;
+    if (!manager.EnsureTerrainBuffer()) return kMismatch;
+    if (tracking.allocationSizes.size() != 1) return kUnexpectedCall;
+    if (!tracking.layerInitializations.empty()) return kUnexpectedCall;
+
+    manager.terrainWidth = 0x80;
+    manager.terrainHeight = 0x50;
+    manager.terrainField2E4 = 0x111;
+    manager.terrainField2E8 = 0x222;
+    if (!manager.EnsureTerrainBuffer()) return kMismatch;
+
+    if (tracking.allocationSizes !=
+        std::vector<std::uint32_t>{0x208, 0x208, 0x7c, 0x7c}) {
         return kMismatch;
     }
-    if (tracking.freedPointers.size() != 1 ||
-        tracking.freedPointers[0] != fullMapStorage) {
+    if (tracking.constructions.size() != 2) return kUnexpectedCall;
+    if (tracking.constructions[1].first == nullptr ||
+        std::strcmp(tracking.constructions[1].first, "Terrain Buffer") != 0 ||
+        tracking.constructions[1].second != 0) {
+        return kMismatch;
+    }
+    if (tracking.initializations.size() != 2) return kUnexpectedCall;
+    if (tracking.initializations[1].target != &renderTarget ||
+        tracking.initializations[1].width != 0x80 ||
+        tracking.initializations[1].height != 0x50 ||
+        tracking.initializations[1].mode != 1 ||
+        tracking.initializations[1].flag != 0) {
+        return kMismatch;
+    }
+    if (tracking.resizes.size() != 1 ||
+        tracking.resizes[0].width != 0x80 ||
+        tracking.resizes[0].height != 0x50 ||
+        tracking.resizes[0].mode != 1) {
+        return kMismatch;
+    }
+    if (tracking.offsetUpdates.size() != 1 ||
+        tracking.offsetUpdates[0].offsetX != 0 ||
+        tracking.offsetUpdates[0].offsetY != 0) {
+        return kMismatch;
+    }
+    if (manager.terrainField2E4 != 0 || manager.terrainField2E8 != 0) {
+        return kMismatch;
+    }
+    if (tracking.layerInitializations.size() != 2) return kUnexpectedCall;
+    for (const auto &initialization : tracking.layerInitializations) {
+        if (initialization.twiceExtent != 0x424 ||
+            initialization.extent != 0x212 ||
+            initialization.stride != 0x50 ||
+            initialization.left != -200 ||
+            initialization.right != 0x149 ||
+            initialization.maximumCells != 0x28) {
+            return kMismatch;
+        }
+    }
+    if (tracking.layerInitializations[0].self !=
+        reinterpret_cast<aoe2::pc::TerrainLayer *>(layerPrimaryStorage) ||
+        tracking.layerInitializations[1].self !=
+        reinterpret_cast<aoe2::pc::TerrainLayer *>(layerSecondaryStorage)) {
+        return kMismatch;
+    }
+    if (tracking.layerBounds.size() != 2) return kUnexpectedCall;
+    for (const auto &bounds : tracking.layerBounds) {
+        if (bounds.left != 0 || bounds.top != 0 ||
+            bounds.right != 0x7f || bounds.bottom != 0x4f) {
+            return kMismatch;
+        }
+    }
+    if (tracking.layerBounds[0].self !=
+        reinterpret_cast<aoe2::pc::TerrainLayer *>(layerPrimaryStorage) ||
+        tracking.layerBounds[1].self !=
+        reinterpret_cast<aoe2::pc::TerrainLayer *>(layerSecondaryStorage)) {
+        return kMismatch;
+    }
+    if (manager.terrainSurface !=
+        reinterpret_cast<aoe2::pc::GraphicSurface *>(terrainStorage)) {
+        return kMismatch;
+    }
+    if (manager.terrainLayerPrimary !=
+        reinterpret_cast<aoe2::pc::TerrainLayer *>(layerPrimaryStorage) ||
+        manager.terrainLayerSecondary !=
+        reinterpret_cast<aoe2::pc::TerrainLayer *>(layerSecondaryStorage)) {
+        return kMismatch;
+    }
+
+    const auto allocationCount = tracking.allocationSizes.size();
+    const auto constructionCount = tracking.constructions.size();
+    const auto initializationCount = tracking.initializations.size();
+    const auto layerInitializationCount = tracking.layerInitializations.size();
+    const auto layerDestructionCount = tracking.layerDestructions.size();
+    const auto freeCount = tracking.freedPointers.size();
+
+    if (!manager.EnsureTerrainBuffer()) return kMismatch;
+    if (tracking.allocationSizes.size() != allocationCount + 2 ||
+        tracking.allocationSizes[allocationCount] != 0x7c ||
+        tracking.allocationSizes[allocationCount + 1] != 0x7c) {
+        return kMismatch;
+    }
+    if (tracking.constructions.size() != constructionCount) return kUnexpectedCall;
+    if (tracking.initializations.size() != initializationCount) return kUnexpectedCall;
+    if (tracking.resizes.size() != 2 ||
+        tracking.resizes[1].width != 0x80 ||
+        tracking.resizes[1].height != 0x50 ||
+        tracking.resizes[1].mode != 1) {
+        return kMismatch;
+    }
+    if (tracking.offsetUpdates.size() != 2) return kUnexpectedCall;
+    if (tracking.layerInitializations.size() != layerInitializationCount + 2) {
+        return kUnexpectedCall;
+    }
+    if (tracking.layerBounds.size() != 4) return kUnexpectedCall;
+    if (tracking.layerDestructions.size() != layerDestructionCount + 2 ||
+        tracking.layerDestructions[layerDestructionCount] !=
+            reinterpret_cast<aoe2::pc::TerrainLayer *>(layerPrimaryStorage) ||
+        tracking.layerDestructions[layerDestructionCount + 1] !=
+            reinterpret_cast<aoe2::pc::TerrainLayer *>(layerSecondaryStorage)) {
+        return kMismatch;
+    }
+    if (tracking.freedPointers.size() != freeCount + 2 ||
+        tracking.freedPointers[freeCount] != layerPrimaryStorage ||
+        tracking.freedPointers[freeCount + 1] != layerSecondaryStorage) {
+        return kMismatch;
+    }
+
+    manager.ReleaseFullMapBuffer();
+    if (tracking.surfaceDestructions.size() != 1 ||
+        tracking.surfaceDestructions[0] !=
+            reinterpret_cast<aoe2::pc::GraphicSurface *>(fullMapStorage)) {
         return kMismatch;
     }
     if (manager.fullMapSurface != nullptr || manager.fullMapMode != 0) {
@@ -138,27 +346,28 @@ int main() {
     }
     if (manager.GetActiveRenderTarget() != &renderTarget) return kMismatch;
 
-    manager.terrainSurface =
-        reinterpret_cast<aoe2::pc::GraphicSurface *>(terrainStorage);
     manager.ReleaseTerrainBuffer();
-    if (tracking.destructions.size() != 2 ||
-        tracking.destructions[1] !=
+    if (tracking.surfaceDestructions.size() != 2 ||
+        tracking.surfaceDestructions[1] !=
             reinterpret_cast<aoe2::pc::GraphicSurface *>(terrainStorage)) {
         return kMismatch;
     }
-    if (tracking.freedPointers.size() != 2 ||
-        tracking.freedPointers[1] != terrainStorage) {
+    if (tracking.freedPointers.size() != 4 ||
+        tracking.freedPointers[3] != terrainStorage) {
         return kMismatch;
     }
     if (manager.terrainSurface != nullptr) return kMismatch;
+    if (tracking.layerDestructions.size() != 2) return kUnexpectedCall;
 
-    const auto countsBefore = tracking.destructions.size();
+    const auto destructionCounts = tracking.surfaceDestructions.size();
+    const auto layerDestructionsFinal = tracking.layerDestructions.size();
     manager.SetFullMapMode(0);
     manager.ReleaseFullMapBuffer();
     manager.ReleaseTerrainBuffer();
-    if (tracking.destructions.size() != countsBefore) return kUnexpectedCall;
-    if (tracking.allocationSizes.size() != 1) return kUnexpectedCall;
+    if (tracking.surfaceDestructions.size() != destructionCounts) return kUnexpectedCall;
+    if (tracking.layerDestructions.size() != layerDestructionsFinal) return kUnexpectedCall;
+    if (tracking.allocationSizes.size() != 6) return kUnexpectedCall;
 
-    std::cout << "PASS: 5 PC-native render routines\n";
+    std::cout << "PASS: 6 PC-native render routines\n";
     return 0;
 }

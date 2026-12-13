@@ -70,7 +70,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. It compiled 1,175 production reconstruction
+for x86 and CMake 4.2.3. It compiled 1,176 production reconstruction
 translation units and 15 recovered and PC-native test translation
 units. The 15 test units comprise 14 recovered native tests and one modern
 PC-native behavior test. The main
@@ -78,8 +78,9 @@ output is `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All five promoted routines are 32-bit `thiscall` methods. Four have no stack
-arguments. `0x00419E40` takes one stack argument and removes four bytes on
+All six promoted routines are 32-bit `thiscall` methods. Five have no stack
+arguments. The reconstructed `GraphicSurface`
+type is modeled as `0x208` bytes. `0x00419E40` takes one stack argument and removes four bytes on
 return. Their source cites the target address range and unresolved helper
 addresses. Byte-equivalence verification remains pending.
 
@@ -90,12 +91,32 @@ addresses. Byte-equivalence verification remains pending.
 | `0x00419F00` to `0x00419F34` | 53 bytes | Release the full-map buffer and clear the full-map mode | `src/pc/render/full_map_buffer_419f00.cpp` |
 | `0x00419F40` to `0x00419F56` | 23 bytes | Select the active render target | `src/pc/render/active_render_target_419f40.cpp` |
 | `0x0041A440` to `0x0041A46A` | 43 bytes | Release the terrain buffer | `src/pc/render/terrain_buffer_41a440.cpp` |
+| `0x0041A470` to `0x0041A67B` | 524 bytes | Construct, resize, and rebuild the terrain buffer and its two layers | `src/pc/render/terrain_buffer_41a470.cpp` |
 
 The candidate interval for `0x00419E40` extends through `0x00419E60`. The
 interval for `0x00419E60` extends through `0x00419F00`. The interval for
 `0x00419F00` extends through `0x00419F40`. The interval for `0x00419F40`
 extends through `0x00419F60`. The interval for `0x0041A440` extends through
-`0x0041A470`.
+`0x0041A470`. The interval for `0x0041A470` extends through `0x0041A680`.
+
+The terrain constructor at `0x0041A470` returns true when both terrain
+dimensions are zero. For nonzero dimensions it allocates a `0x208`-byte
+surface, constructs it as `Terrain Buffer` with type `0`, stores it at
+`RenderManager +0x344`, and initializes it with mode `1`. For a positive
+height it resizes that surface, clears the fields at `+0x2E4` and `+0x2E8`,
+updates its offsets with `(0, 0)`, destroys and frees any previous two layers,
+allocates two `0x7C`-byte replacements, and initializes each with:
+
+| Layer-initialization argument | Observed expression for width `W` and height `H` |
+|---|---|
+| Twice padded extent | `2 * (H + 0x1C2)` |
+| Padded extent | `H + 0x1C2` |
+| Stride | `0x50` |
+| Left coordinate | `-200` |
+| Right coordinate | `H + 0xF9` |
+| Maximum cell count | `0x28` |
+
+Finally, each layer receives signed bounds `(0, 0, W - 1, H - 1)`.
 
 The full-map mode routine stores its argument at `RenderManager +0x338`
 and calls the full-map construction routine only when the value is nonzero.
@@ -123,10 +144,10 @@ field states. CTest registers this executable as `aoe2_pc_render_tests`.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,190 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,175 |
+| Selected high-level C++ sources | 1,191 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,176 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 5 |
+| Promoted PC-native production source units | 6 |
 | Modern PC-native behavior test units | 1 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |

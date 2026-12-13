@@ -128,8 +128,8 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,175 production reconstruction translation units" in normalized_analysis
-    assert "1,190" in normalized_analysis
+    assert "1,176 production reconstruction translation units" in normalized_analysis
+    assert "1,191" in normalized_analysis
     assert "15 test units comprise" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
@@ -167,6 +167,21 @@ def test_pc_native_render_translations_exist() -> None:
             "0x006137BE",
             "0x344",
         ),
+        "terrain_buffer_41a470.cpp": (
+            "0x0041A470",
+            "0x00422EF0",
+            "0x00422FC0",
+            "0x004231A0",
+            "0x005A2250",
+            "0x005A24D0",
+            "0x005A2840",
+            "0x005A2EE0",
+            "0x006137B0",
+            "0x006137BE",
+            "0x208",
+            "0x7c",
+            '"Terrain Buffer"',
+        ),
     }
 
     for filename, required_tokens in expected_sources.items():
@@ -181,6 +196,20 @@ def test_pc_native_render_translations_exist() -> None:
             "Byte-equivalence verification is still pending." in normalized_source
         ), filename
 
+    header_path = render_root / "render.h"
+    assert header_path.is_file()
+    header = header_path.read_text(encoding="utf-8")
+    for token in (
+        "storage[0x208]",
+        "sizeof(GraphicSurface) == 0x208",
+        "terrainWidth",
+        "terrainHeight",
+        "fullMapMode",
+        "terrainLayerPrimary",
+        "terrainLayerSecondary",
+    ):
+        assert token in header, token
+
     behavior_test_path = render_root / "pc_render_test.cpp"
     assert behavior_test_path.is_file()
     behavior_test = behavior_test_path.read_text(encoding="utf-8")
@@ -189,9 +218,14 @@ def test_pc_native_render_translations_exist() -> None:
         "0x12345678",
         "0x1024",
         "0x0768",
+        "0x424",
+        "0x212",
+        "0x149",
+        "0x7c",
         '"Full Map Buffer"',
         "SetFullMapMode",
         "GetActiveRenderTarget",
+        "EnsureTerrainBuffer",
         "ReleaseFullMapBuffer",
         "ReleaseTerrainBuffer",
     ):
