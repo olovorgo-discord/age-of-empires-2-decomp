@@ -43,9 +43,11 @@ if (-not $SkipAnalysis) {
 }
 $targets += 'aoe2_native_test_corpus'
 $targets += 'aoe2_generic_reconstruction'
+$targets += 'aoe2_pc_promoted'
+$targets += 'aoe2_pc_render_test'
 $targetArgs = ($targets | ForEach-Object { '--target'; $_ }) -join ' '
 
-$command = "`"$vcvars`" x86 && cmake -S `"$repo`" -B `"$buildDir`" -G Ninja $pythonOption $configurationOption -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_MAKE_PROGRAM=`"$ninja`" && cmake --build `"$buildDir`" --config $Configuration $targetArgs"
+$command = "`"$vcvars`" x86 && cmake -S `"$repo`" -B `"$buildDir`" -G Ninja $pythonOption $configurationOption -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_MAKE_PROGRAM=`"$ninja`" && cmake --build `"$buildDir`" --config $Configuration $targetArgs && ctest --test-dir `"$buildDir`" -C $Configuration -R `"^aoe2_pc_render_tests$`" --output-on-failure"
 & cmd.exe /s /c $command
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE

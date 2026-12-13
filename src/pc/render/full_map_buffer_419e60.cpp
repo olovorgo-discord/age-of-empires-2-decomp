@@ -29,10 +29,6 @@ void RenderManager::EnsureFullMapBuffer() {
     surface = new (surface) GraphicSurface("Full Map Buffer", 1);
     fullMapSurface = surface;
 
-    if (surface == nullptr) {
-        return;
-    }
-
     surface->Initialize(*renderTarget,
                         dimensions->field18,
                         dimensions->field1c,

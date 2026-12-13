@@ -19,10 +19,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0. It
 verified all three reference binaries, generated the PC inventory, compiled
-1,171 production reconstruction translation units, and compiled 14 recovered
-native test translation units. The build includes the first promoted PC-native
-function at `0x00419E60` in
-`src/pc/render/full_map_buffer_419e60.cpp` for full-map buffer construction.
+1,173 production reconstruction translation units and 15 test translation
+units. The 15 test units comprise 14 recovered native tests and one modern
+PC-native behavior test. The build promotes three PC-native render routines. These are full-map
+buffer construction at `0x00419E60`, full-map buffer release at
+`0x00419F00`, and terrain buffer release at `0x0041A440`. CTest registers
+`aoe2_pc_render_tests` and verifies their observable behavior.
 The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`. The production
 selection covers the current high-level C++ reconstruction groups and excludes

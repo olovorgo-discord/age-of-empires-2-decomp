@@ -70,39 +70,53 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. It compiled 1,171 production reconstruction
-translation units and 14 recovered native test translation units. The main
+for x86 and CMake 4.2.3. It compiled 1,173 production reconstruction
+translation units and 15 recovered and PC-native test translation
+units. The 15 test units comprise 14 recovered native tests and one modern
+PC-native behavior test. The main
 output is `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
-## First PC-native source promotion
+## PC-native source promotions
 
-| Item | Value |
-|---|---|
-| Target function | `0x00419E60` through `0x00419EF2`, inclusive |
-| Machine-code size | 147 bytes |
-| Candidate interval | 160 bytes through `0x00419F00` |
-| Calling convention evidence | `thiscall` with no stack arguments |
-| Allocation helper | `0x006137B0` |
-| Graphic-surface constructor | `0x005A2250` |
-| Graphic-surface initializer | `0x005A24D0` |
-| Diagnostic name | `Full Map Buffer` |
-| Source file | `src/pc/render/full_map_buffer_419e60.cpp` |
-| Verification status | Compiles in the MSVC x86 build. Byte-equivalence verification is still pending. |
+All three promoted routines are 32-bit `thiscall` methods with no stack
+arguments. Their source cites the target address range and the unresolved
+helper addresses. Byte-equivalence verification remains pending.
 
-The translated routine allocates a `0x208`-byte graphic-surface object,
-constructs it with the diagnostic name `Full Map Buffer` and type value `1`,
-stores it at `RenderManager + 0x33C`, and initializes it from the render target
-at `+0x20` plus the two dimension fields at `+0x18` and `+0x1C` of the object
+| Target range | Machine-code size | Behavior | Source |
+|---|---:|---|---|
+| `0x00419E60` to `0x00419EF2` | 147 bytes | Construct and initialize the full-map buffer | `src/pc/render/full_map_buffer_419e60.cpp` |
+| `0x00419F00` to `0x00419F34` | 53 bytes | Release the full-map buffer and clear its companion field | `src/pc/render/full_map_buffer_419f00.cpp` |
+| `0x0041A440` to `0x0041A46A` | 43 bytes | Release the terrain buffer | `src/pc/render/terrain_buffer_41a440.cpp` |
+
+The candidate interval for `0x00419E60` extends through `0x00419F00`. The
+interval for `0x00419F00` extends through `0x00419F40`. The interval for
+`0x0041A440` extends through `0x0041A470`.
+
+The full-map construction routine allocates a `0x208`-byte graphic-surface
+object through `0x006137B0`, constructs it through `0x005A2250`, stores it at
+`RenderManager + 0x33C`, and initializes it through `0x005A24D0` using the
+render target at `+0x20` and dimension fields `+0x18` and `+0x1C` of the object
 referenced from `+0x340`.
+
+The two release routines destroy a `GraphicSurface` through `0x005A2390`, free
+its storage through `0x006137BE`, and null their owning fields. The full-map
+release also clears the companion pointer at `RenderManager + 0x338`. The
+terrain-surface field is at `RenderManager + 0x344`.
+
+`src/pc/render/pc_render_test.cpp` supplies mock implementations for the target
+helpers and verifies allocation size, construction arguments, initializer
+arguments, destruction, deallocation, no-op release behavior, and resulting
+field states. CTest registers this executable as `aoe2_pc_render_tests`.
 
 ## Source corpus scope
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,185 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,171 |
+| Selected high-level C++ sources | 1,188 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,173 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 1 |
+| Promoted PC-native production source units | 3 |
+| Modern PC-native behavior test units | 1 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |

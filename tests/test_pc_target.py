@@ -128,25 +128,69 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,171 production reconstruction translation units" in normalized_analysis
+    assert "1,173 production reconstruction translation units" in normalized_analysis
+    assert "1,188" in normalized_analysis
+    assert "15 test units comprise" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
-def test_pc_native_full_map_buffer_translation_exists() -> None:
-    source_path = PROJECT_ROOT / "src" / "pc" / "render" / "full_map_buffer_419e60.cpp"
-    assert source_path.is_file()
+def test_pc_native_render_translations_exist() -> None:
+    render_root = PROJECT_ROOT / "src" / "pc" / "render"
+    expected_sources = {
+        "full_map_buffer_419e60.cpp": (
+            "0x00419E60",
+            "0x005A2250",
+            "0x005A24D0",
+            "0x006137B0",
+            '"Full Map Buffer"',
+        ),
+        "full_map_buffer_419f00.cpp": (
+            "0x00419F00",
+            "0x005A2390",
+            "0x006137BE",
+            "0x338",
+        ),
+        "terrain_buffer_41a440.cpp": (
+            "0x0041A440",
+            "0x005A2390",
+            "0x006137BE",
+            "0x344",
+        ),
+    }
 
-    source = source_path.read_text(encoding="utf-8")
-    normalized_source = " ".join(source.split())
-    assert "0x00419E60" in source
-    assert "0x005A2250" in source
-    assert "0x005A24D0" in source
-    assert "0x006137B0" in source
-    assert '"Full Map Buffer"' in source
-    assert "Byte-equivalence verification is still pending." in normalized_source
+    for filename, required_tokens in expected_sources.items():
+        source_path = render_root / filename
+        assert source_path.is_file(), filename
+
+        source = source_path.read_text(encoding="utf-8")
+        normalized_source = " ".join(source.split())
+        for token in required_tokens:
+            assert token in source, (filename, token)
+        assert (
+            "Byte-equivalence verification is still pending." in normalized_source
+        ), filename
+
+    behavior_test_path = render_root / "pc_render_test.cpp"
+    assert behavior_test_path.is_file()
+    behavior_test = behavior_test_path.read_text(encoding="utf-8")
+    for token in (
+        "0x208",
+        "0x12345678",
+        "0x1024",
+        "0x0768",
+        '"Full Map Buffer"',
+        "EnsureFullMapBuffer",
+        "ReleaseFullMapBuffer",
+        "ReleaseTerrainBuffer",
+    ):
+        assert token in behavior_test, token
 
     cmake = (PROJECT_ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
     assert re.search(r"^    pc$", cmake, re.MULTILINE) is not None
+    assert "add_library(aoe2_pc_promoted STATIC ${PC_PROMOTED_SOURCES})" in cmake
+    assert "add_executable(aoe2_pc_render_test" in cmake
+    assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
+    assert "add_test(NAME aoe2_pc_render_tests COMMAND aoe2_pc_render_test)" in cmake
 
 
 def test_python_requirements_cover_the_pc_inventory_dependencies() -> None:

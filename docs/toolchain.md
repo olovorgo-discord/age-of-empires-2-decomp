@@ -135,9 +135,10 @@ The `compilers/` directory is gitignored and must never be committed.
 - [x] Local PC images identified, pinned, and verified with SHA-1 and SHA-256
 - [x] Modern MSVC x86 reconstruction build verified
 - [~] Historical Visual C++ 6.0 compiler and original optimization flags still
-- [~] One PC-native function at `0x00419E60` was translated to C++;
-      byte-equivalence verification is still pending
       need reproduction for byte matching
+- [~] Three PC-native render routines at `0x00419E60`, `0x00419F00`, and
+      `0x0041A440` were translated to C++. Their native behavior test passes,
+      and byte-equivalence verification is still pending
 - [x] PS2 compiler identified from `.comment`, `linker_version` updated (`MW MIPS C Compiler 2.3.1.01`)
 - [x] PS2 compiler downloaded and verified (`compilers/PS2/mwcc-2.3.1.01/mwccps2.exe` and `compilers/PS2/ee-gcc2.9-991111` with wibo)
 - [x] Optimisation and debug flags confirmed by compiling known functions and

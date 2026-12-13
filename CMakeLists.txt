@@ -11,7 +11,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_C_STANDARD 99)
 set(C_STANDARD_REQUIRED ON)
 
-option(AOE2_BUILD_NATIVE_TESTS "Compile recovered native test translation units." ON)
+option(AOE2_BUILD_NATIVE_TESTS "Compile recovered and PC-native test translation units." ON)
 
 set(AOE2_RETAIL_LOADER
     "${CMAKE_CURRENT_SOURCE_DIR}/orig/AGE2_X1_1_0C_EN/age2_x1.exe")
@@ -31,6 +31,25 @@ foreach(required_binary IN ITEMS
             "orig/AGE2_X1_1_0C_EN.")
     endif()
 endforeach()
+
+enable_testing()
+
+set(PC_PROMOTED_SOURCES)
+file(GLOB_RECURSE pc_promoted_candidates CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/*.cpp")
+foreach(candidate IN LISTS pc_promoted_candidates)
+    cmake_path(GET candidate FILENAME candidate_filename)
+    if(candidate_filename MATCHES "_test\.cpp$")
+        continue()
+    endif()
+    list(APPEND PC_PROMOTED_SOURCES "${candidate}")
+endforeach()
+if(NOT PC_PROMOTED_SOURCES)
+    message(FATAL_ERROR "No promoted PC-native sources were found under src/pc.")
+endif()
+list(SORT PC_PROMOTED_SOURCES)
+list(LENGTH PC_PROMOTED_SOURCES PC_PROMOTED_SOURCE_COUNT)
+message(STATUS "Promoted PC-native source translation units: ${PC_PROMOTED_SOURCE_COUNT}")
 
 set(PC_SOURCE_GROUPS
     ai
@@ -68,7 +87,7 @@ list(REMOVE_DUPLICATES TEST_SOURCES)
 list(LENGTH PRODUCTION_SOURCES PRODUCTION_SOURCE_COUNT)
 list(LENGTH TEST_SOURCES TEST_SOURCE_COUNT)
 message(STATUS "PC production source translation units: ${PRODUCTION_SOURCE_COUNT}")
-message(STATUS "Recovered native test translation units: ${TEST_SOURCE_COUNT}")
+message(STATUS "Recovered and PC-native test translation units: ${TEST_SOURCE_COUNT}")
 
 function(configure_reconstruction_target target)
     target_include_directories("${target}"
@@ -112,6 +131,14 @@ endfunction()
 
 add_library(aoe2_generic_reconstruction STATIC ${PRODUCTION_SOURCES})
 configure_reconstruction_target(aoe2_generic_reconstruction)
+
+add_library(aoe2_pc_promoted STATIC ${PC_PROMOTED_SOURCES})
+configure_reconstruction_target(aoe2_pc_promoted)
+
+add_executable(aoe2_pc_render_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/render/pc_render_test.cpp")
+target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)
+add_test(NAME aoe2_pc_render_tests COMMAND aoe2_pc_render_test)
 
 if(AOE2_BUILD_NATIVE_TESTS AND TEST_SOURCES)
     add_library(aoe2_native_test_corpus OBJECT ${TEST_SOURCES})
