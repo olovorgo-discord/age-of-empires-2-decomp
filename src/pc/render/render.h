@@ -27,6 +27,7 @@ struct RenderDimensions {
     std::uint32_t field1c;
 };
 
+struct RenderSupportObject;
 struct TerrainLayer;
 
 // Layout verified from 0x00418F30, 0x00419400, and 0x00419610.
@@ -53,7 +54,9 @@ struct RenderManager {
     std::uint8_t padding1c[4];
     const void *primaryRenderTarget;
 
-    std::uint8_t padding024[0x198 - 0x24];
+    std::uint8_t padding024[0x110 - 0x24];
+    RenderSupportObject *renderSupportObject;
+    std::uint8_t padding114[0x198 - 0x114];
     void *tileEdgeData;
     void *blockEdgeData;
     std::uint8_t padding1a0[0x1b4 - 0x1a0];
@@ -93,6 +96,7 @@ struct RenderManager {
 
     void LoadEdgeData();
     void LoadRenderData();
+    void ReleaseRenderData();
     void BuildBlendTables();
     void EnsureFullMapBuffer();
     bool EnsureTerrainBuffer();
@@ -101,6 +105,7 @@ struct RenderManager {
 };
 
 static_assert(offsetof(RenderManager, terrainWidth) == 0x14);
+static_assert(offsetof(RenderManager, renderSupportObject) == 0x110);
 static_assert(offsetof(RenderManager, terrainHeight) == 0x18);
 static_assert(offsetof(RenderManager, primaryRenderTarget) == 0x20);
 static_assert(offsetof(RenderManager, terrainField2E4) == 0x2e4);

@@ -128,9 +128,9 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,179 production reconstruction translation units" in normalized_analysis
-    assert "1,197" in normalized_analysis
-    assert "18 test units comprise" in normalized_analysis
+    assert "1,180 production reconstruction translation units" in normalized_analysis
+    assert "1,199" in normalized_analysis
+    assert "19 test units comprise" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -178,6 +178,29 @@ def test_pc_native_render_translations_exist() -> None:
             "edgeTransitionTable",
             '"DATA\\\\TILEEDGE.DAT"',
             '"DATA\\\\BLKEDGE.DAT"',
+        ),
+        "render_data_cleanup_419610.cpp": (
+            "0x00419610",
+            "0x004197C7",
+            "0x004197D0",
+            "0x006137BE",
+            "0x00586640",
+            "0x004DB110",
+            "FreeMemory_006137BE",
+            "CleanupRenderSupport_00586640",
+            "DestroyDynamicallyGeneratedSlp_004DB110",
+            "0x384",
+            "0x3AC",
+            "0x3F0",
+            "0x478",
+            "0x4C0",
+            "0x560",
+            "0x564",
+            "0xBE8",
+            "0xBEC",
+            "0xBF0",
+            "0x110",
+            "ReleaseRenderData",
         ),
         "render_data_loader_418f30.cpp": (
             "0x00418F30",
@@ -290,6 +313,7 @@ def test_pc_native_render_translations_exist() -> None:
         "offsetof(BlendGroup, layerRows) == 0x08",
         "offsetof(BlendGroup, activeLayers) == 0x84",
         "sizeof(BlendGroup) == 0xa4",
+        "offsetof(RenderManager, renderSupportObject) == 0x110)",
         "offsetof(RenderManager, tileEdgeData) == 0x198)",
         "offsetof(RenderManager, blockEdgeData) == 0x19c)",
         "offsetof(RenderManager, edgeTransitionTable) == 0x1b4)",
@@ -318,6 +342,7 @@ def test_pc_native_render_translations_exist() -> None:
         "fullMapMode",
         "terrainLayerPrimary",
         "terrainLayerSecondary",
+        "ReleaseRenderData",
         "LoadEdgeData",
         "LoadRenderData",
     ):
@@ -397,6 +422,31 @@ def test_pc_native_render_translations_exist() -> None:
     ):
         assert token in edge_test, token
 
+    cleanup_test_path = render_root / "pc_cleanup_test.cpp"
+    assert cleanup_test_path.is_file()
+    cleanup_test = cleanup_test_path.read_text(encoding="utf-8")
+    for token in (
+        "CleanupEvent",
+        "VerifyLayoutContracts",
+        "FillAlternating",
+        "ReleaseRenderData",
+        "CleanupRenderSupport_00586640",
+        "DestroyDynamicallyGeneratedSlp_004DB110",
+        "FreeMemory_006137BE",
+        "0x110",
+        "0x384",
+        "0x3AC",
+        "0x3F0",
+        "0x478",
+        "0x4C0",
+        "0x560",
+        "0xBE8",
+        "0xBEC",
+        "0xBF0",
+        "preservedLayerCounts",
+    ):
+        assert token in cleanup_test, token
+
     retail_test_path = render_root / "pc_loader_retail_test.cpp"
     assert retail_test_path.is_file()
     retail_test = retail_test_path.read_text(encoding="utf-8")
@@ -413,6 +463,10 @@ def test_pc_native_render_translations_exist() -> None:
         "411",
         "RenderDataLoadedFlag_00683CC0",
         "RenderDataTablePointer_00683C80",
+        "freedPointers",
+        "ReleaseRenderData",
+        "CleanupRenderSupport_00586640",
+        "DestroyDynamicallyGeneratedSlp_004DB110",
     ):
         assert token in retail_test, token
 
@@ -452,6 +506,12 @@ def test_pc_native_render_translations_exist() -> None:
         r'WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/pc-edge-loader-test"'
         in cmake
     )
+    assert "add_executable(aoe2_pc_cleanup_test" in cmake
+    assert "configure_reconstruction_target(aoe2_pc_cleanup_test)" in cmake
+    assert (
+        "target_link_libraries(aoe2_pc_cleanup_test PRIVATE aoe2_pc_promoted)"
+    ) in cmake
+    assert "add_test(NAME aoe2_pc_cleanup_tests COMMAND aoe2_pc_cleanup_test)" in cmake
 
 
 def test_windows_build_script_registers_all_pc_validation_gates() -> None:
@@ -467,7 +527,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_loader_test'",
         "'aoe2_pc_loader_retail_test'",
         "'aoe2_pc_edge_loader_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests)$",
+        "'aoe2_pc_cleanup_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

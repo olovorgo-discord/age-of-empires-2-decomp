@@ -1,0 +1,145 @@
+00419610 51                 push ecx
+00419611 53                 push ebx
+00419612 55                 push ebp
+00419613 8be9               mov ebp, ecx
+00419615 56                 push esi
+00419616 57                 push edi
+00419617 896c2410           mov dword ptr [esp + 0x10], ebp
+0041961B 8db584030000       lea esi, [ebp + 0x384]
+00419621 bf0a000000         mov edi, 0xa
+00419626 8b06               mov eax, dword ptr [esi]
+00419628 85c0               test eax, eax
+0041962A 740f               je 0x41963b
+0041962C 50                 push eax
+0041962D e88ca11f00         call 0x6137be
+00419632 83c404             add esp, 4
+00419635 c70600000000       mov dword ptr [esi], 0
+0041963B 83c604             add esi, 4
+0041963E 4f                 dec edi
+0041963F 75e5               jne 0x419626
+00419641 8db5ac030000       lea esi, [ebp + 0x3ac]
+00419647 bf11000000         mov edi, 0x11
+0041964C 8b06               mov eax, dword ptr [esi]
+0041964E 85c0               test eax, eax
+00419650 740f               je 0x419661
+00419652 50                 push eax
+00419653 e866a11f00         call 0x6137be
+00419658 83c404             add esp, 4
+0041965B c70600000000       mov dword ptr [esi], 0
+00419661 83c604             add esi, 4
+00419664 4f                 dec edi
+00419665 75e5               jne 0x41964c
+00419667 8db5f0030000       lea esi, [ebp + 0x3f0]
+0041966D bf11000000         mov edi, 0x11
+00419672 8b06               mov eax, dword ptr [esi]
+00419674 85c0               test eax, eax
+00419676 740f               je 0x419687
+00419678 50                 push eax
+00419679 e840a11f00         call 0x6137be
+0041967E 83c404             add esp, 4
+00419681 c70600000000       mov dword ptr [esi], 0
+00419687 83c604             add esi, 4
+0041968A 4f                 dec edi
+0041968B 75e5               jne 0x419672
+0041968D 8db578040000       lea esi, [ebp + 0x478]
+00419693 bf12000000         mov edi, 0x12
+00419698 8b06               mov eax, dword ptr [esi]
+0041969A 85c0               test eax, eax
+0041969C 740f               je 0x4196ad
+0041969E 50                 push eax
+0041969F e81aa11f00         call 0x6137be
+004196A4 83c404             add esp, 4
+004196A7 c70600000000       mov dword ptr [esi], 0
+004196AD 83c604             add esi, 4
+004196B0 4f                 dec edi
+004196B1 75e5               jne 0x419698
+004196B3 8db5c0040000       lea esi, [ebp + 0x4c0]
+004196B9 bf28000000         mov edi, 0x28
+004196BE 8b06               mov eax, dword ptr [esi]
+004196C0 85c0               test eax, eax
+004196C2 740f               je 0x4196d3
+004196C4 50                 push eax
+004196C5 e8f4a01f00         call 0x6137be
+004196CA 83c404             add esp, 4
+004196CD c70600000000       mov dword ptr [esi], 0
+004196D3 83c604             add esi, 4
+004196D6 4f                 dec edi
+004196D7 75e5               jne 0x4196be
+004196D9 81c564050000       add ebp, 0x564
+004196DF bb09000000         mov ebx, 9
+004196E4 33ff               xor edi, edi
+004196E6 8d7504             lea esi, [ebp + 4]
+004196E9 8b06               mov eax, dword ptr [esi]
+004196EB 85c0               test eax, eax
+004196ED 7417               je 0x419706
+004196EF 50                 push eax
+004196F0 e8c9a01f00         call 0x6137be
+004196F5 c70600000000       mov dword ptr [esi], 0
+004196FB 83c404             add esp, 4
+004196FE c6842f8000000000   mov byte ptr [edi + ebp + 0x80], 0
+00419706 47                 inc edi
+00419707 83c604             add esi, 4
+0041970A 83ff1f             cmp edi, 0x1f
+0041970D 7cda               jl 0x4196e9
+0041970F 8b4500             mov eax, dword ptr [ebp]
+00419712 85c0               test eax, eax
+00419714 7409               je 0x41971f
+00419716 50                 push eax
+00419717 e8a2a01f00         call 0x6137be
+0041971C 83c404             add esp, 4
+0041971F c7450000000000     mov dword ptr [ebp], 0
+00419726 81c5a4000000       add ebp, 0xa4
+0041972C 4b                 dec ebx
+0041972D 75b5               jne 0x4196e4
+0041972F 8b7c2410           mov edi, dword ptr [esp + 0x10]
+00419733 8b87e80b0000       mov eax, dword ptr [edi + 0xbe8]
+00419739 85c0               test eax, eax
+0041973B 7413               je 0x419750
+0041973D 50                 push eax
+0041973E e87ba01f00         call 0x6137be
+00419743 83c404             add esp, 4
+00419746 c787e80b000000000000 mov dword ptr [edi + 0xbe8], 0
+00419750 8b87ec0b0000       mov eax, dword ptr [edi + 0xbec]
+00419756 85c0               test eax, eax
+00419758 7413               je 0x41976d
+0041975A 50                 push eax
+0041975B e85ea01f00         call 0x6137be
+00419760 83c404             add esp, 4
+00419763 c787ec0b000000000000 mov dword ptr [edi + 0xbec], 0
+0041976D 8b8f10010000       mov ecx, dword ptr [edi + 0x110]
+00419773 e8c8ce1600         call 0x586640
+00419778 8bb7f00b0000       mov esi, dword ptr [edi + 0xbf0]
+0041977E 85f6               test esi, esi
+00419780 741a               je 0x41979c
+00419782 8bce               mov ecx, esi
+00419784 e887190c00         call 0x4db110
+00419789 56                 push esi
+0041978A e82fa01f00         call 0x6137be
+0041978F 83c404             add esp, 4
+00419792 c787f00b000000000000 mov dword ptr [edi + 0xbf0], 0
+0041979C 8db734040000       lea esi, [edi + 0x434]
+004197A2 bf11000000         mov edi, 0x11
+004197A7 8b06               mov eax, dword ptr [esi]
+004197A9 85c0               test eax, eax
+004197AB 740f               je 0x4197bc
+004197AD 50                 push eax
+004197AE e80ba01f00         call 0x6137be
+004197B3 83c404             add esp, 4
+004197B6 c70600000000       mov dword ptr [esi], 0
+004197BC 83c604             add esi, 4
+004197BF 4f                 dec edi
+004197C0 75e5               jne 0x4197a7
+004197C2 5f                 pop edi
+004197C3 5e                 pop esi
+004197C4 5d                 pop ebp
+004197C5 5b                 pop ebx
+004197C6 59                 pop ecx
+004197C7 c3                 ret
+004197C8 90                 nop
+004197C9 90                 nop
+004197CA 90                 nop
+004197CB 90                 nop
+004197CC 90                 nop
+004197CD 90                 nop
+004197CE 90                 nop
+004197CF 90                 nop

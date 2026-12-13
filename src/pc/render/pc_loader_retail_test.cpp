@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstring>
 #include <fstream>
+#include <algorithm>
 #include <iostream>
 #include <vector>
 
@@ -17,7 +18,12 @@ struct Allocation {
 };
 std::vector<Allocation> allocations;
 std::vector<std::uint32_t> allocationSizes;
+std::vector<void *> freedPointers;
 void *assetTerrainTemplates = nullptr;
+void *cleanupSupportSelf = nullptr;
+void *dynamicSlpDestructorSelf = nullptr;
+int cleanupSupportCalls = 0;
+int dynamicSlpDestructorCalls = 0;
 int failures = 0;
 
 void Check(bool condition, const char *what) {
@@ -73,13 +79,25 @@ extern "C" void *AllocateMemory_006137B0(std::uint32_t size) {
 }
 
 extern "C" void FreeMemory_006137BE(void *pointer) {
-    if (pointer != nullptr)
-        std::free(pointer);
+    if (pointer == nullptr)
+        return;
+    freedPointers.push_back(pointer);
+    std::free(pointer);
 }
 
 extern "C" void *__stdcall ConstructDynamicallyGeneratedSlp_004DB010(void *terrainTemplates) {
     assetTerrainTemplates = terrainTemplates;
     return allocations.back().pointer;
+}
+
+extern "C" void CleanupRenderSupport_00586640(aoe2::pc::RenderSupportObject *self) {
+    ++cleanupSupportCalls;
+    cleanupSupportSelf = self;
+}
+
+extern "C" void DestroyDynamicallyGeneratedSlp_004DB110(void *self) {
+    ++dynamicSlpDestructorCalls;
+    dynamicSlpDestructorSelf = self;
 }
 
 int main(int argc, char **argv) {
@@ -236,6 +254,41 @@ int main(int argc, char **argv) {
     Check(RenderDataLoadedFlag_00683CC0 == 1, "success global flag");
     Check(RenderDataTablePointer_00683C80 == manager.viewIcmMaps, "success global table pointer");
     Check(allocationIndex == allocations.size(), "all allocations inspected");
+
+    int renderSupportStorage = 0;
+    manager.renderSupportObject = reinterpret_cast<aoe2::pc::RenderSupportObject *>(&renderSupportStorage);
+    void *expectedAssetPointer = manager.renderAssetObject;
+    manager.ReleaseRenderData();
+
+    Check(cleanupSupportCalls == 1, "render-support cleanup ran once");
+    Check(cleanupSupportSelf == manager.renderSupportObject, "render-support cleanup received the owner");
+    Check(dynamicSlpDestructorCalls == 1, "dynamically generated SLP destructor ran once");
+    Check(dynamicSlpDestructorSelf == expectedAssetPointer, "dynamically generated SLP destructor received the object");
+    Check(freedPointers.size() == allocations.size(), "render-data cleanup freed every allocation");
+
+    std::vector<void *> actualFreed;
+    actualFreed.reserve(freedPointers.size());
+    for (const Allocation &allocation : allocations) {
+        actualFreed.push_back(allocation.pointer);
+    }
+    std::sort(actualFreed.begin(), actualFreed.end());
+    std::sort(freedPointers.begin(), freedPointers.end());
+    Check(freedPointers == actualFreed, "render-data cleanup freed each allocation once");
+
+    Check(manager.blendMaskTable == nullptr, "cleanup cleared blend masks");
+    Check(manager.blendCombinationTable == nullptr, "cleanup cleared blend combinations");
+    Check(manager.renderAssetObject == nullptr, "cleanup cleared render asset object");
+    Check(manager.renderSupportObject == reinterpret_cast<aoe2::pc::RenderSupportObject *>(&renderSupportStorage),
+          "cleanup retained render-support owner");
+    for (aoe2::pc::BlendGroup &group : manager.blendGroups) {
+        Check(group.layerTable == nullptr, "cleanup cleared blend mode table");
+        for (void *row : group.layerRows) {
+            Check(row == nullptr, "cleanup cleared blend row");
+        }
+        for (std::uint8_t active : group.activeLayers) {
+            Check(active == 0, "cleanup cleared active blend flag");
+        }
+    }
 
     if (failures != 0) {
         std::cerr << failures << " retail loader checks failed\n";

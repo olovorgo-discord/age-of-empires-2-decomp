@@ -70,15 +70,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. It executed 1,219 C++ build jobs and compiled 1,179
-production reconstruction translation units and 18 recovered and PC-native
-test translation units. The 18 test units comprise 14 recovered native tests
-and four modern PC-native behavior tests. The main output is
+for x86 and CMake 4.2.3. It executed 1,224 C++ build jobs and compiled 1,180
+production reconstruction translation units and 19 recovered and PC-native
+test translation units. The 19 test units comprise 14 recovered native tests and
+five modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All nine promoted routines are 32-bit `thiscall` methods. Eight have no stack
+All ten promoted routines are 32-bit `thiscall` methods. Nine have no stack
 arguments. The reconstructed `GraphicSurface`
 type is modeled as `0x208` bytes. `0x00419E40` takes one stack argument and removes four bytes on
 return. Their source cites the target address range and unresolved helper
@@ -89,6 +89,8 @@ addresses. Byte-equivalence verification remains pending.
 | `0x00418BD0` to `0x00418F26` | 864 bytes including the symbol slot through `0x00418F30` | Load the two retail terrain edge databases and build the edge transition table | `src/pc/render/edge_data_loader_418bd0.cpp` |
 | `0x00418F30` to `0x004193F6` | 1,232 bytes including the symbol slot through `0x00419400` | Load the seven retail terrain-render data files | `src/pc/render/render_data_loader_418f30.cpp` |
 | `0x00419400` to `0x004195CD` | 462 bytes | Build the terrain blend mask and combination tables | `src/pc/render/blend_tables_419400.cpp` |
+| `0x00419610` to `0x004197C7` | 448 bytes including the symbol slot through `0x004197D0` | Release every render-data buffer and destroy the dynamic SLP object | `src/pc/render/render_data_cleanup_419610.cpp` |
+
 | `0x00419E40` to `0x00419E52` | 19 bytes | Store the full-map mode and lazily construct the full-map buffer | `src/pc/render/full_map_mode_419e40.cpp` |
 | `0x00419E60` to `0x00419EF2` | 147 bytes | Construct and initialize the full-map buffer | `src/pc/render/full_map_buffer_419e60.cpp` |
 | `0x00419F00` to `0x00419F34` | 53 bytes | Release the full-map buffer and clear the full-map mode | `src/pc/render/full_map_buffer_419f00.cpp` |
@@ -203,6 +205,25 @@ and `0x13`. Upper nibbles `0x1` through `0xF` append codes `0x0C`, `0x04`,
 nothing. The mask table is the union of `1 << selected_code`; it does not
 include the `0xFF` padding. Each four-byte tuple is padded with `0xFF`.
 
+The render-data cleanup routine at `0x00419610` releases the buffers loaded by
+`0x00418F30`. It releases all ten view-ICM blocks, seventeen terrain
+templates, seventeen filter blocks, eighteen light blocks, and forty pattern
+blocks through `0x006137BE`.
+
+For each of the nine blend groups it visits all thirty-one row pointers. Every
+non-null row is released, its pointer is cleared, and the matching active flag
+is cleared. A null row leaves its active flag untouched. After the row pass the
+group mode table is released and cleared. The entry count at group `+0x00`
+survives cleanup.
+
+The blend mask and combination tables are released next. The routine calls
+`0x00586640` on the object referenced from `RenderManager +0x110`. If the
+dynamically generated SLP object at `+0xBF0` is present, its destructor at
+`0x004DB110` runs before its storage is released. The seventeen LOQ blocks are
+released last. The render-support owner pointer at `+0x110` remains intact. The exact
+symbol-slot evidence, free counts, and verification history are recorded in
+[`render_cleanup_419610.md`](render_cleanup_419610.md).
+
 The terrain constructor at `0x0041A470` returns true when both terrain
 dimensions are zero. For nonzero dimensions it allocates a `0x208`-byte
 surface, constructs it as `Terrain Buffer` with type `0`, stores it at
@@ -268,15 +289,27 @@ fixtures to verify cleanup. With an install-directory argument it changes to
 that directory and compares both decoded databases byte-for-byte with the real
 retail files. The Windows build script runs this retail mode after CTest.
 
+`src/pc/render/pc_cleanup_test.cpp` records every free, render-support
+cleanup, and dynamic-SLP destruction. It verifies the exact cleanup event
+sequence, null handling, preservation of every blend-group entry count, and
+that active flags are cleared only for released rows. CTest registers this
+executable as `aoe2_pc_cleanup_tests`.
+
+After validating every retail render-data payload,
+`src/pc/render/pc_loader_retail_test.cpp` now invokes `ReleaseRenderData`. It
+confirms that the render-support cleanup callback and dynamic-SLP destructor
+each execute once and that all `411` retail allocations are ultimately freed
+exactly once.
+
 ## Source corpus scope
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,197 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,179 |
+| Selected high-level C++ sources | 1,199 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,180 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 9 |
-| Modern PC-native behavior test units | 4 |
+| Promoted PC-native production source units | 10 |
+| Modern PC-native behavior test units | 5 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |
@@ -292,7 +325,7 @@ byte-identical replacement game executable is still pending. The broader
 native-Windows pytest corpus is not a green baseline because one agy wrapper
 imports Unix-only `fcntl` and because several historical matcher suites assume
 a different compiler, Docker, or symlink-capable environment. The clean MSVC
-x86 build and its three PC-native CTest executables remain the primary modern
+x86 build and its four PC-native CTest executables remain the primary modern
 gate. Many
 target-specific symbols remain unresolved and several reconstructed translation
 units still overlap at source boundaries. A trusted PC function-name map is
