@@ -128,9 +128,9 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,177 production reconstruction translation units" in normalized_analysis
-    assert "1,192" in normalized_analysis
-    assert "15 test units comprise" in normalized_analysis
+    assert "1,178 production reconstruction translation units" in normalized_analysis
+    assert "1,195" in normalized_analysis
+    assert "17 test units comprise" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -149,6 +149,47 @@ def test_pc_native_render_translations_exist() -> None:
             "0x10",
             "0x11",
             "0xff",
+        ),
+        "render_data_loader_418f30.cpp": (
+            "0x00418F30",
+            "0x004193F6",
+            "0x00419400",
+            "0x00542B70",
+            "0x00542CE0",
+            "0x00542D10",
+            "0x00542DD0",
+            "0x00542EA0",
+            "0x004DB010",
+            "AllocateMemory_006137B0",
+            "FreeMemory_006137BE",
+            "RenderDataLoadedFlag_00683CC0",
+            "RenderDataTablePointer_00683C80",
+            "0x110",
+            "0x8000",
+            "0x14",
+            "0x18",
+            "0x1C",
+            "0xB24",
+            "0xBE4",
+            "viewIcmMaps",
+            "terrainTemplates",
+            "filterMapBlocks",
+            "loqMapBlocks",
+            "lightMapBlocks",
+            "patternMaskBlocks",
+            "blendGroups",
+            "blendCoordinates",
+            "layerCount",
+            "layerTable",
+            "layerRows",
+            "activeLayers",
+            '"DATA\\\\VIEW_ICM.DAT"',
+            '"DATA\\\\STEMPLET.DAT"',
+            '"DATA\\\\FilterMaps.dat"',
+            '"DATA\\\\LightMaps.dat"',
+            '"DATA\\\\PatternMasks.dat"',
+            '"DATA\\\\blendomatic.dat"',
+            '"DATA\\\\LoqMaps.dat"',
         ),
         "full_map_mode_419e40.cpp": (
             "0x00419E40",
@@ -215,13 +256,37 @@ def test_pc_native_render_translations_exist() -> None:
     for token in (
         "storage[0x208]",
         "sizeof(GraphicSurface) == 0x208",
+        "offsetof(BlendGroup, layerCount) == 0x00",
+        "offsetof(BlendGroup, layerTable) == 0x04",
+        "offsetof(BlendGroup, layerRows) == 0x08",
+        "offsetof(BlendGroup, activeLayers) == 0x84",
+        "sizeof(BlendGroup) == 0xa4",
+        "offsetof(RenderManager, viewIcmMaps) == 0x384",
+        "offsetof(RenderManager, terrainTemplates) == 0x3ac",
+        "offsetof(RenderManager, filterMapBlocks) == 0x3f0)",
+        "offsetof(RenderManager, loqMapBlocks) == 0x434",
+        "offsetof(RenderManager, lightMapBlocks) == 0x478)",
+        "offsetof(RenderManager, patternMaskBlocks) == 0x4c0)",
+        "offsetof(RenderManager, blendGroups) == 0x560)",
+        "offsetof(RenderManager, blendCoordinates) == 0xb24)",
+        "offsetof(RenderManager, blendMaskTable) == 0xbe8)",
+        "offsetof(RenderManager, blendCombinationTable) == 0xbec)",
+        "offsetof(RenderManager, renderAssetObject) == 0xbf0)",
         "blendMaskTable",
         "blendCombinationTable",
+        "renderAssetObject",
+        "blendGroups",
+        "blendCoordinates",
+        "layerCount",
+        "layerTable",
+        "layerRows",
+        "activeLayers",
         "terrainWidth",
         "terrainHeight",
         "fullMapMode",
         "terrainLayerPrimary",
         "terrainLayerSecondary",
+        "LoadRenderData",
     ):
         assert token in header, token
 
@@ -250,12 +315,89 @@ def test_pc_native_render_translations_exist() -> None:
     ):
         assert token in behavior_test, token
 
+    loader_test_path = render_root / "pc_loader_test.cpp"
+    assert loader_test_path.is_file()
+    loader_test = loader_test_path.read_text(encoding="utf-8")
+    for token in (
+        "TempDataDirectory",
+        '"DATA\\\\VIEW_ICM.DAT"',
+        '"DATA\\\\STEMPLET.DAT"',
+        '"DATA\\\\FilterMaps.dat"',
+        '"DATA\\\\LightMaps.dat"',
+        '"DATA\\\\PatternMasks.dat"',
+        '"DATA\\\\blendomatic.dat"',
+        '"DATA\\\\LoqMaps.dat"',
+        "MakeBlendData",
+        "0xDEADBEEF",
+        "0x12345678",
+        "0x8000",
+        "0x84",
+        "0xBE8",
+        "0xBEC",
+        "LoadRenderData",
+        "RenderDataLoadedFlag_00683CC0",
+        "RenderDataTablePointer_00683C80",
+    ):
+        assert token in loader_test, token
+
+    retail_test_path = render_root / "pc_loader_retail_test.cpp"
+    assert retail_test_path.is_file()
+    retail_test = retail_test_path.read_text(encoding="utf-8")
+    for token in (
+        "SetCurrentDirectoryA",
+        "LoadRenderData",
+        "DATA\\\\VIEW_ICM.DAT",
+        "DATA\\\\STEMPLET.DAT",
+        "DATA\\\\FilterMaps.dat",
+        "DATA\\\\LightMaps.dat",
+        "DATA\\\\PatternMasks.dat",
+        "DATA\\\\blendomatic.dat",
+        "DATA\\\\LoqMaps.dat",
+        "411",
+        "RenderDataLoadedFlag_00683CC0",
+        "RenderDataTablePointer_00683C80",
+    ):
+        assert token in retail_test, token
+
     cmake = (PROJECT_ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
     assert re.search(r"^    pc$", cmake, re.MULTILINE) is not None
     assert "add_library(aoe2_pc_promoted STATIC ${PC_PROMOTED_SOURCES})" in cmake
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
     assert "add_test(NAME aoe2_pc_render_tests COMMAND aoe2_pc_render_test)" in cmake
+    assert "configure_reconstruction_target(aoe2_pc_render_test)" in cmake
+    assert "add_executable(aoe2_pc_loader_test" in cmake
+    assert "configure_reconstruction_target(aoe2_pc_loader_test)" in cmake
+    assert "target_link_libraries(aoe2_pc_loader_test PRIVATE aoe2_pc_promoted)" in cmake
+    assert "add_test(NAME aoe2_pc_loader_tests COMMAND aoe2_pc_loader_test)" in cmake
+    assert (
+        r'WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/pc-loader-test"'
+        in cmake
+    )
+    assert "add_executable(aoe2_pc_loader_retail_test" in cmake
+    assert "configure_reconstruction_target(aoe2_pc_loader_retail_test)" in cmake
+    assert (
+        "target_link_libraries(aoe2_pc_loader_retail_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+
+
+def test_windows_build_script_registers_both_pc_validation_gates() -> None:
+    script = (PROJECT_ROOT / "tools" / "build_windows.ps1").read_text(
+        encoding="utf-8"
+    )
+
+    for token in (
+        "[switch]$CleanConfigure",
+        "[string]$RetailInstallRoot",
+        "[switch]$SkipRetailData",
+        "'aoe2_pc_render_test'",
+        "'aoe2_pc_loader_test'",
+        "'aoe2_pc_loader_retail_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests)$",
+        "& $retailTest $RetailInstallRoot",
+    ):
+        assert token in script, token
 
 
 def test_python_requirements_cover_the_pc_inventory_dependencies() -> None:

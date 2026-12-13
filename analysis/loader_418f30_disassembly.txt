@@ -1,0 +1,387 @@
+00418F30 6aff               push     -1
+00418F32 68260f6200         push     0x620f26
+00418F37 64a100000000       mov      eax, dword ptr fs:[0]
+00418F3D 50                 push     eax
+00418F3E 64892500000000     mov      dword ptr fs:[0], esp
+00418F45 83ec18             sub      esp, 0x18
+00418F48 53                 push     ebx
+00418F49 55                 push     ebp
+00418F4A 56                 push     esi
+00418F4B 57                 push     edi
+00418F4C 8bd9               mov      ebx, ecx
+00418F4E 6810010000         push     0x110
+00418F53 e858a81f00         OUT call     0x6137b0
+00418F58 83c404             add      esp, 4
+00418F5B 89442420           mov      dword ptr [esp + 0x20], eax
+00418F5F 33ed               xor      ebp, ebp
+00418F61 3bc5               cmp      eax, ebp
+00418F63 896c2430           mov      dword ptr [esp + 0x30], ebp
+00418F67 7410               je       0x418f79
+00418F69 6890e26600         push     0x66e290
+00418F6E 8bc8               mov      ecx, eax
+00418F70 e8fb9b1200         OUT call     0x542b70
+00418F75 8bf8               mov      edi, eax
+00418F77 eb02               jmp      0x418f7b
+00418F79 33ff               xor      edi, edi
+00418F7B 8bcf               mov      ecx, edi
+00418F7D c7442430ffffffff   mov      dword ptr [esp + 0x30], 0xffffffff
+00418F85 e8869d1200         OUT call     0x542d10
+00418F8A 84c0               test     al, al
+00418F8C 0f843e040000       je       0x4193d0
+00418F92 8db384030000       lea      esi, [ebx + 0x384]
+00418F98 89742420           mov      dword ptr [esp + 0x20], esi
+00418F9C 6800800000         push     0x8000
+00418FA1 e80aa81f00         OUT call     0x6137b0
+00418FA6 83c404             add      esp, 4
+00418FA9 8bcf               mov      ecx, edi
+00418FAB 8906               mov      dword ptr [esi], eax
+00418FAD 6800800000         push     0x8000
+00418FB2 50                 push     eax
+00418FB3 e8e89e1200         OUT call     0x542ea0
+00418FB8 84c0               test     al, al
+00418FBA 0f8410040000       je       0x4193d0
+00418FC0 45                 inc      ebp
+00418FC1 83c604             add      esi, 4
+00418FC4 83fd0a             cmp      ebp, 0xa
+00418FC7 7cd3               jl       0x418f9c
+00418FC9 8bcf               mov      ecx, edi
+00418FCB e8009e1200         OUT call     0x542dd0
+00418FD0 687ce26600         push     0x66e27c
+00418FD5 8bcf               mov      ecx, edi
+00418FD7 e8049d1200         OUT call     0x542ce0
+00418FDC 84c0               test     al, al
+00418FDE 0f84ec030000       je       0x4193d0
+00418FE4 33ed               xor      ebp, ebp
+00418FE6 8db3ac030000       lea      esi, [ebx + 0x3ac]
+00418FEC 8d442414           lea      eax, [esp + 0x14]
+00418FF0 6a04               push     4
+00418FF2 50                 push     eax
+00418FF3 8bcf               mov      ecx, edi
+00418FF5 e8a69e1200         OUT call     0x542ea0
+00418FFA 84c0               test     al, al
+00418FFC 0f84ce030000       je       0x4193d0
+00419002 8b442414           mov      eax, dword ptr [esp + 0x14]
+00419006 85c0               test     eax, eax
+00419008 7504               jne      0x41900e
+0041900A 8906               mov      dword ptr [esi], eax
+0041900C eb32               jmp      0x419040
+0041900E 50                 push     eax
+0041900F e89ca71f00         OUT call     0x6137b0
+00419014 8b4c2418           mov      ecx, dword ptr [esp + 0x18]
+00419018 83c404             add      esp, 4
+0041901B 8906               mov      dword ptr [esi], eax
+0041901D 51                 push     ecx
+0041901E 50                 push     eax
+0041901F 8bcf               mov      ecx, edi
+00419021 e87a9e1200         OUT call     0x542ea0
+00419026 84c0               test     al, al
+00419028 0f84a2030000       je       0x4193d0
+0041902E 8b06               mov      eax, dword ptr [esi]
+00419030 8b4814             mov      ecx, dword ptr [eax + 0x14]
+00419033 03c8               add      ecx, eax
+00419035 894814             mov      dword ptr [eax + 0x14], ecx
+00419038 8b4818             mov      ecx, dword ptr [eax + 0x18]
+0041903B 03c8               add      ecx, eax
+0041903D 894818             mov      dword ptr [eax + 0x18], ecx
+00419040 45                 inc      ebp
+00419041 83c604             add      esi, 4
+00419044 83fd11             cmp      ebp, 0x11
+00419047 7ca3               jl       0x418fec
+00419049 8bcf               mov      ecx, edi
+0041904B e8809d1200         OUT call     0x542dd0
+00419050 6868e26600         push     0x66e268
+00419055 8bcf               mov      ecx, edi
+00419057 e8849c1200         OUT call     0x542ce0
+0041905C 84c0               test     al, al
+0041905E 0f846c030000       je       0x4193d0
+00419064 33ed               xor      ebp, ebp
+00419066 8db3f0030000       lea      esi, [ebx + 0x3f0]
+0041906C 8d542414           lea      edx, [esp + 0x14]
+00419070 6a04               push     4
+00419072 52                 push     edx
+00419073 8bcf               mov      ecx, edi
+00419075 e8269e1200         OUT call     0x542ea0
+0041907A 84c0               test     al, al
+0041907C 0f844e030000       je       0x4193d0
+00419082 8b442414           mov      eax, dword ptr [esp + 0x14]
+00419086 85c0               test     eax, eax
+00419088 7504               jne      0x41908e
+0041908A 8906               mov      dword ptr [esi], eax
+0041908C eb20               jmp      0x4190ae
+0041908E 50                 push     eax
+0041908F e81ca71f00         OUT call     0x6137b0
+00419094 8b4c2418           mov      ecx, dword ptr [esp + 0x18]
+00419098 83c404             add      esp, 4
+0041909B 8906               mov      dword ptr [esi], eax
+0041909D 51                 push     ecx
+0041909E 50                 push     eax
+0041909F 8bcf               mov      ecx, edi
+004190A1 e8fa9d1200         OUT call     0x542ea0
+004190A6 84c0               test     al, al
+004190A8 0f8422030000       je       0x4193d0
+004190AE 45                 inc      ebp
+004190AF 83c604             add      esi, 4
+004190B2 83fd11             cmp      ebp, 0x11
+004190B5 7cb5               jl       0x41906c
+004190B7 8bcf               mov      ecx, edi
+004190B9 e8129d1200         OUT call     0x542dd0
+004190BE 6854e26600         push     0x66e254
+004190C3 8bcf               mov      ecx, edi
+004190C5 e8169c1200         OUT call     0x542ce0
+004190CA 84c0               test     al, al
+004190CC 0f84fe020000       je       0x4193d0
+004190D2 33ed               xor      ebp, ebp
+004190D4 8db378040000       lea      esi, [ebx + 0x478]
+004190DA 8d542414           lea      edx, [esp + 0x14]
+004190DE 6a04               push     4
+004190E0 52                 push     edx
+004190E1 8bcf               mov      ecx, edi
+004190E3 e8b89d1200         OUT call     0x542ea0
+004190E8 84c0               test     al, al
+004190EA 0f84e0020000       je       0x4193d0
+004190F0 8b442414           mov      eax, dword ptr [esp + 0x14]
+004190F4 85c0               test     eax, eax
+004190F6 7504               jne      0x4190fc
+004190F8 8906               mov      dword ptr [esi], eax
+004190FA eb20               jmp      0x41911c
+004190FC 50                 push     eax
+004190FD e8aea61f00         OUT call     0x6137b0
+00419102 8b4c2418           mov      ecx, dword ptr [esp + 0x18]
+00419106 83c404             add      esp, 4
+00419109 8906               mov      dword ptr [esi], eax
+0041910B 51                 push     ecx
+0041910C 50                 push     eax
+0041910D 8bcf               mov      ecx, edi
+0041910F e88c9d1200         OUT call     0x542ea0
+00419114 84c0               test     al, al
+00419116 0f84b4020000       je       0x4193d0
+0041911C 45                 inc      ebp
+0041911D 83c604             add      esi, 4
+00419120 83fd12             cmp      ebp, 0x12
+00419123 7cb5               jl       0x4190da
+00419125 8bcf               mov      ecx, edi
+00419127 e8a49c1200         OUT call     0x542dd0
+0041912C 683ce26600         push     0x66e23c
+00419131 8bcf               mov      ecx, edi
+00419133 e8a89b1200         OUT call     0x542ce0
+00419138 84c0               test     al, al
+0041913A 0f8490020000       je       0x4193d0
+00419140 33ed               xor      ebp, ebp
+00419142 8db3c0040000       lea      esi, [ebx + 0x4c0]
+00419148 8d542414           lea      edx, [esp + 0x14]
+0041914C 6a04               push     4
+0041914E 52                 push     edx
+0041914F 8bcf               mov      ecx, edi
+00419151 e84a9d1200         OUT call     0x542ea0
+00419156 84c0               test     al, al
+00419158 0f8472020000       je       0x4193d0
+0041915E 8b442414           mov      eax, dword ptr [esp + 0x14]
+00419162 85c0               test     eax, eax
+00419164 7504               jne      0x41916a
+00419166 8906               mov      dword ptr [esi], eax
+00419168 eb20               jmp      0x41918a
+0041916A 50                 push     eax
+0041916B e840a61f00         OUT call     0x6137b0
+00419170 8b4c2418           mov      ecx, dword ptr [esp + 0x18]
+00419174 83c404             add      esp, 4
+00419177 8906               mov      dword ptr [esi], eax
+00419179 51                 push     ecx
+0041917A 50                 push     eax
+0041917B 8bcf               mov      ecx, edi
+0041917D e81e9d1200         OUT call     0x542ea0
+00419182 84c0               test     al, al
+00419184 0f8446020000       je       0x4193d0
+0041918A 45                 inc      ebp
+0041918B 83c604             add      esi, 4
+0041918E 83fd28             cmp      ebp, 0x28
+00419191 7cb5               jl       0x419148
+00419193 8bcf               mov      ecx, edi
+00419195 e8369c1200         OUT call     0x542dd0
+0041919A 6824e26600         push     0x66e224
+0041919F 8bcf               mov      ecx, edi
+004191A1 e83a9b1200         OUT call     0x542ce0
+004191A6 8d542418           lea      edx, [esp + 0x18]
+004191AA 6a04               push     4
+004191AC 52                 push     edx
+004191AD 8bcf               mov      ecx, edi
+004191AF e8ec9c1200         OUT call     0x542ea0
+004191B4 84c0               test     al, al
+004191B6 0f8414020000       je       0x4193d0
+004191BC 8d442418           lea      eax, [esp + 0x18]
+004191C0 6a04               push     4
+004191C2 50                 push     eax
+004191C3 8bcf               mov      ecx, edi
+004191C5 e8d69c1200         OUT call     0x542ea0
+004191CA 84c0               test     al, al
+004191CC 0f84fe010000       je       0x4193d0
+004191D2 be5a010000         mov      esi, 0x15a
+004191D7 8dabe4050000       lea      ebp, [ebx + 0x5e4]
+004191DD 8d4c241c           lea      ecx, [esp + 0x1c]
+004191E1 6a04               push     4
+004191E3 51                 push     ecx
+004191E4 8bcf               mov      ecx, edi
+004191E6 e8b59c1200         OUT call     0x542ea0
+004191EB 84c0               test     al, al
+004191ED 0f84dd010000       je       0x4193d0
+004191F3 8b54241c           mov      edx, dword ptr [esp + 0x1c]
+004191F7 c744241800000000   mov      dword ptr [esp + 0x18], 0
+004191FF 89957cffffff       mov      dword ptr [ebp - 0x84], edx
+00419205 8d442413           lea      eax, [esp + 0x13]
+00419209 6a01               push     1
+0041920B 50                 push     eax
+0041920C 8bcf               mov      ecx, edi
+0041920E e88d9c1200         OUT call     0x542ea0
+00419213 84c0               test     al, al
+00419215 0f84b5010000       je       0x4193d0
+0041921B 8a442413           mov      al, byte ptr [esp + 0x13]
+0041921F 8b542418           mov      edx, dword ptr [esp + 0x18]
+00419223 84c0               test     al, al
+00419225 0f95c1             setne    cl
+00419228 880c2a             mov      byte ptr [edx + ebp], cl
+0041922B 8b442418           mov      eax, dword ptr [esp + 0x18]
+0041922F 8d0c06             lea      ecx, [esi + eax]
+00419232 c7048b00000000     mov      dword ptr [ebx + ecx*4], 0
+00419239 8b442418           mov      eax, dword ptr [esp + 0x18]
+0041923D 40                 inc      eax
+0041923E 83f81f             cmp      eax, 0x1f
+00419241 89442418           mov      dword ptr [esp + 0x18], eax
+00419245 7cbe               jl       0x419205
+00419247 8b54241c           mov      edx, dword ptr [esp + 0x1c]
+0041924B 8d049500000000     lea      eax, [edx*4]
+00419252 50                 push     eax
+00419253 e858a51f00         OUT call     0x6137b0
+00419258 8b4c2420           mov      ecx, dword ptr [esp + 0x20]
+0041925C 83c404             add      esp, 4
+0041925F 894580             mov      dword ptr [ebp - 0x80], eax
+00419262 8d148d00000000     lea      edx, [ecx*4]
+00419269 8bcf               mov      ecx, edi
+0041926B 52                 push     edx
+0041926C 50                 push     eax
+0041926D e82e9c1200         OUT call     0x542ea0
+00419272 84c0               test     al, al
+00419274 0f8456010000       je       0x4193d0
+0041927A 33c0               xor      eax, eax
+0041927C 89442418           mov      dword ptr [esp + 0x18], eax
+00419280 803c2800           cmp      byte ptr [eax + ebp], 0
+00419284 743a               je       0x4192c0
+00419286 8b44241c           mov      eax, dword ptr [esp + 0x1c]
+0041928A 50                 push     eax
+0041928B e820a51f00         OUT call     0x6137b0
+00419290 8b4c241c           mov      ecx, dword ptr [esp + 0x1c]
+00419294 83c404             add      esp, 4
+00419297 8d140e             lea      edx, [esi + ecx]
+0041929A 890493             mov      dword ptr [ebx + edx*4], eax
+0041929D 8b4c2418           mov      ecx, dword ptr [esp + 0x18]
+004192A1 8b44241c           mov      eax, dword ptr [esp + 0x1c]
+004192A5 8d140e             lea      edx, [esi + ecx]
+004192A8 50                 push     eax
+004192A9 8bcf               mov      ecx, edi
+004192AB 8b0493             mov      eax, dword ptr [ebx + edx*4]
+004192AE 50                 push     eax
+004192AF e8ec9b1200         OUT call     0x542ea0
+004192B4 84c0               test     al, al
+004192B6 0f8414010000       je       0x4193d0
+004192BC 8b442418           mov      eax, dword ptr [esp + 0x18]
+004192C0 40                 inc      eax
+004192C1 83f81f             cmp      eax, 0x1f
+004192C4 89442418           mov      dword ptr [esp + 0x18], eax
+004192C8 7cb6               jl       0x419280
+004192CA 83c629             add      esi, 0x29
+004192CD 81c5a4000000       add      ebp, 0xa4
+004192D3 81fecb020000       cmp      esi, 0x2cb
+004192D9 0f8cfefeffff       jl       0x4191dd
+004192DF 8bcf               mov      ecx, edi
+004192E1 e8ea9a1200         OUT call     0x542dd0
+004192E6 6810e26600         push     0x66e210
+004192EB 8bcf               mov      ecx, edi
+004192ED e8ee991200         OUT call     0x542ce0
+004192F2 33ed               xor      ebp, ebp
+004192F4 8db334040000       lea      esi, [ebx + 0x434]
+004192FA 8d4c2414           lea      ecx, [esp + 0x14]
+004192FE 6a04               push     4
+00419300 51                 push     ecx
+00419301 8bcf               mov      ecx, edi
+00419303 e8989b1200         OUT call     0x542ea0
+00419308 84c0               test     al, al
+0041930A 0f84c0000000       je       0x4193d0
+00419310 8b442414           mov      eax, dword ptr [esp + 0x14]
+00419314 85c0               test     eax, eax
+00419316 7504               jne      0x41931c
+00419318 8906               mov      dword ptr [esi], eax
+0041931A eb20               jmp      0x41933c
+0041931C 50                 push     eax
+0041931D e88ea41f00         OUT call     0x6137b0
+00419322 8b542418           mov      edx, dword ptr [esp + 0x18]
+00419326 83c404             add      esp, 4
+00419329 8bcf               mov      ecx, edi
+0041932B 8906               mov      dword ptr [esi], eax
+0041932D 52                 push     edx
+0041932E 50                 push     eax
+0041932F e86c9b1200         OUT call     0x542ea0
+00419334 84c0               test     al, al
+00419336 0f8494000000       je       0x4193d0
+0041933C 45                 inc      ebp
+0041933D 83c604             add      esi, 4
+00419340 83fd11             cmp      ebp, 0x11
+00419343 7cb5               jl       0x4192fa
+00419345 8bcf               mov      ecx, edi
+00419347 e8849a1200         OUT call     0x542dd0
+0041934C b99fffffff         mov      ecx, 0xffffff9f
+00419351 b801000000         mov      eax, 1
+00419356 8d93240b0000       lea      edx, [ebx + 0xb24]
+0041935C 8db3e40b0000       lea      esi, [ebx + 0xbe4]
+00419362 bd19000000         mov      ebp, 0x19
+00419367 8902               mov      dword ptr [edx], eax
+00419369 8906               mov      dword ptr [esi], eax
+0041936B 8d0c41             lea      ecx, [ecx + eax*2]
+0041936E 83c004             add      eax, 4
+00419371 83c204             add      edx, 4
+00419374 83ee04             sub      esi, 4
+00419377 4d                 dec      ebp
+00419378 75ed               jne      0x419367
+0041937A 894c2418           mov      dword ptr [esp + 0x18], ecx
+0041937E 8bcb               mov      ecx, ebx
+00419380 e87b000000         OUT call     0x419400
+00419385 6a1c               push     0x1c
+00419387 e824a41f00         OUT call     0x6137b0
+0041938C 83c404             add      esp, 4
+0041938F 89442424           mov      dword ptr [esp + 0x24], eax
+00419393 be01000000         mov      esi, 1
+00419398 85c0               test     eax, eax
+0041939A 89742430           mov      dword ptr [esp + 0x30], esi
+0041939E 7410               je       0x4193b0
+004193A0 8b8bac030000       mov      ecx, dword ptr [ebx + 0x3ac]
+004193A6 51                 push     ecx
+004193A7 8bc8               mov      ecx, eax
+004193A9 e8621c0c00         OUT call     0x4db010
+004193AE eb02               jmp      0x4193b2
+004193B0 33c0               xor      eax, eax
+004193B2 8b542420           mov      edx, dword ptr [esp + 0x20]
+004193B6 8983f00b0000       mov      dword ptr [ebx + 0xbf0], eax
+004193BC c7442430ffffffff   mov      dword ptr [esp + 0x30], 0xffffffff
+004193C4 8935c03c6800       mov      dword ptr [0x683cc0], esi
+004193CA 8915803c6800       mov      dword ptr [0x683c80], edx
+004193D0 85ff               test     edi, edi
+004193D2 7410               je       0x4193e4
+004193D4 8bcf               mov      ecx, edi
+004193D6 e8b5971200         OUT call     0x542b90
+004193DB 57                 push     edi
+004193DC e8dda31f00         OUT call     0x6137be
+004193E1 83c404             add      esp, 4
+004193E4 8b4c2428           mov      ecx, dword ptr [esp + 0x28]
+004193E8 5f                 pop      edi
+004193E9 5e                 pop      esi
+004193EA 5d                 pop      ebp
+004193EB 5b                 pop      ebx
+004193EC 64890d00000000     mov      dword ptr fs:[0], ecx
+004193F3 83c424             add      esp, 0x24
+004193F6 c3                 ret
+004193F7 90                 nop
+004193F8 90                 nop
+004193F9 90                 nop
+004193FA 90                 nop
+004193FB 90                 nop
+004193FC 90                 nop
+004193FD 90                 nop
+004193FE 90                 nop
+004193FF 90                 nop

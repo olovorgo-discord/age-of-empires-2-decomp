@@ -7,7 +7,13 @@ param(
     [switch]$SkipAnalysis,
 
     [Parameter()]
-    [switch]$CleanConfigure
+    [switch]$CleanConfigure,
+
+    [Parameter()]
+    [string]$RetailInstallRoot = 'C:\Program Files (x86)\Microsoft Games\Age of Empires II',
+
+    [Parameter()]
+    [switch]$SkipRetailData
 )
 
 $ErrorActionPreference = 'Stop'
@@ -45,12 +51,29 @@ $targets += 'aoe2_native_test_corpus'
 $targets += 'aoe2_generic_reconstruction'
 $targets += 'aoe2_pc_promoted'
 $targets += 'aoe2_pc_render_test'
+$targets += 'aoe2_pc_loader_test'
+$targets += 'aoe2_pc_loader_retail_test'
 $targetArgs = ($targets | ForEach-Object { '--target'; $_ }) -join ' '
 
-$command = "`"$vcvars`" x86 && cmake -S `"$repo`" -B `"$buildDir`" -G Ninja $pythonOption $configurationOption -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_MAKE_PROGRAM=`"$ninja`" && cmake --build `"$buildDir`" --config $Configuration $targetArgs && ctest --test-dir `"$buildDir`" -C $Configuration -R `"^aoe2_pc_render_tests$`" --output-on-failure"
+$command = "`"$vcvars`" x86 && cmake -S `"$repo`" -B `"$buildDir`" -G Ninja $pythonOption $configurationOption -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_MAKE_PROGRAM=`"$ninja`" && cmake --build `"$buildDir`" --config $Configuration $targetArgs && ctest --test-dir `"$buildDir`" -C $Configuration -R `"^(aoe2_pc_render_tests|aoe2_pc_loader_tests)$`" --output-on-failure"
 & cmd.exe /s /c $command
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
+}
+
+if (-not $SkipRetailData) {
+    $retailTest = Join-Path $buildDir 'aoe2_pc_loader_retail_test.exe'
+    if (-not (Test-Path -LiteralPath $retailTest)) {
+        throw "The retail loader test executable was not found at $retailTest."
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $RetailInstallRoot 'Data'))) {
+        throw "The retail data directory was not found under $RetailInstallRoot."
+    }
+
+    & $retailTest $RetailInstallRoot
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
 }
 
 Write-Host "Completed MSVC x86 reconstruction build: $buildDir"

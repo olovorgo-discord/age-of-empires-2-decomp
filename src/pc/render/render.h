@@ -9,16 +9,12 @@ namespace aoe2::pc {
 static_assert(sizeof(void *) == 4, "the PC reconstruction targets 32-bit x86");
 
 class GraphicSurface {
-public:
+  public:
     std::uint8_t storage[0x208];
     GraphicSurface(const char *name, std::uint32_t type);
     ~GraphicSurface();
 
-    void Initialize(const void *target,
-                    std::uint32_t width,
-                    std::uint32_t height,
-                    std::uint32_t mode,
-                    std::uint32_t flag);
+    void Initialize(const void *target, std::uint32_t width, std::uint32_t height, std::uint32_t mode, std::uint32_t flag);
     void Resize(std::uint32_t width, std::uint32_t height, std::uint32_t mode);
     void UpdateOffsets(std::uint32_t offsetX, std::uint32_t offsetY);
 };
@@ -32,6 +28,23 @@ struct RenderDimensions {
 };
 
 struct TerrainLayer;
+
+// Layout verified from 0x00418F30, 0x00419400, and 0x00419610.
+// The original group teardown frees +0x04 and thirty-one pointers from +0x08.
+// This produces the verified 0xA4-byte group layout.
+struct BlendGroup {
+    std::uint32_t layerCount;
+    std::uint32_t *layerTable;
+    void *layerRows[31];
+    std::uint8_t activeLayers[31];
+    std::uint8_t padding[1];
+};
+
+static_assert(offsetof(BlendGroup, layerCount) == 0x00);
+static_assert(offsetof(BlendGroup, layerTable) == 0x04);
+static_assert(offsetof(BlendGroup, layerRows) == 0x08);
+static_assert(offsetof(BlendGroup, activeLayers) == 0x84);
+static_assert(sizeof(BlendGroup) == 0xa4);
 
 struct RenderManager {
     std::uint8_t padding000[0x14];
@@ -54,14 +67,25 @@ struct RenderManager {
     TerrainLayer *terrainLayerPrimary;
     TerrainLayer *terrainLayerSecondary;
 
-    std::uint8_t padding35c[4];
-    std::uint8_t padding360[0xbe8 - 0x360];
+    std::uint8_t padding35c[0x384 - 0x35c];
+    void *viewIcmMaps[10];
+    void *terrainTemplates[17];
+    void *filterMapBlocks[17];
+    void *loqMapBlocks[17];
+    void *lightMapBlocks[18];
+    void *patternMaskBlocks[40];
+
+    BlendGroup blendGroups[9];
+    std::uint32_t blendCoordinates[49];
+
     std::uint32_t *blendMaskTable;
     std::uint8_t (*blendCombinationTable)[4];
+    void *renderAssetObject;
 
     void SetFullMapMode(std::uint32_t mode);
     const void *GetActiveRenderTarget() const;
 
+    void LoadRenderData();
     void BuildBlendTables();
     void EnsureFullMapBuffer();
     bool EnsureTerrainBuffer();
@@ -80,9 +104,19 @@ static_assert(offsetof(RenderManager, dimensions) == 0x340);
 static_assert(offsetof(RenderManager, terrainSurface) == 0x344);
 static_assert(offsetof(RenderManager, terrainLayerPrimary) == 0x354);
 static_assert(offsetof(RenderManager, terrainLayerSecondary) == 0x358);
+static_assert(offsetof(RenderManager, viewIcmMaps) == 0x384);
+static_assert(offsetof(RenderManager, terrainTemplates) == 0x3ac);
+static_assert(offsetof(RenderManager, filterMapBlocks) == 0x3f0);
+static_assert(offsetof(RenderManager, loqMapBlocks) == 0x434);
+static_assert(offsetof(RenderManager, lightMapBlocks) == 0x478);
+static_assert(offsetof(RenderManager, patternMaskBlocks) == 0x4c0);
+static_assert(offsetof(RenderManager, blendGroups) == 0x560);
+static_assert(offsetof(RenderManager, blendCoordinates) == 0xb24);
 static_assert(offsetof(RenderManager, blendMaskTable) == 0xbe8);
 static_assert(offsetof(RenderManager, blendCombinationTable) == 0xbec);
+static_assert(offsetof(RenderManager, renderAssetObject) == 0xbf0);
+static_assert(sizeof(RenderManager) >= 0xbf4);
 
-}  // namespace aoe2::pc
+} // namespace aoe2::pc
 
 #endif

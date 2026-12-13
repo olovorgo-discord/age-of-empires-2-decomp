@@ -19,16 +19,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0. It
 verified all three reference binaries, generated the PC inventory, compiled
-1,177 production reconstruction translation units and 15 test translation
-units. The 15 test units comprise 14 recovered native tests and one modern
-PC-native behavior test. The build promotes seven PC-native render
-routines. The newest is terrain blend-table construction at
-`0x00419400`. Earlier routines are full-map mode assignment at `0x00419E40`,
-full-map buffer construction at `0x00419E60`, full-map buffer release
-at `0x00419F00`, active render-target selection at `0x00419F40`,
-terrain buffer release at `0x0041A440`, and terrain buffer construction
-at `0x0041A470`. CTest registers
-`aoe2_pc_render_tests` and verifies their observable behavior.
+1,178 production reconstruction translation units and 17 test translation
+units. The 17 test units comprise 14 recovered native tests and three modern
+PC-native behavior tests. The build promotes eight PC-native render
+routines. The newest is render-data loading at `0x00418F30`. It loads all
+seven retail terrain-render data files and verifies the decoded bytes exactly
+against the local retail inputs. Earlier routines are terrain blend-table construction
+at `0x00419400`, full-map mode assignment at `0x00419E40`, full-map buffer
+construction at `0x00419E60`, full-map buffer release at `0x00419F00`, active
+render-target selection at `0x00419F40`, terrain buffer release at
+`0x0041A440`, and terrain buffer construction at `0x0041A470`. CTest registers
+`aoe2_pc_render_tests` and `aoe2_pc_loader_tests`. The build script also runs
+`aoe2_pc_loader_retail_test` against the local retail game data.
 
 The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`. The production
@@ -40,6 +42,11 @@ potential entry points, 651 high-confidence entries backed by direct calls or
 the PE entry point, and 122 string-backed semantic anchor candidates carrying
 174 conservative hints. Full evidence and limitations are in
 [`analysis/PC_TARGET_ANALYSIS.md`](analysis/PC_TARGET_ANALYSIS.md).
+
+The focused PC integration gate passes with `python -m pytest -q
+tests/test_pc_target.py`. The broader native-Windows pytest corpus is not a
+green baseline because of pre-existing Unix, MinGW, and symlink assumptions.
+The clean MSVC x86 build remains the primary modern verification gate.
 
 The current artifact is a large compilable reconstruction corpus. A runnable
 replacement game executable and a measured byte-for-byte PC coverage percentage

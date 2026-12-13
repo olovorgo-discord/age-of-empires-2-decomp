@@ -1,0 +1,246 @@
+// Optional retail-data regression test. Supply the local Age of Empires II
+// install directory as argv[1]. The executable changes to that directory and
+// exercises the promoted 0x00418F30 loader against real DATA assets.
+
+#include "binary_file_reader.h"
+#include "render.h"
+#include <cstdint>
+#include <cstring>
+#include <fstream>
+#include <iostream>
+#include <vector>
+
+namespace {
+struct Allocation {
+    void *pointer;
+    std::uint32_t size;
+};
+std::vector<Allocation> allocations;
+std::vector<std::uint32_t> allocationSizes;
+void *assetTerrainTemplates = nullptr;
+int failures = 0;
+
+void Check(bool condition, const char *what) {
+    if (!condition) {
+        std::cerr << "FAIL: " << what << '\n';
+        ++failures;
+    }
+}
+
+std::vector<std::uint8_t> ReadAll(const char *path) {
+    std::ifstream file(path, std::ios::binary);
+    Check(static_cast<bool>(file), path);
+    return std::vector<std::uint8_t>(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+}
+
+std::uint32_t TakeSize(std::vector<std::uint8_t>::const_iterator &position) {
+    std::uint32_t value = 0;
+    std::memcpy(&value, &*position, sizeof(value));
+    position += sizeof(value);
+    return value;
+}
+
+struct SizedFile {
+    std::vector<std::vector<std::uint8_t> > blocks;
+    std::uint32_t ConsumeSize(std::size_t index) {
+        return static_cast<std::uint32_t>(blocks[index].size());
+    }
+};
+
+SizedFile ReadSizedFile(const char *path, std::uint32_t blockCount) {
+    SizedFile result;
+    const std::vector<std::uint8_t> data = ReadAll(path);
+    auto position = data.begin();
+    for (std::uint32_t index = 0; index < blockCount; ++index) {
+        const std::uint32_t size = TakeSize(position);
+        result.blocks.emplace_back(position, position + size);
+        position += size;
+    }
+    Check(position == data.end(), "size-prefixed input consumed exactly");
+    return result;
+}
+} // namespace
+
+extern "C" std::uint32_t RenderDataLoadedFlag_00683CC0 = 0;
+extern "C" void *RenderDataTablePointer_00683C80 = nullptr;
+
+extern "C" void *AllocateMemory_006137B0(std::uint32_t size) {
+    void *pointer = std::malloc(size == 0 ? 1 : size);
+    Check(pointer != nullptr, "allocation succeeded");
+    allocations.push_back({pointer, size});
+    allocationSizes.push_back(size);
+    return pointer;
+}
+
+extern "C" void FreeMemory_006137BE(void *pointer) {
+    if (pointer != nullptr)
+        std::free(pointer);
+}
+
+extern "C" void *__stdcall ConstructDynamicallyGeneratedSlp_004DB010(void *terrainTemplates) {
+    assetTerrainTemplates = terrainTemplates;
+    return allocations.back().pointer;
+}
+
+int main(int argc, char **argv) {
+    if (argc != 2 || argv[1] == nullptr) {
+        std::cerr << "usage: aoe2_pc_loader_retail_test "
+                  << "\"C:\\path\\to\\Age of Empires II\"\n";
+        return 3;
+    }
+    if (!SetCurrentDirectoryA(argv[1])) {
+        std::cerr << "failed to enter retail install directory: " << argv[1] << "\n";
+        return 3;
+    }
+
+    aoe2::pc::RenderManager manager{};
+    manager.LoadRenderData();
+
+    std::vector<std::uint32_t> expectedSizes{0x110};
+    expectedSizes.insert(expectedSizes.end(), 10, 0x8000);
+    const std::vector<std::uint8_t> expectedViewData = ReadAll("DATA\\VIEW_ICM.DAT");
+
+    SizedFile stemplets = ReadSizedFile("DATA\\STEMPLET.DAT", 17);
+    for (const auto &block : stemplets.blocks)
+        expectedSizes.push_back(static_cast<std::uint32_t>(block.size()));
+
+    SizedFile filters = ReadSizedFile("DATA\\FilterMaps.dat", 17);
+    for (const auto &block : filters.blocks)
+        expectedSizes.push_back(static_cast<std::uint32_t>(block.size()));
+
+    SizedFile lights = ReadSizedFile("DATA\\LightMaps.dat", 18);
+    for (const auto &block : lights.blocks)
+        expectedSizes.push_back(static_cast<std::uint32_t>(block.size()));
+
+    SizedFile patterns = ReadSizedFile("DATA\\PatternMasks.dat", 40);
+    for (const auto &block : patterns.blocks)
+        expectedSizes.push_back(static_cast<std::uint32_t>(block.size()));
+
+    const std::vector<std::uint8_t> blend = ReadAll("DATA\\blendomatic.dat");
+    auto blendPosition = blend.begin();
+    const std::uint32_t groupCount = TakeSize(blendPosition);
+    const std::uint32_t layerCountHeader = TakeSize(blendPosition);
+    Check(groupCount == 9, "blend group header count");
+    Check(layerCountHeader == 31, "blend layer header count");
+
+    std::vector<SizedFile> blendRows(9);
+    std::vector<std::vector<std::uint32_t> > blendModes(9);
+    for (std::uint32_t group = 0; group < groupCount; ++group) {
+        const std::uint32_t rowCount = TakeSize(blendPosition);
+        Check(rowCount > 0, "blend row count is positive");
+        std::vector<std::uint8_t> active(31);
+        for (std::uint8_t &flag : active)
+            flag = *blendPosition++;
+
+        std::vector<std::uint8_t> modeBytes(rowCount * 4);
+        std::copy_n(blendPosition, modeBytes.size(), modeBytes.begin());
+        blendPosition += modeBytes.size();
+        blendModes[group].resize(rowCount);
+        std::memcpy(blendModes[group].data(), modeBytes.data(), modeBytes.size());
+        expectedSizes.push_back(rowCount * 4);
+
+        for (std::uint32_t row = 0; row < 31; ++row) {
+            if (active[row] == 0)
+                continue;
+            blendRows[group].blocks.emplace_back(blendPosition, blendPosition + rowCount);
+            blendPosition += rowCount;
+            expectedSizes.push_back(rowCount);
+        }
+    }
+    Check(blendPosition == blend.end(), "blendomatic consumed exactly");
+
+    SizedFile loqs = ReadSizedFile("DATA\\LoqMaps.dat", 17);
+    for (const auto &block : loqs.blocks)
+        expectedSizes.push_back(static_cast<std::uint32_t>(block.size()));
+    expectedSizes.push_back(0x400);
+    expectedSizes.push_back(0x400);
+    expectedSizes.push_back(0x1c);
+
+    Check(allocations.size() == 411, "retail allocation count");
+    Check(allocationSizes == expectedSizes, "retail allocation-size sequence");
+    if (allocationSizes != expectedSizes)
+        std::cerr << "actual " << allocationSizes.size() << " allocations, expected " << expectedSizes.size() << '\n';
+
+    std::size_t allocationIndex = 1;
+    for (std::uint32_t block = 0; block < 10; ++block) {
+        Check(manager.viewIcmMaps[block] == allocations[allocationIndex].pointer, "view ICM allocation association");
+        const auto *bytes = static_cast<const std::uint8_t *>(manager.viewIcmMaps[block]);
+        const std::size_t expectedOffset = static_cast<std::size_t>(block) * 0x8000;
+        Check(std::memcmp(bytes, expectedViewData.data() + expectedOffset, 0x8000) == 0, "retail view ICM payload");
+        ++allocationIndex;
+    }
+
+    for (std::uint32_t index = 0; index < 17; ++index) {
+        Check(manager.terrainTemplates[index] == allocations[allocationIndex].pointer, "terrain-template allocation association");
+        auto *actual = static_cast<std::uint8_t *>(manager.terrainTemplates[index]);
+        std::vector<std::uint8_t> expected = stemplets.blocks[index];
+        std::uintptr_t offset14 = 0;
+        std::uintptr_t offset18 = 0;
+        std::memcpy(&offset14, expected.data() + 0x14, sizeof(offset14));
+        std::memcpy(&offset18, expected.data() + 0x18, sizeof(offset18));
+        offset14 += reinterpret_cast<std::uintptr_t>(actual);
+        offset18 += reinterpret_cast<std::uintptr_t>(actual);
+        std::memcpy(expected.data() + 0x14, &offset14, sizeof(offset14));
+        std::memcpy(expected.data() + 0x18, &offset18, sizeof(offset18));
+        Check(std::memcmp(actual, expected.data(), expected.size()) == 0, "terrain-template payload and relocation");
+        ++allocationIndex;
+    }
+
+    auto checkPlainBlocks = [&](void **actual, SizedFile &expected, const char *name) {
+        for (std::uint32_t index = 0; index < expected.blocks.size(); ++index) {
+            Check(actual[index] == allocations[allocationIndex].pointer, "plain-block allocation association");
+            Check(std::memcmp(actual[index], expected.blocks[index].data(), expected.blocks[index].size()) == 0, name);
+            ++allocationIndex;
+        }
+    };
+    checkPlainBlocks(manager.filterMapBlocks, filters, "filter map payload");
+    checkPlainBlocks(manager.lightMapBlocks, lights, "light map payload");
+    checkPlainBlocks(manager.patternMaskBlocks, patterns, "pattern payload");
+
+    for (std::uint32_t group = 0; group < 9; ++group) {
+        aoe2::pc::BlendGroup &actual = manager.blendGroups[group];
+        Check(actual.layerCount == blendModes[group].size(), "blend row count");
+        Check(actual.layerTable == allocations[allocationIndex].pointer, "blend mode allocation association");
+        Check(std::memcmp(actual.layerTable, blendModes[group].data(), blendModes[group].size() * sizeof(std::uint32_t)) == 0,
+              "blend mode table payload");
+        ++allocationIndex;
+
+        std::size_t expectedRowIndex = 0;
+        for (std::uint32_t row = 0; row < 31; ++row) {
+            if (expectedRowIndex < blendRows[group].blocks.size() && blendRows[group].blocks[expectedRowIndex].size() == actual.layerCount) {
+                Check(actual.activeLayers[row] == 1, "active blend row");
+                Check(actual.layerRows[row] == allocations[allocationIndex].pointer, "active blend row allocation association");
+                Check(std::memcmp(actual.layerRows[row], blendRows[group].blocks[expectedRowIndex].data(), actual.layerCount) == 0,
+                      "blend row payload");
+                ++allocationIndex;
+                ++expectedRowIndex;
+            } else {
+                Check(actual.activeLayers[row] == 0, "inactive blend row");
+                Check(actual.layerRows[row] == nullptr, "inactive blend row remains null");
+            }
+        }
+        Check(expectedRowIndex == blendRows[group].blocks.size(), "all active blend rows consumed");
+    }
+
+    checkPlainBlocks(manager.loqMapBlocks, loqs, "LOQ map payload");
+
+    for (std::uint32_t index = 0; index < 25; ++index) {
+        const std::uint32_t value = 1 + index * 4;
+        Check(manager.blendCoordinates[index] == value, "forward blend-coordinate span");
+        Check(manager.blendCoordinates[48 - index] == value, "reverse blend-coordinate span");
+    }
+    Check(manager.blendMaskTable == allocations[allocationIndex++].pointer, "blend-mask allocation");
+    Check(manager.blendCombinationTable == allocations[allocationIndex++].pointer, "blend-combination allocation");
+    Check(manager.renderAssetObject == allocations[allocationIndex++].pointer, "render asset object");
+    Check(assetTerrainTemplates == manager.terrainTemplates, "dynamic SLP constructed from terrain templates");
+    Check(RenderDataLoadedFlag_00683CC0 == 1, "success global flag");
+    Check(RenderDataTablePointer_00683C80 == manager.viewIcmMaps, "success global table pointer");
+    Check(allocationIndex == allocations.size(), "all allocations inspected");
+
+    if (failures != 0) {
+        std::cerr << failures << " retail loader checks failed\n";
+        return 2;
+    }
+    std::cout << "PASS: retail render-data loader, " << allocations.size() << " allocations verified\n";
+    return 0;
+}

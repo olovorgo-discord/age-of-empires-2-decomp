@@ -70,15 +70,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. It compiled 1,177 production reconstruction
-translation units and 15 recovered and PC-native test translation
-units. The 15 test units comprise 14 recovered native tests and one modern
-PC-native behavior test. The main
+for x86 and CMake 4.2.3. It compiled 1,178 production reconstruction
+translation units and 17 recovered and PC-native test translation
+units. The 17 test units comprise 14 recovered native tests and three modern
+PC-native behavior tests. The main
 output is `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All seven promoted routines are 32-bit `thiscall` methods. Six have no stack
+All eight promoted routines are 32-bit `thiscall` methods. Seven have no stack
 arguments. The reconstructed `GraphicSurface`
 type is modeled as `0x208` bytes. `0x00419E40` takes one stack argument and removes four bytes on
 return. Their source cites the target address range and unresolved helper
@@ -86,6 +86,7 @@ addresses. Byte-equivalence verification remains pending.
 
 | Target range | Machine-code size | Behavior | Source |
 |---|---:|---|---|
+| `0x00418F30` to `0x004193F6` | 1,232 bytes including the symbol slot through `0x00419400` | Load the seven retail terrain-render data files | `src/pc/render/render_data_loader_418f30.cpp` |
 | `0x00419400` to `0x004195CD` | 462 bytes | Build the terrain blend mask and combination tables | `src/pc/render/blend_tables_419400.cpp` |
 | `0x00419E40` to `0x00419E52` | 19 bytes | Store the full-map mode and lazily construct the full-map buffer | `src/pc/render/full_map_mode_419e40.cpp` |
 | `0x00419E60` to `0x00419EF2` | 147 bytes | Construct and initialize the full-map buffer | `src/pc/render/full_map_buffer_419e60.cpp` |
@@ -100,6 +101,58 @@ interval for `0x00419E60` extends through `0x00419F00`. The interval for
 `0x00419F00` extends through `0x00419F40`. The interval for `0x00419F40`
 extends through `0x00419F60`. The interval for `0x0041A440` extends through
 `0x0041A470`. The interval for `0x0041A470` extends through `0x0041A680`.
+
+The render-data loader at `0x00418F30` has callable code through
+`0x004193F6`. Its inventory symbol slot extends through `0x00419400` and
+includes nine alignment NOP bytes. The routine allocates a `0x110`-byte
+reader, opens seven files in this order, and publishes its results only after
+every input and the blend tables have been constructed successfully:
+
+| File | Decoded layout |
+|---|---|
+| `DATA\VIEW_ICM.DAT` | Ten fixed `0x8000`-byte blocks |
+| `DATA\STEMPLET.DAT` | Seventeen size-prefixed blocks, with offsets at `+0x14` and `+0x18` rebased to runtime pointers |
+| `DATA\FilterMaps.dat` | Seventeen size-prefixed blocks |
+| `DATA\LightMaps.dat` | Eighteen size-prefixed blocks |
+| `DATA\PatternMasks.dat` | Forty size-prefixed blocks |
+| `DATA\blendomatic.dat` | Two consumed header words, then nine fixed groups of thirty-one rows |
+| `DATA\LoqMaps.dat` | Seventeen size-prefixed blocks |
+
+The reader uses these Win32 semantics: `CreateFileA` opens for read-only
+access with read sharing, `GetFileSize` records the file length, seek uses
+`SetFilePointer`, and read requires an exact byte count. Opening an already
+open reader seeks to zero and returns true.
+
+The loader stores ten view-ICM pointers at `+0x384`, seventeen template
+pointers at `+0x3AC`, seventeen filter pointers at `+0x3F0`, seventeen LOQ
+pointers at `+0x434`, eighteen light pointers at `+0x478`, and forty pattern
+pointers at `+0x4C0`.
+
+Each `BlendGroup` is `0xA4` bytes. It stores an entry count at `+0x00`, one
+pointer to a thirty-two-bit mode table at `+0x04`, thirty-one row pointers
+from `+0x08`, thirty-one normalized active flags from `+0x84`, and one
+alignment byte. The two header words in `blendomatic.dat` are consumed but the
+group and row counts are immediate loop bounds. For each group the loader reads
+one count, thirty-one active bytes, one count-by-four mode table, and one
+count-byte row for each active layer. Inactive row pointers remain null. The
+local retail file has nine groups, every group has `2,353` entries, and every
+group activates all thirty-one rows. The loader therefore makes `411`
+allocations against retail data.
+
+A forty-nine word coordinate span begins at `+0xB24`. The routine writes the
+odd values `1, 5, ..., 97` forward and backward from `+0xBE4`, so the two
+25-word streams overlap at `+0xB84`. It then calls the blend-table builder,
+allocates a `0x1C`-byte object, constructs it through the dynamically
+generated SLP constructor at `0x004DB010`, and stores it at `+0xBF0`. Success
+sets the global flag at `0x00683CC0` to one and stores the address of the ten
+view-ICM pointers in the global pointer at `0x00683C80`.
+
+An input or allocation failure closes and frees only the reader. Resources
+allocated before that failure are retained, matching the original routine.
+
+Additional file sizes, allocation order, layout tables, and verification
+details are recorded in
+[`render_loader_418f30.md`](render_loader_418f30.md).
 
 The blend-table builder at `0x00419400` allocates two `0x400` tables, stored at
 `RenderManager +0xBE8` and `+0xBEC`, and enumerates all `0x100` combination
@@ -161,15 +214,30 @@ helpers and verifies allocation size, construction arguments, initializer
 arguments, destruction, deallocation, no-op release behavior, and resulting
 field states. CTest registers this executable as `aoe2_pc_render_tests`.
 
+`src/pc/render/pc_loader_test.cpp` supplies mock allocation, freeing, and
+dynamically generated SLP helpers. It writes small fixture files with the
+retail layouts, checks the complete allocation sequence, verifies template
+pointer rebasing and blend-group decoding, checks the coordinate span and
+blend tables, and repeats the load after deleting the fixture to verify failed
+input cleanup. CTest registers this executable as `aoe2_pc_loader_tests`.
+
+`src/pc/render/pc_loader_retail_test.cpp` accepts the local Age of Empires II
+install directory as its argument, changes to that directory, and invokes the
+promoted loader against the real retail data. It compares all view, template,
+filter, light, pattern, blend-mode, blend-row, and LOQ bytes against the input
+files, verifies all `411` retail allocations, and checks the success globals.
+The Windows build script runs this executable after CTest. It can be skipped
+with `-SkipRetailData` on a machine without the local retail installation.
+
 ## Source corpus scope
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,192 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,177 |
+| Selected high-level C++ sources | 1,195 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,178 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 7 |
-| Modern PC-native behavior test units | 1 |
+| Promoted PC-native production source units | 8 |
+| Modern PC-native behavior test units | 3 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |
@@ -181,7 +249,12 @@ unresolved platform and engine symbols.
 ## Current limitations
 
 The current build is a large static reconstruction corpus. A runnable and
-byte-identical replacement game executable is still pending. Many
+byte-identical replacement game executable is still pending. The broader
+native-Windows pytest corpus is not a green baseline because one agy wrapper
+imports Unix-only `fcntl` and because several historical matcher suites assume
+a different compiler, Docker, or symlink-capable environment. The clean MSVC
+x86 build and its two PC-native CTest executables remain the primary modern
+gate. Many
 target-specific symbols remain unresolved and several reconstructed translation
 units still overlap at source boundaries. A trusted PC function-name map is
 also still pending. The inventory supplies 122 string-backed semantic anchor
