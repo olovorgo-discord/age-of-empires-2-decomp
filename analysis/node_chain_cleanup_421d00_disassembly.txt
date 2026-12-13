@@ -1,0 +1,61 @@
+00421D00 57                 push edi
+00421D01 8bf9               mov edi, ecx
+00421D03 8b8774030000       mov eax, dword ptr [edi + 0x374]
+00421D09 85c0               test eax, eax
+00421D0B 741b               je 0x421d28
+00421D0D 56                 push esi
+00421D0E 8b30               mov esi, dword ptr [eax]
+00421D10 50                 push eax
+00421D11 e89e1c1f00         call 0x6139b4
+00421D16 83c404             add esp, 4
+00421D19 8bc6               mov eax, esi
+00421D1B 85f6               test esi, esi
+00421D1D 75ef               jne 0x421d0e
+00421D1F 89b774030000       mov dword ptr [edi + 0x374], esi
+00421D25 5e                 pop esi
+00421D26 5f                 pop edi
+00421D27 c3                 ret
+00421D28 c7877403000000000000mov dword ptr [edi + 0x374], 0
+00421D32 5f                 pop edi
+00421D33 c3                 ret
+00421D34 90                 nop
+00421D35 90                 nop
+00421D36 90                 nop
+00421D37 90                 nop
+00421D38 90                 nop
+00421D39 90                 nop
+00421D3A 90                 nop
+00421D3B 90                 nop
+00421D3C 90                 nop
+00421D3D 90                 nop
+00421D3E 90                 nop
+00421D3F 90                 nop
+00421D40 8b442404           mov eax, dword ptr [esp + 4]
+00421D44 8b8954030000       mov ecx, dword ptr [ecx + 0x354]
+00421D4A 6a00               push 0
+00421D4C 6a28               push 0x28
+00421D4E 6a06               push 6
+00421D50 50                 push eax
+00421D51 e8ea170000         call 0x423540
+00421D56 85c0               test eax, eax
+00421D58 7505               jne 0x421d5f
+00421D5A 32c0               xor al, al
+00421D5C c20800             ret 8
+00421D5F 8a4c2408           mov cl, byte ptr [esp + 8]
+00421D63 84c9               test cl, cl
+00421D65 750b               jne 0x421d72
+00421D67 f6401c01           test byte ptr [eax + 0x1c], 1
+00421D6B 7405               je 0x421d72
+00421D6D 32c0               xor al, al
+00421D6F c20800             ret 8
+00421D72 b001               mov al, 1
+00421D74 c20800             ret 8
+00421D77 90                 nop
+00421D78 90                 nop
+00421D79 90                 nop
+00421D7A 90                 nop
+00421D7B 90                 nop
+00421D7C 90                 nop
+00421D7D 90                 nop
+00421D7E 90                 nop
+00421D7F 90                 nop

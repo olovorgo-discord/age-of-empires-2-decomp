@@ -69,8 +69,8 @@ The MSVC x86 object symbols confirm the promoted method shapes.
   `RenderManager * __thiscall` member with one `unsigned int` argument.
 - `_Import_DeleteObject_00635034@4` models the four-byte `stdcall` GDI import.
 
-The COFF disassembly of `DeletingDestroy` reproduces the original eleven-instruction
-sequence and control flow after relocation resolution. It pushes
+The COFF disassembly of `DeletingDestroy` reproduces the original
+eleven-instruction sequence and control flow after relocation resolution. It pushes
 `ESI`, moves `ECX` into `ESI`, calls `Destroy`, tests the flags byte, optionally
 frees through `0x006137BE`, moves `ESI` back into `EAX`, pops `ESI`, and returns
 with `ret 4`. The two call displacements remain relocation fields in the object
@@ -147,8 +147,9 @@ The remainder of the teardown proceeds as follows.
    a `thiscall` setter. They write zero to fields `+0x144` and `+0x148` of the
    referenced global object.
 8. Release the pointer at `+0x378` through `0x006139B4`.
-9. Call `0x00421D00` with `ECX` set to the `RenderManager`. That helper drains
-   the singly linked node chain at `+0x374` and clears the head field.
+9. Invoke the reconstructed method at `0x00421D00` on this `RenderManager`.
+   It drains the singly linked node chain at `+0x374` and clears the head
+   field.
 10. If the full-map surface pointer at `+0x33C` is non-null, destroy it
     through `0x005A2390` and release it through `0x006137BE`.
 11. Call `0x00560F60` with `ECX` set to the `RenderManager`.
@@ -169,7 +170,7 @@ them into one call.
 | Loaded flag at `0x00683CC0` | Cleared |
 | Table pointer at `0x00683C80` | Cleared |
 | Render-data SLP at `+0xBF0` | Released and cleared by `0x00419610` |
-| Node-chain head at `+0x374` | Cleared by `0x00421D00` |
+| Node-chain head at `+0x374` | Cleared by the reconstructed method at `0x00421D00` |
 | Stock GDI object at `+0x15C` | Retained |
 | Helper result at `+0x164` | Retained |
 | Objects at `+0x18C`, `+0x190`, and `+0x194` | Pointers retained |
@@ -186,12 +187,13 @@ them into one call.
 ## Verification and limits
 
 `src/pc/render/pc_render_manager_destroy_test.cpp` records every unresolved
-helper call and checks the exact scalar destruction sequence. It retains and checks the helper result at `+0x164`, supplies two
+helper call and checks the exact scalar destruction sequence. It retains and
+checks the helper result at `+0x164`, supplies two
 separate dynamic SLPs, one for `g_wtr.slp` at `+0x168` and one for the primary
 render-data asset at `+0xBF0`. It verifies both internal-release and outer-free
 events, every owned-object destruction, both edge-data releases, both terrain
-layers, all five allocated arrays, both global-state setters, the node-chain
-cleanup, the full-map surface destruction, and both final shared-base calls.
+layers, all five allocated arrays, both global-state setters, the
+reconstructed three-node chain cleanup, the full-map surface destruction, and both final shared-base calls.
 
 The same test invokes `DeletingDestroy(0)` and `DeletingDestroy(1)`. It verifies
 that both call the scalar destructor and re-enter the global-state cleanup,
@@ -213,9 +215,10 @@ pinned reference binaries, and passed both retail-data checks.
 Machine-code equivalence is still pending. The promoted `Destroy` and
 `DeletingDestroy` methods use the recovered x86 `thiscall` shapes, and
 `Import_DeleteObject_00635034@4` preserves the GDI import stack. The remaining
-calls to `0x004D70F0`, `0x00421D00`, `0x00422FC0`, `0x00560F60`,
+calls to `0x004D70F0`, `0x00422FC0`, `0x00560F60`,
 `0x00576B60`, and `0x00576B70` are represented by address-named test seams
 with pointer arguments. They preserve behavior and call order for this slice,
 but they do not yet reproduce the original register-passed `thiscall` machine
-code at each helper call. Reconstructing those helpers and eliminating these
-seams is the next cleanup step.
+code at each helper call. The method at `0x00421D00` is now reconstructed
+directly and no longer uses a pointer-argument seam. Reconstructing the
+remaining helpers and eliminating their seams is the next cleanup step.

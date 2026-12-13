@@ -128,10 +128,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,187 production reconstruction translation units" in normalized_analysis
-    assert "1,210" in normalized_analysis
+    assert "1,188 production reconstruction translation units" in normalized_analysis
+    assert "1,211" in normalized_analysis
     assert "23 test units comprise" in normalized_analysis
-    assert "All seventeen promoted source units" in normalized_analysis
+    assert "All eighteen promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -204,7 +204,6 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "0x00635034",
             "0x00683CC0",
             "0x00683C80",
-            "0x00421D00",
             "0x004D70F0",
             "0x00560F60",
             "0x00576B60",
@@ -215,6 +214,21 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "0x00418B9F",
             "waterAnimationSlp->Destroy()",
             "InvokeSharedBaseCleanup_00560F60(this)",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "node_chain_cleanup_421d00.cpp": (
+            "0x00421D00",
+            "0x00421D33",
+            "0x00421D34",
+            "0x00421D3F",
+            "0x00421D40",
+            "0x00421D80",
+            "0x006139B4",
+            "RenderManagerLinkedNode",
+            "node->next",
+            "nextNode",
+            "DrainAndClearNodeChain()",
+            "nodeChain374 = nullptr",
             "Byte-equivalence verification is still pending.",
         ),
         "dynamic_slp_destructor_4db110.cpp": (
@@ -452,6 +466,8 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     for token in (
         "storage[0x208]",
         "sizeof(GraphicSurface) == 0x208",
+        "offsetof(RenderManagerLinkedNode, next) == 0x00)",
+        "sizeof(RenderManagerLinkedNode) == 0x04)",
         "offsetof(BlendGroup, layerCount) == 0x00",
         "offsetof(BlendGroup, layerTable) == 0x04",
         "offsetof(BlendGroup, layerRows) == 0x08",
@@ -493,6 +509,7 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "offsetof(RenderManager, release378) == 0x378)",
         "Destroy()",
         "DeletingDestroy(std::uint32_t flags)",
+        "DrainAndClearNodeChain()",
         "offsetof(DynamicSlp, isValid) == 0x14)",
         "offsetof(DynamicSlp, frameCount) == 0x18)",
         "sizeof(DynamicSlp) == 0x1c)",
@@ -672,7 +689,6 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "EventKind::DestroyTerrainLayer",
         "EventKind::SetGlobalState144",
         "EventKind::SetGlobalState148",
-        "EventKind::CleanupNodeChain",
         "EventKind::SharedBaseCleanup",
         "Import_DeleteObject_00635034",
         "Import_VirtualFree_006350E8",
@@ -680,7 +696,12 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "DestroyTerrainLayer_00422FC0",
         "SetGlobalState144_00576B60",
         "SetGlobalState148_00576B70",
-        "CleanupNodeChain_00421D00",
+        "RenderManagerLinkedNode",
+        "firstNode.next",
+        "secondNode.next",
+        "thirdNode.next",
+        "{EventKind::Release, &thirdNode}",
+        "node-chain head is cleared by 0x00421D00",
         "InvokeSharedBaseCleanup_00560F60",
         "waterAnimationSlp",
         "renderAssetSlp",

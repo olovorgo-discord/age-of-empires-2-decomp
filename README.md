@@ -19,13 +19,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,250 Ninja build edges, compiled 1,187 production reconstruction translation
+1,252 Ninja build edges, compiled 1,188 production reconstruction translation
 units, and compiled 23 test translation units. The 23 test units comprise 14
 recovered native tests and nine modern PC-native behavior tests. The build
-promotes fifteen PC-native render routines and two PC-native memory helpers.
+promotes sixteen PC-native render routines and two PC-native memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
-`0x004187F0` and its scalar destructor at `0x00418810`. They restore the
+`0x004187F0`, its scalar destructor at `0x00418810`, and its node-chain
+cleanup method at `0x00421D00`. They restore the
 `0x00635F84` vtable, tear down the `g_wtr.slp` dynamic SLP, release terrain and
 render data, drain owned objects and arrays, call both global-state setters,
 and invoke the shared base cleanup twice. The deleting destructor honors bit
@@ -80,8 +81,10 @@ destructor and frame cleanup notes are in
 [`analysis/dynamic_slp_destructor_4db110.md`](analysis/dynamic_slp_destructor_4db110.md),
 the memory helper notes are in
 [`analysis/pc_memory_helpers_543950_6139b4.md`](analysis/pc_memory_helpers_543950_6139b4.md),
-and the RenderManager destructor notes are in
-[`analysis/render_manager_destructors_4187f0_418810.md`](analysis/render_manager_destructors_4187f0_418810.md).
+the RenderManager destructor notes are in
+[`analysis/render_manager_destructors_4187f0_418810.md`](analysis/render_manager_destructors_4187f0_418810.md),
+and the node-chain cleanup notes are in
+[`analysis/node_chain_cleanup_421d00.md`](analysis/node_chain_cleanup_421d00.md).
 
 The focused PC integration gate passes with `python -m pytest -q
 tests/test_pc_target.py`. The broader native-Windows pytest corpus is not a

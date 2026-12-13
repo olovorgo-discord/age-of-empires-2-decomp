@@ -39,8 +39,6 @@ extern "C" void DestroyTerrainLayer_00422FC0(TerrainLayer *self);
 extern "C" void SetGlobalState144_00576B60(void *self, std::uint32_t value);
 extern "C" void SetGlobalState148_00576B70(void *self, std::uint32_t value);
 
-// 0x00421D00 drains the linked node chain at +0x374.
-extern "C" void CleanupNodeChain_00421D00(RenderManager *self);
 extern "C" void InvokeSharedBaseCleanup_00560F60(RenderManager *self);
 
 // Render-data globals at 0x00683CC0 and 0x00683C80.
@@ -126,8 +124,7 @@ void RenderManager::Destroy() {
         ReleaseMemory_006139B4(release378);
     }
 
-    CleanupNodeChain_00421D00(this);
-    nodeChain374 = nullptr;
+    DrainAndClearNodeChain();
 
     if (fullMapSurface != nullptr) {
         fullMapSurface->~GraphicSurface();

@@ -70,19 +70,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. The clean Ninja graph executed 1,250 build edges. It
-compiled 1,187 production reconstruction translation units and 23 recovered
+for x86 and CMake 4.2.3. The clean Ninja graph executed 1,252 build edges. It
+compiled 1,188 production reconstruction translation units and 23 recovered
 and PC-native test translation units. The 23 test units comprise 14 recovered
 native tests and nine modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All seventeen promoted source units are 32-bit x86 reconstruction slices.
-Fifteen render routines use `thiscall`, and eleven of those have no stack
+All eighteen promoted source units are 32-bit x86 reconstruction slices.
+Sixteen render routines use `thiscall`, and thirteen of those have no stack
 arguments. The reconstructed `GraphicSurface` type is modeled as `0x208`
-bytes. `0x004187F0` and `0x00419E40` each take one stack argument and remove
-four bytes on return. The two memory helpers use caller-cleaned x86
+bytes. `0x004187F0`, `0x00419E40`, and `0x004DC160` each take one stack
+argument and remove four bytes on return. The two memory helpers use caller-cleaned x86
 conventions. `0x00543950` takes an address and signed size and returns an
 integer. `0x006139B4` takes one pointer. Every source cites the target range
 and unresolved helper or import addresses. Byte-equivalence verification
@@ -105,6 +105,7 @@ remains pending.
 | `0x00419F40` to `0x00419F56` | 23 bytes | Select the active render target | `src/pc/render/active_render_target_419f40.cpp` |
 | `0x0041A440` to `0x0041A46A` | 43 bytes | Release the terrain buffer | `src/pc/render/terrain_buffer_41a440.cpp` |
 | `0x0041A470` to `0x0041A67B` | 524 bytes | Construct, resize, and rebuild the terrain buffer and its two layers | `src/pc/render/terrain_buffer_41a470.cpp` |
+| `0x00421D00` to `0x00421D33` | 128 bytes including the symbol grouping through `0x00421D80` | Drain and clear the singly linked node chain at `RenderManager +0x374` | `src/pc/render/node_chain_cleanup_421d00.cpp` |
 | `0x00543950` to `0x00543970` | 304 bytes including the inventory grouping through `0x00543A00` | Validate an address and signed size, then call `VirtualFree` with `MEM_DECOMMIT` | `src/pc/memory/virtual_memory_decommit_543950.cpp` |
 | `0x006139B4` to `0x006139E2` | 48 bytes including the separator through `0x006139E4` | Dispatch between the CRT small-block release path and `HeapFree` | `src/pc/memory/release_memory_6139b4.cpp` |
 
@@ -310,8 +311,8 @@ It then releases four CRT-owned pointers at `+0x34C`, `+0x2DC`, `+0x2F0`, and
 releases both terrain layers at `+0x354` and `+0x358`; and releases the five
 pointers beginning at `+0x310`. If the global state pointer at `0x0078795C`
 is non-null, it calls the two zero-writing setters at `0x00576B60` and
-`0x00576B70`. It calls `0x00421D00` to drain and clear the node-chain head at
-`+0x374`, destroys and releases the full-map surface at `+0x33C` without
+`0x00576B70`. It invokes the reconstructed method at `0x00421D00` to drain
+and clear the node-chain head at `+0x374`, destroys and releases the full-map surface at `+0x33C` without
 clearing its pointer, and calls `0x00560F60` twice.
 
 The embedded initializer at `0x00418A10` established the surrounding layout.
@@ -322,6 +323,10 @@ stores their pointers at `+0x310` through `+0x320`. Complete grouping hashes,
 instruction counts, calling conventions, field ownership, red-build
 corrections, and event-order evidence are recorded in
 [`render_manager_destructors_4187f0_418810.md`](render_manager_destructors_4187f0_418810.md).
+
+The promoted node-chain method has complete grouping identity, node-layout,
+behavior, and verification evidence in
+[`node_chain_cleanup_421d00.md`](node_chain_cleanup_421d00.md).
 
 The render-data cleanup routine at `0x00419610` releases the buffers loaded by
 `0x00418F30`. It releases all ten view-ICM blocks, seventeen terrain
@@ -451,10 +456,10 @@ CTest registers this executable as `aoe2_pc_render_manager_destroy_tests`.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,210 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,187 |
+| Selected high-level C++ sources | 1,211 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,188 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 17 |
+| Promoted PC-native production source units | 18 |
 | Modern PC-native behavior test units | 9 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |

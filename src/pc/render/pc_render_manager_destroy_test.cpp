@@ -23,7 +23,6 @@ enum class EventKind : std::uint8_t {
     DestroyTerrainLayer,
     SetGlobalState144,
     SetGlobalState148,
-    CleanupNodeChain,
     SharedBaseCleanup,
 };
 
@@ -139,10 +138,6 @@ extern "C" void SetGlobalState148_00576B70(void *self, std::uint32_t value) {
     Record(EventKind::SetGlobalState148, self, value);
 }
 
-extern "C" void CleanupNodeChain_00421D00(aoe2::pc::RenderManager *self) {
-    Record(EventKind::CleanupNodeChain, self);
-}
-
 extern "C" void InvokeSharedBaseCleanup_00560F60(aoe2::pc::RenderManager *self) {
     Record(EventKind::SharedBaseCleanup, self);
 }
@@ -174,7 +169,9 @@ int main() {
     std::uint8_t allocatedArray3Storage = 0;
     std::uint8_t allocatedArray4Storage = 0;
     std::uint8_t globalStateStorage = 0;
-    std::uint8_t nodeChainStorage = 0;
+    aoe2::pc::RenderManagerLinkedNode firstNode{};
+    aoe2::pc::RenderManagerLinkedNode secondNode{};
+    aoe2::pc::RenderManagerLinkedNode thirdNode{};
     std::uint8_t renderDataTableStorage = 0;
     std::uint8_t release378Storage = 0;
 
@@ -225,7 +222,10 @@ int main() {
         reinterpret_cast<aoe2::pc::TerrainLayer *>(&terrainLayerPrimaryStorage);
     manager.terrainLayerSecondary =
         reinterpret_cast<aoe2::pc::TerrainLayer *>(&terrainLayerSecondaryStorage);
-    manager.nodeChain374 = &nodeChainStorage;
+    firstNode.next = &secondNode;
+    secondNode.next = &thirdNode;
+    thirdNode.next = nullptr;
+    manager.nodeChain374 = &firstNode;
     manager.release378 = &release378Storage;
     manager.renderSupportObject =
         reinterpret_cast<aoe2::pc::RenderSupportObject *>(&renderSupportStorage);
@@ -278,7 +278,13 @@ int main() {
     CheckSamePointer(manager.fullMapSurface, fullMapSurfaceStorage,
                      "full-map surface pointer is retained");
     CheckSamePointer(manager.nodeChain374, nullptr,
-                     "node-chain head is cleared by the cleanup helper path");
+                     "node-chain head is cleared by 0x00421D00");
+    CheckSamePointer(firstNode.next, &secondNode,
+                     "first node next pointer is not cleared");
+    CheckSamePointer(secondNode.next, &thirdNode,
+                     "second node next pointer is not cleared");
+    CheckSamePointer(thirdNode.next, nullptr,
+                     "third node next pointer remains null");
     CheckSamePointer(manager.release378, &release378Storage,
                      "release pointer at +0x378 is retained");
     CheckSamePointer(waterAnimationSlp.allocation, &waterAllocationStorage,
@@ -318,7 +324,9 @@ int main() {
         {EventKind::SetGlobalState144, &globalStateStorage, 0},
         {EventKind::SetGlobalState148, &globalStateStorage, 0},
         {EventKind::Release, &release378Storage},
-        {EventKind::CleanupNodeChain, &manager},
+        {EventKind::Release, &firstNode},
+        {EventKind::Release, &secondNode},
+        {EventKind::Release, &thirdNode},
         {EventKind::SurfaceDestroy, fullMapSurfaceStorage},
         {EventKind::Free, fullMapSurfaceStorage},
         {EventKind::SharedBaseCleanup, &manager},
@@ -335,7 +343,6 @@ int main() {
         {EventKind::CleanupRenderSupport, nullptr},
         {EventKind::SetGlobalState144, &globalStateStorage, 0},
         {EventKind::SetGlobalState148, &globalStateStorage, 0},
-        {EventKind::CleanupNodeChain, &flagsZeroManager},
         {EventKind::SharedBaseCleanup, &flagsZeroManager},
         {EventKind::SharedBaseCleanup, &flagsZeroManager},
     });
@@ -350,7 +357,6 @@ int main() {
         {EventKind::CleanupRenderSupport, nullptr},
         {EventKind::SetGlobalState144, &globalStateStorage, 0},
         {EventKind::SetGlobalState148, &globalStateStorage, 0},
-        {EventKind::CleanupNodeChain, &flagsOneManager},
         {EventKind::SharedBaseCleanup, &flagsOneManager},
         {EventKind::SharedBaseCleanup, &flagsOneManager},
         {EventKind::Free, &flagsOneManager},

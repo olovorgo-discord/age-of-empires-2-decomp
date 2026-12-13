@@ -27,6 +27,15 @@ struct RenderDimensions {
     std::uint32_t field1c;
 };
 
+// Layout verified from the node-chain cleanup at 0x00421D00. The first dword
+// of each chain node is the next-node pointer.
+struct RenderManagerLinkedNode {
+    RenderManagerLinkedNode *next;
+};
+
+static_assert(offsetof(RenderManagerLinkedNode, next) == 0x00);
+static_assert(sizeof(RenderManagerLinkedNode) == 0x04);
+
 // Layout verified from the STemplet loader at 0x00418F30 and the dynamic
 // SLP constructor at 0x004DB010.
 struct TerrainTemplate {
@@ -166,7 +175,7 @@ struct RenderManager {
     std::uint8_t padding35c[0x374 - 0x35c];
 
     // 0x00421D00 drains this singly linked chain and clears the head field.
-    void *nodeChain374;
+    RenderManagerLinkedNode *nodeChain374;
     void *release378;
     std::uint8_t padding37c[0x384 - 0x37c];
 
@@ -186,6 +195,7 @@ struct RenderManager {
 
     void Destroy();
     RenderManager *DeletingDestroy(std::uint32_t flags);
+    void DrainAndClearNodeChain();
 
     void SetFullMapMode(std::uint32_t mode);
     const void *GetActiveRenderTarget() const;
