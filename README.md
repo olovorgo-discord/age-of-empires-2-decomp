@@ -19,18 +19,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0. It
 verified all three reference binaries, generated the PC inventory, compiled
-1,178 production reconstruction translation units and 17 test translation
-units. The 17 test units comprise 14 recovered native tests and three modern
-PC-native behavior tests. The build promotes eight PC-native render
-routines. The newest is render-data loading at `0x00418F30`. It loads all
-seven retail terrain-render data files and verifies the decoded bytes exactly
-against the local retail inputs. Earlier routines are terrain blend-table construction
-at `0x00419400`, full-map mode assignment at `0x00419E40`, full-map buffer
+1,179 production reconstruction translation units and 18 test translation
+units. The 18 test units comprise 14 recovered native tests and four modern
+PC-native behavior tests. The build promotes nine PC-native render routines.
+The newest is terrain edge-data loading at `0x00418BD0`. It loads the retail
+`TILEEDGE.DAT` and `BLKEDGE.DAT` databases, verifies every decoded byte, and
+reconstructs the complete 256-entry edge transition table. The next routine is
+render-data loading at `0x00418F30`. It loads all seven retail terrain-render
+data files and verifies the decoded bytes exactly against the local retail
+inputs. The other routines are terrain blend-table construction at
+`0x00419400`, full-map mode assignment at `0x00419E40`, full-map buffer
 construction at `0x00419E60`, full-map buffer release at `0x00419F00`, active
 render-target selection at `0x00419F40`, terrain buffer release at
 `0x0041A440`, and terrain buffer construction at `0x0041A470`. CTest registers
-`aoe2_pc_render_tests` and `aoe2_pc_loader_tests`. The build script also runs
-`aoe2_pc_loader_retail_test` against the local retail game data.
+`aoe2_pc_render_tests`, `aoe2_pc_loader_tests`, and
+`aoe2_pc_edge_loader_tests`. The build script also runs
+`aoe2_pc_loader_retail_test` and `aoe2_pc_edge_loader_test` against the local
+retail game data.
 
 The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`. The production
@@ -41,7 +46,11 @@ The current PC inventory records 22,081 strings, 255 imported symbols, 4,809
 potential entry points, 651 high-confidence entries backed by direct calls or
 the PE entry point, and 122 string-backed semantic anchor candidates carrying
 174 conservative hints. Full evidence and limitations are in
-[`analysis/PC_TARGET_ANALYSIS.md`](analysis/PC_TARGET_ANALYSIS.md).
+[`analysis/PC_TARGET_ANALYSIS.md`](analysis/PC_TARGET_ANALYSIS.md). The
+terrain edge-loader notes are in
+[`analysis/edge_loader_418bd0.md`](analysis/edge_loader_418bd0.md), and the
+render-data loader notes are in
+[`analysis/render_loader_418f30.md`](analysis/render_loader_418f30.md).
 
 The focused PC integration gate passes with `python -m pytest -q
 tests/test_pc_target.py`. The broader native-Windows pytest corpus is not a

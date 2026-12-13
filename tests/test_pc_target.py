@@ -128,9 +128,9 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,178 production reconstruction translation units" in normalized_analysis
-    assert "1,195" in normalized_analysis
-    assert "17 test units comprise" in normalized_analysis
+    assert "1,179 production reconstruction translation units" in normalized_analysis
+    assert "1,197" in normalized_analysis
+    assert "18 test units comprise" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -149,6 +149,35 @@ def test_pc_native_render_translations_exist() -> None:
             "0x10",
             "0x11",
             "0xff",
+        ),
+        "edge_data_loader_418bd0.cpp": (
+            "0x00418BD0",
+            "0x00418F26",
+            "0x00418F30",
+            "0x00542B70",
+            "0x00542CE0",
+            "0x00542D10",
+            "0x00542DD0",
+            "0x00542EA0",
+            "0x006137B0",
+            "0x006137BE",
+            "AllocateMemory_006137B0",
+            "FreeMemory_006137BE",
+            "0x110",
+            "0x198",
+            "0x19C",
+            "0x1B4",
+            "0x100",
+            "0xFF",
+            "47",
+            "17",
+            "kTilePairCount",
+            "kBlockEntryCount",
+            "tileEdgeData",
+            "blockEdgeData",
+            "edgeTransitionTable",
+            '"DATA\\\\TILEEDGE.DAT"',
+            '"DATA\\\\BLKEDGE.DAT"',
         ),
         "render_data_loader_418f30.cpp": (
             "0x00418F30",
@@ -261,6 +290,9 @@ def test_pc_native_render_translations_exist() -> None:
         "offsetof(BlendGroup, layerRows) == 0x08",
         "offsetof(BlendGroup, activeLayers) == 0x84",
         "sizeof(BlendGroup) == 0xa4",
+        "offsetof(RenderManager, tileEdgeData) == 0x198)",
+        "offsetof(RenderManager, blockEdgeData) == 0x19c)",
+        "offsetof(RenderManager, edgeTransitionTable) == 0x1b4)",
         "offsetof(RenderManager, viewIcmMaps) == 0x384",
         "offsetof(RenderManager, terrainTemplates) == 0x3ac",
         "offsetof(RenderManager, filterMapBlocks) == 0x3f0)",
@@ -286,6 +318,7 @@ def test_pc_native_render_translations_exist() -> None:
         "fullMapMode",
         "terrainLayerPrimary",
         "terrainLayerSecondary",
+        "LoadEdgeData",
         "LoadRenderData",
     ):
         assert token in header, token
@@ -340,6 +373,30 @@ def test_pc_native_render_translations_exist() -> None:
     ):
         assert token in loader_test, token
 
+    edge_test_path = render_root / "pc_edge_loader_test.cpp"
+    assert edge_test_path.is_file()
+    edge_test = edge_test_path.read_text(encoding="utf-8")
+    for token in (
+        "RunSyntheticTest",
+        "RunRetailTest",
+        '"DATA\\\\TILEEDGE.DAT"',
+        '"DATA\\\\BLKEDGE.DAT"',
+        "MakeTileEdgeData",
+        "MakeBlockEdgeData",
+        "ExpectedEdgeTransitions",
+        "0x110",
+        "0x198",
+        "0x19C",
+        "0x1B4",
+        "47",
+        "kTilePairCount",
+        "kBlockEntryCount",
+        "0xFF",
+        "128",
+        "LoadEdgeData",
+    ):
+        assert token in edge_test, token
+
     retail_test_path = render_root / "pc_loader_retail_test.cpp"
     assert retail_test_path.is_file()
     retail_test = retail_test_path.read_text(encoding="utf-8")
@@ -381,8 +438,23 @@ def test_pc_native_render_translations_exist() -> None:
         "aoe2_pc_promoted)"
     ) in cmake
 
+    assert "add_executable(aoe2_pc_edge_loader_test" in cmake
+    assert "configure_reconstruction_target(aoe2_pc_edge_loader_test)" in cmake
+    assert (
+        "target_link_libraries(aoe2_pc_edge_loader_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_edge_loader_tests COMMAND "
+        "aoe2_pc_edge_loader_test)"
+    ) in cmake
+    assert (
+        r'WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/pc-edge-loader-test"'
+        in cmake
+    )
 
-def test_windows_build_script_registers_both_pc_validation_gates() -> None:
+
+def test_windows_build_script_registers_all_pc_validation_gates() -> None:
     script = (PROJECT_ROOT / "tools" / "build_windows.ps1").read_text(
         encoding="utf-8"
     )
@@ -394,8 +466,10 @@ def test_windows_build_script_registers_both_pc_validation_gates() -> None:
         "'aoe2_pc_render_test'",
         "'aoe2_pc_loader_test'",
         "'aoe2_pc_loader_retail_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests)$",
+        "'aoe2_pc_edge_loader_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests)$",
         "& $retailTest $RetailInstallRoot",
+        "& $edgeTest $RetailInstallRoot",
     ):
         assert token in script, token
 

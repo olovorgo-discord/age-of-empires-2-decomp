@@ -18,8 +18,10 @@ namespace aoe2::pc {
 class BinaryFileReader {
   public:
     explicit BinaryFileReader(const char *fileName) : path_(), isOpen_(false), handle_(INVALID_HANDLE_VALUE), fileSize_(0xFFFFFFFFu) {
-        std::strncpy(path_, fileName, sizeof(path_) - 1);
-        path_[sizeof(path_) - 1] = '\0';
+        if (fileName != nullptr) {
+            std::strncpy(path_, fileName, sizeof(path_) - 1);
+            path_[sizeof(path_) - 1] = '\0';
+        }
     }
 
     BinaryFileReader(const BinaryFileReader &) = delete;
@@ -32,14 +34,19 @@ class BinaryFileReader {
     bool OpenPath(const char *fileName) {
         static_cast<void>(Close());
 
-        std::strncpy(path_, fileName, sizeof(path_) - 1);
-        path_[sizeof(path_) - 1] = '\0';
+        // A null argument leaves the previous path unchanged.
+        if (fileName != nullptr) {
+            std::strncpy(path_, fileName, sizeof(path_) - 1);
+            path_[sizeof(path_) - 1] = '\0';
+        }
         return Open();
     }
 
     bool Open() {
         if (isOpen_) {
-            return Seek(0);
+            // 0x00542D10 seeks but always returns true afterward.
+            static_cast<void>(Seek(0));
+            return true;
         }
 
         handle_ = CreateFileA(path_, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -51,10 +58,9 @@ class BinaryFileReader {
 
         fileSize_ = GetFileSize(handle_, nullptr);
         if (fileSize_ == INVALID_FILE_SIZE) {
-            static_cast<void>(CloseHandle(handle_));
-            handle_ = INVALID_HANDLE_VALUE;
+            // 0x00542D10 leaves this handle open because the open flag is
+            // still false. A later Close call therefore returns false.
             isOpen_ = false;
-            fileSize_ = 0xFFFFFFFFu;
             return false;
         }
 
@@ -65,7 +71,7 @@ class BinaryFileReader {
     }
 
     bool Read(void *destination, std::uint32_t size) {
-        if (!isOpen_ || handle_ == INVALID_HANDLE_VALUE || size == 0 || destination == nullptr) {
+        if (!isOpen_ || handle_ == INVALID_HANDLE_VALUE || size == 0 || size > 0x7fffffffu || destination == nullptr) {
             return false;
         }
 

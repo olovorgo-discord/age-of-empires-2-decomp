@@ -70,15 +70,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. It compiled 1,178 production reconstruction
-translation units and 17 recovered and PC-native test translation
-units. The 17 test units comprise 14 recovered native tests and three modern
-PC-native behavior tests. The main
-output is `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
+for x86 and CMake 4.2.3. It executed 1,219 C++ build jobs and compiled 1,179
+production reconstruction translation units and 18 recovered and PC-native
+test translation units. The 18 test units comprise 14 recovered native tests
+and four modern PC-native behavior tests. The main output is
+`build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All eight promoted routines are 32-bit `thiscall` methods. Seven have no stack
+All nine promoted routines are 32-bit `thiscall` methods. Eight have no stack
 arguments. The reconstructed `GraphicSurface`
 type is modeled as `0x208` bytes. `0x00419E40` takes one stack argument and removes four bytes on
 return. Their source cites the target address range and unresolved helper
@@ -86,6 +86,7 @@ addresses. Byte-equivalence verification remains pending.
 
 | Target range | Machine-code size | Behavior | Source |
 |---|---:|---|---|
+| `0x00418BD0` to `0x00418F26` | 864 bytes including the symbol slot through `0x00418F30` | Load the two retail terrain edge databases and build the edge transition table | `src/pc/render/edge_data_loader_418bd0.cpp` |
 | `0x00418F30` to `0x004193F6` | 1,232 bytes including the symbol slot through `0x00419400` | Load the seven retail terrain-render data files | `src/pc/render/render_data_loader_418f30.cpp` |
 | `0x00419400` to `0x004195CD` | 462 bytes | Build the terrain blend mask and combination tables | `src/pc/render/blend_tables_419400.cpp` |
 | `0x00419E40` to `0x00419E52` | 19 bytes | Store the full-map mode and lazily construct the full-map buffer | `src/pc/render/full_map_mode_419e40.cpp` |
@@ -101,6 +102,35 @@ interval for `0x00419E60` extends through `0x00419F00`. The interval for
 `0x00419F00` extends through `0x00419F40`. The interval for `0x00419F40`
 extends through `0x00419F60`. The interval for `0x0041A440` extends through
 `0x0041A470`. The interval for `0x0041A470` extends through `0x0041A680`.
+
+The terrain edge loader at `0x00418BD0` has callable code through
+`0x00418F26`. Its inventory symbol slot extends through `0x00418F30` and
+includes nine alignment NOP bytes. The routine allocates one `0x110`-byte
+reader, loads all of `DATA\TILEEDGE.DAT` into `RenderManager +0x198`, reopens
+for `DATA\BLKEDGE.DAT`, and loads that file into `+0x19C`.
+
+Both files begin with seventeen relative offsets. The loader adds each
+database base address to all seventeen offsets and then follows each relocated
+word as a group pointer. Every TILEEDGE group contains forty-seven 8-byte
+pairs, while every BLKEDGE group contains forty-seven four-byte words. Zero
+fields stay zero, and every non-zero field receives the database base address.
+The retail TILEEDGE file contains 799 pairs and therefore 1,598 32-bit fields.
+The retail BLKEDGE file contains 799 words. Neither file contains a zero field.
+
+The routine builds a 256-byte transition table at `RenderManager +0x1B4`. An
+arrangement is unusable when bit 7 conflicts with bit 0 or 3, bit 6 conflicts
+with bit 2 or 3, bit 5 conflicts with bit 1 or 2, or bit 4 conflicts with bit
+0 or 1. The first pass assigns values `0` through `12` only when bit 4 is set,
+bits 0 and 1 are clear, and the arrangement remains usable. The canonical
+retail assignments are `0x10`, `0x14`, `0x18`, `0x1C`, `0x30`, `0x38`, `0x50`,
+`0x70`, `0x90`, `0x94`, `0xB0`, `0xD0`, and `0xF0`.
+
+The second pass reduces every remaining arrangement. Bit 7 clears bits 3 and
+0, bit 6 clears bits 3 and 2, bit 5 clears bits 2 and 1, and bit 4 clears bits
+1 and 0. It then copies the transition for the reduced arrangement. Exactly
+128 entries are populated and 128 entries remain `0xFF`. Complete file sizes,
+group offsets, hashes, and the thirteen canonical assignments are recorded in
+[`edge_loader_418bd0.md`](edge_loader_418bd0.md).
 
 The render-data loader at `0x00418F30` has callable code through
 `0x004193F6`. Its inventory symbol slot extends through `0x00419400` and
@@ -229,15 +259,24 @@ files, verifies all `411` retail allocations, and checks the success globals.
 The Windows build script runs this executable after CTest. It can be skipped
 with `-SkipRetailData` on a machine without the local retail installation.
 
+`src/pc/render/pc_edge_loader_test.cpp` supplies one executable with two modes.
+Without arguments it writes synthetic `TILEEDGE.DAT` and `BLKEDGE.DAT` fixtures
+and runs as CTest `aoe2_pc_edge_loader_tests`. The fixtures include deliberate
+zero fields, check all three allocations, compare every relocated byte, verify
+the complete 256-byte transition table, and repeat the load after deleting the
+fixtures to verify cleanup. With an install-directory argument it changes to
+that directory and compares both decoded databases byte-for-byte with the real
+retail files. The Windows build script runs this retail mode after CTest.
+
 ## Source corpus scope
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,195 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,178 |
+| Selected high-level C++ sources | 1,197 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,179 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 8 |
-| Modern PC-native behavior test units | 3 |
+| Promoted PC-native production source units | 9 |
+| Modern PC-native behavior test units | 4 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |
@@ -253,7 +292,7 @@ byte-identical replacement game executable is still pending. The broader
 native-Windows pytest corpus is not a green baseline because one agy wrapper
 imports Unix-only `fcntl` and because several historical matcher suites assume
 a different compiler, Docker, or symlink-capable environment. The clean MSVC
-x86 build and its two PC-native CTest executables remain the primary modern
+x86 build and its three PC-native CTest executables remain the primary modern
 gate. Many
 target-specific symbols remain unresolved and several reconstructed translation
 units still overlap at source boundaries. A trusted PC function-name map is

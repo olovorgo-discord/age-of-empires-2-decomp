@@ -53,7 +53,13 @@ struct RenderManager {
     std::uint8_t padding1c[4];
     const void *primaryRenderTarget;
 
-    std::uint8_t padding024[0x2e4 - 0x24];
+    std::uint8_t padding024[0x198 - 0x24];
+    void *tileEdgeData;
+    void *blockEdgeData;
+    std::uint8_t padding1a0[0x1b4 - 0x1a0];
+    std::uint8_t edgeTransitionTable[0x100];
+    std::uint8_t padding2b4[0x2e4 - 0x2b4];
+
     std::uint32_t terrainField2E4;
     std::uint32_t terrainField2E8;
 
@@ -85,6 +91,7 @@ struct RenderManager {
     void SetFullMapMode(std::uint32_t mode);
     const void *GetActiveRenderTarget() const;
 
+    void LoadEdgeData();
     void LoadRenderData();
     void BuildBlendTables();
     void EnsureFullMapBuffer();
@@ -104,6 +111,9 @@ static_assert(offsetof(RenderManager, dimensions) == 0x340);
 static_assert(offsetof(RenderManager, terrainSurface) == 0x344);
 static_assert(offsetof(RenderManager, terrainLayerPrimary) == 0x354);
 static_assert(offsetof(RenderManager, terrainLayerSecondary) == 0x358);
+static_assert(offsetof(RenderManager, tileEdgeData) == 0x198);
+static_assert(offsetof(RenderManager, blockEdgeData) == 0x19c);
+static_assert(offsetof(RenderManager, edgeTransitionTable) == 0x1b4);
 static_assert(offsetof(RenderManager, viewIcmMaps) == 0x384);
 static_assert(offsetof(RenderManager, terrainTemplates) == 0x3ac);
 static_assert(offsetof(RenderManager, filterMapBlocks) == 0x3f0);

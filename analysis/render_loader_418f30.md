@@ -52,14 +52,18 @@ declares it as `extern "C" void *__stdcall`.
 sizeof  0x110
 ```
 
-Opening an already open reader seeks to zero and returns true. A new open uses
-`CreateFileA` with `GENERIC_READ`, `FILE_SHARE_READ`, and
-`OPEN_EXISTING`. A failed CreateFile stores the invalid-handle value and
-`0xFFFFFFFF` as the file size. On success `GetFileSize` records the length,
-`SetFilePointer` moves to zero, and the open flag is published afterward.
+Opening an already open reader seeks to zero, ignores the seek result, and
+returns true. A new open uses `CreateFileA` with `GENERIC_READ`,
+`FILE_SHARE_READ`, and `OPEN_EXISTING`. A failed CreateFile stores the
+invalid-handle value and `0xFFFFFFFF` as the file size. On success
+`GetFileSize` records the length, `SetFilePointer` moves to zero, and the open
+flag is published afterward. If `GetFileSize` fails, the original stores
+`0xFFFFFFFF`, leaves the returned Win32 handle in place, and keeps the open
+flag false. A later close therefore returns false without closing that handle.
 
-Reading requires an open handle, a non-null destination, a non-zero size, and
-an exact `ReadFile` result. The original read helper follows the same rules.
+Reading requires an open handle, a non-null destination, a positive signed
+size, and an exact `ReadFile` result. The original read helper follows the
+same rules.
 
 ## Input formats
 
