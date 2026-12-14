@@ -1,0 +1,34 @@
+005AF0C0 53                 push     ebx
+005AF0C1 8b5c2408           mov      ebx, dword ptr [esp + 8]
+005AF0C5 56                 push     esi
+005AF0C6 81fbd3170000       cmp      ebx, 0x17d3
+005AF0CC 57                 push     edi
+005AF0CD 8bf1               mov      esi, ecx
+005AF0CF 7527               jne      0x5af0f8
+005AF0D1 8b8e0c080000       mov      ecx, dword ptr [esi + 0x80c]
+005AF0D7 6a00               push     0
+005AF0D9 e8529ee8ff         call     0x438f30
+005AF0DE 50                 push     eax
+005AF0DF b9b8617800         mov      ecx, 0x7861b8
+005AF0E4 e83712fbff         call     0x560320
+005AF0E9 6810f36600         push     0x66f310
+005AF0EE b9b8617800         mov      ecx, 0x7861b8
+005AF0F3 e81814fbff         call     0x560510
+005AF0F8 8b8e0c080000       mov      ecx, dword ptr [esi + 0x80c]
+005AF0FE 8b7c2414           mov      edi, dword ptr [esp + 0x14]
+005AF102 85c9               test     ecx, ecx
+005AF104 740b               je       0x5af111
+005AF106 8b01               mov      eax, dword ptr [ecx]
+005AF108 57                 push     edi
+005AF109 53                 push     ebx
+005AF10A ff5064             call     dword ptr [eax + 0x64]
+005AF10D 85c0               test     eax, eax
+005AF10F 7509               jne      0x5af11a
+005AF111 57                 push     edi
+005AF112 53                 push     ebx
+005AF113 8bce               mov      ecx, esi
+005AF115 e896ebf6ff         call     0x51dcb0
+005AF11A 5f                 pop      edi
+005AF11B 5e                 pop      esi
+005AF11C 5b                 pop      ebx
+005AF11D c20800             ret      8

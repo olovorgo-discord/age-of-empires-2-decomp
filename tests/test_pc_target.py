@@ -310,6 +310,20 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             44,
         ),
         (
+            "one_button_tech_tree_command_5af0c0_disassembly.txt",
+            0x005AF0C0,
+            0x005AF120,
+            "CCA04DF47A1C8B57BBD866D2C7219A951CC9158FA084BFC546E3E8B9A500AB5E",
+            34,
+        ),
+        (
+            "one_button_tech_tree_fallback_51dcb0_disassembly.txt",
+            0x0051DCB0,
+            0x0051DCC0,
+            "DA8BA144E75A66D0069C294448C6DE9ED6A0AD3E5D2DBEA20B96B413D6CB6F97",
+            13,
+        ),
+        (
             "shared_base_object_set_field008_4392d0_disassembly.txt",
             0x004392D0,
             0x004392E0,
@@ -377,10 +391,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,208 production reconstruction translation units" in normalized_analysis
-    assert "1,233" in normalized_analysis
-    assert "25 test units comprise" in normalized_analysis
-    assert "All thirty-eight promoted source units" in normalized_analysis
+    assert "1,209 production reconstruction translation units" in normalized_analysis
+    assert "1,235" in normalized_analysis
+    assert "26 test units comprise" in normalized_analysis
+    assert "All thirty-nine promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -388,6 +402,7 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     render_root = PROJECT_ROOT / "src" / "pc" / "render"
     memory_root = PROJECT_ROOT / "src" / "pc" / "memory"
     core_root = PROJECT_ROOT / "src" / "pc" / "core"
+    ui_root = PROJECT_ROOT / "src" / "pc" / "ui"
     expected_sources = {
         "blend_tables_419400.cpp": (
             "0x00419400",
@@ -990,6 +1005,30 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             '"Terrain Buffer"',
         ),
     }
+    expected_ui_sources = {
+        "one_button_tech_tree_command_5af0c0.cpp": (
+            "0x005AF0C0",
+            "0x005AF11D",
+            "0x0051DCB0",
+            "0x0051DCB2",
+            "0x0051DCB5",
+            "0x0051DCC0",
+            "0x007861B8",
+            "0x0066F310",
+            "0x00560320",
+            "0x00560510",
+            "0x17D3",
+            "OneButtonTechTreeScreen::DispatchCommand",
+            "screenObject->GetSharedBaseName()",
+            "SharedBaseRegistry_007861B8.SelectObjectByName(screenName, nullptr)",
+            "SharedBaseRegistry_007861B8.DeleteObjectByName(",
+            "using CommandCallback =",
+            "static_assert(sizeof(CommandCallback) >= sizeof(void *));",
+            "alignas(CommandCallback) unsigned char callbackStorage[",
+            "return DispatchCommandFallback(command, argument);",
+            "Byte-equivalence verification is still pending.",
+        ),
+    }
 
     expected_memory_sources = {
         "virtual_memory_decommit_543950.cpp": (
@@ -1052,6 +1091,7 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "render": (render_root, expected_sources),
         "memory": (memory_root, expected_memory_sources),
         "core": (core_root, expected_core_sources),
+        "ui": (ui_root, expected_ui_sources),
     }
     for group_name, (source_root, grouped_sources) in source_groups.items():
         for filename, required_tokens in grouped_sources.items():
@@ -1094,6 +1134,9 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert core_header_path.is_file()
     header = header_path.read_text(encoding="utf-8")
     core_header = core_header_path.read_text(encoding="utf-8")
+    ui_header_path = ui_root / "one_button_tech_tree.h"
+    assert ui_header_path.is_file()
+    ui_header = ui_header_path.read_text(encoding="utf-8")
     for token in (
         "storage[0x208]",
         "sizeof(GraphicSurface) == 0x208",
@@ -1265,6 +1308,16 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "SubObject0043E3C0()",
     ):
         assert token in core_header, token
+
+    for token in (
+        "OneButtonTechTreeScreenObject",
+        "OneButtonTechTreeScreen",
+        "offsetof(OneButtonTechTreeScreen, screenObject) == 0x80C)",
+        "CommandCallback(std::uint32_t command, std::uint32_t argument) const",
+        "DispatchCommand(std::uint32_t command, std::uint32_t argument)",
+        "DispatchCommandFallback(",
+    ):
+        assert token in ui_header, token
 
     behavior_test_path = render_root / "pc_render_test.cpp"
     assert behavior_test_path.is_file()
@@ -1599,6 +1652,62 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in transition_test, token
 
+    one_button_tech_tree_test_path = (
+        ui_root / "pc_one_button_tech_tree_command_test.cpp"
+    )
+    assert one_button_tech_tree_test_path.is_file()
+    one_button_tech_tree_test = one_button_tech_tree_test_path.read_text(
+        encoding="utf-8"
+    )
+    for token in (
+        "0x005AF0C0",
+        "0x0051DCB0",
+        "0x17D3",
+        "0x0066F310",
+        "using aoe2::pc::OneButtonTechTreeScreen;",
+        "using aoe2::pc::OneButtonTechTreeScreenObject;",
+        "EventKind::Capture",
+        "EventKind::Activation",
+        "EventKind::Notification",
+        "EventKind::UpdateWindow",
+        "EventKind::DeletingDestroy",
+        "EventKind::ReleaseNode",
+        "EventKind::Command",
+        "StoreCallback",
+        "static_assert(sizeof(Callback) >= sizeof(void *));",
+        "alignas(Callback) unsigned char callbackStorage[sizeof(Callback)] = {};",
+        "std::memcpy(&vtableEntry, callbackStorage, sizeof(vtableEntry));",
+        "WindowHandle_007911D8",
+        "WindowHandle_007911D8 = kTestWindowHandle;",
+        "Import_UpdateWindow_006352B4",
+        "Import_ReleaseCapture_0063539C",
+        "OneButtonTechTreeScreenObject::CommandCallback",
+        'u"active-tech-tree"',
+        'u"One Button Tech Tree Screen"',
+        "owner.DispatchCommand(kSpecialCommand, kArgument)",
+        "oldCurrent.capturedInput068 == nullptr",
+        "releaseCaptureCallCount == 1",
+        "screen.field004 == &oldSelected",
+        "SharedBaseRegistry_007861B8.reference010 == &screen",
+        "SharedBaseRegistry_007861B8.reference008 == nullptr",
+        "SharedBaseRegistry_007861B8.reference00C == nullptr",
+        "SharedBaseRegistry_007861B8.nodeCount018 == 1",
+        "sentinel.next == &screenNode",
+        "screenNode.next == &sentinel",
+        "CheckEvent(4, EventKind::UpdateWindow, kTestWindowHandle",
+        "CheckEvent(5, EventKind::DeletingDestroy, &oneButton, 1",
+        "CheckEvent(6, EventKind::ReleaseNode, &oneButtonNode",
+        "CheckEvent(7, EventKind::Command, &screen, kSpecialCommand, kArgument",
+        "commandCallbackResult = 0;",
+        "owner.DispatchCommand(0x1234, 0x8765)",
+        "events.size() == 1",
+        "owner.screenObject = nullptr;",
+        "owner.DispatchCommand(0x9999, 0x4321)",
+        "events.empty()",
+        "owner.DispatchCommandFallback(0xABCD, 0xEF01)",
+    ):
+        assert token in one_button_tech_tree_test, token
+
     cleanup_test_path = render_root / "pc_cleanup_test.cpp"
     assert cleanup_test_path.is_file()
     cleanup_test = cleanup_test_path.read_text(encoding="utf-8")
@@ -1781,6 +1890,19 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "add_test(NAME aoe2_pc_shared_base_registry_transition_tests COMMAND "
         "aoe2_pc_shared_base_registry_transition_test)"
     ) in cmake
+    assert "add_executable(aoe2_pc_one_button_tech_tree_command_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_one_button_tech_tree_command_test)"
+        in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_one_button_tech_tree_command_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_one_button_tech_tree_command_tests COMMAND "
+        "aoe2_pc_one_button_tech_tree_command_test)"
+    ) in cmake
     assert "add_executable(aoe2_pc_memory_helper_test" in cmake
     assert "configure_reconstruction_target(aoe2_pc_memory_helper_test)" in cmake
     assert (
@@ -1813,7 +1935,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_render_manager_destroy_test'",
         "'aoe2_pc_game_world_accessors_test'",
         "'aoe2_pc_shared_base_registry_transition_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests)$",
+        "'aoe2_pc_one_button_tech_tree_command_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

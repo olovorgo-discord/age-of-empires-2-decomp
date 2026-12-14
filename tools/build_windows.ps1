@@ -61,9 +61,10 @@ $targets += 'aoe2_pc_memory_helper_test'
 $targets += 'aoe2_pc_render_manager_destroy_test'
 $targets += 'aoe2_pc_game_world_accessors_test'
 $targets += 'aoe2_pc_shared_base_registry_transition_test'
+$targets += 'aoe2_pc_one_button_tech_tree_command_test'
 $targetArgs = ($targets | ForEach-Object { '--target'; $_ }) -join ' '
 
-$command = "`"$vcvars`" x86 && cmake -S `"$repo`" -B `"$buildDir`" -G Ninja $pythonOption $configurationOption -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_MAKE_PROGRAM=`"$ninja`" && cmake --build `"$buildDir`" --config $Configuration $targetArgs && ctest --test-dir `"$buildDir`" -C $Configuration -R `"^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests)$`" --output-on-failure"
+$command = "`"$vcvars`" x86 && cmake -S `"$repo`" -B `"$buildDir`" -G Ninja $pythonOption $configurationOption -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_MAKE_PROGRAM=`"$ninja`" && cmake --build `"$buildDir`" --config $Configuration $targetArgs && ctest --test-dir `"$buildDir`" -C $Configuration -R `"^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests)$`" --output-on-failure"
 & cmd.exe /s /c $command
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE

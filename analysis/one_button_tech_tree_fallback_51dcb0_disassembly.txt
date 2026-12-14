@@ -1,0 +1,13 @@
+0051DCB0 33c0               xor      eax, eax
+0051DCB2 c20800             ret      8
+0051DCB5 90                 nop
+0051DCB6 90                 nop
+0051DCB7 90                 nop
+0051DCB8 90                 nop
+0051DCB9 90                 nop
+0051DCBA 90                 nop
+0051DCBB 90                 nop
+0051DCBC 90                 nop
+0051DCBD 90                 nop
+0051DCBE 90                 nop
+0051DCBF 90                 nop
