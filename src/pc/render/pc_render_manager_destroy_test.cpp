@@ -58,7 +58,7 @@ constexpr std::uint32_t kInitialGlobalState148 = 0xD4C3B2A1;
 void *release034cOrderProbe = nullptr;
 void *release378OrderProbe = nullptr;
 aoe2::pc::InputCaptureTarget *releaseCaptureTargetProbe = nullptr;
-aoe2::pc::InputCaptureManager *releaseCaptureManagerProbe = nullptr;
+aoe2::pc::SharedBaseRegistry *releaseCaptureManagerProbe = nullptr;
 std::uint32_t releaseCaptureCallCount = 0;
 aoe2::pc::SharedBaseRegistry *removeReleaseRegistry = nullptr;
 aoe2::pc::SharedBaseRegistryNode *removeReleaseNode = nullptr;
@@ -94,18 +94,18 @@ GraphicSurface::~GraphicSurface() {
 } // namespace aoe2::pc
 
 extern "C" aoe2::pc::GlobalStateObject *GlobalState_0078795C = nullptr;
-extern "C" aoe2::pc::InputCaptureManager InputCaptureManager_007861B8 = {};
+extern "C" aoe2::pc::SharedBaseRegistry SharedBaseRegistry_007861B8 = {};
 
 extern "C" std::int32_t PC_WINAPI Import_ReleaseCapture_0063539C() {
     ++releaseCaptureCallCount;
     Check(releaseCaptureTargetProbe != nullptr,
           "ReleaseCapture observes the captured-input receiver");
     Check(releaseCaptureManagerProbe != nullptr,
-          "ReleaseCapture observes the input-capture manager");
+          "ReleaseCapture observes the shared-base registry");
     Check(releaseCaptureTargetProbe->capturedInput068 != nullptr,
           "ReleaseCapture is called before the receiver's +0x68 field is cleared");
-    Check(releaseCaptureManagerProbe->activeTarget004 == nullptr,
-          "the manager active target is cleared before ReleaseCapture is called");
+    Check(releaseCaptureManagerProbe->reference004 == nullptr,
+          "the registry active object is cleared before ReleaseCapture is called");
     return 1;
 }
 
@@ -168,29 +168,29 @@ extern "C" std::uint32_t RenderDataLoadedFlag_00683CC0 = 0;
 extern "C" void *RenderDataTablePointer_00683C80 = nullptr;
 
 int main() {
-    std::uint8_t inputTargetAStorage = 0;
-    std::uint8_t inputTargetBStorage = 0;
-    aoe2::pc::InputCaptureManager inputCaptureManager{};
-    inputCaptureManager.SetActiveTarget(&inputTargetAStorage);
-    Check(inputCaptureManager.activeTarget004 == &inputTargetAStorage,
-          "setter at 0x004370B0 stores the active target at +0x04");
-    Check(inputCaptureManager.GetActiveTarget() == &inputTargetAStorage,
-          "getter at 0x00553EA0 returns the active target at +0x04");
-    Check(inputCaptureManager.activeTarget004 == &inputTargetAStorage,
-          "getter at 0x00553EA0 does not modify the active target");
-    inputCaptureManager.SetActiveTarget(&inputTargetBStorage);
-    Check(inputCaptureManager.GetActiveTarget() == &inputTargetBStorage,
-          "setter at 0x004370B0 replaces an existing active target");
-    inputCaptureManager.SetActiveTarget(nullptr);
-    Check(inputCaptureManager.activeTarget004 == nullptr && inputCaptureManager.GetActiveTarget() == nullptr,
-          "setter at 0x004370B0 clears the active target");
+    aoe2::pc::SharedBaseObject inputTargetA{};
+    aoe2::pc::SharedBaseObject inputTargetB{};
+    aoe2::pc::SharedBaseRegistry activeObjectRegistry{};
+    activeObjectRegistry.SetActiveObject(&inputTargetA);
+    Check(activeObjectRegistry.reference004 == &inputTargetA,
+          "setter at 0x004370B0 stores the active shared-base object at +0x04");
+    Check(activeObjectRegistry.GetActiveObject() == &inputTargetA,
+          "getter at 0x00553EA0 returns the active shared-base object at +0x04");
+    Check(activeObjectRegistry.reference004 == &inputTargetA,
+          "getter at 0x00553EA0 does not modify the active shared-base object");
+    activeObjectRegistry.SetActiveObject(&inputTargetB);
+    Check(activeObjectRegistry.GetActiveObject() == &inputTargetB,
+          "setter at 0x004370B0 replaces an existing active shared-base object");
+    activeObjectRegistry.SetActiveObject(nullptr);
+    Check(activeObjectRegistry.reference004 == nullptr && activeObjectRegistry.GetActiveObject() == nullptr,
+          "setter at 0x004370B0 clears the active shared-base object");
 
     std::uint8_t capturedInputAStorage = 0;
     std::uint8_t capturedInputBStorage = 0;
     aoe2::pc::InputCaptureTarget inputCaptureTarget{};
     aoe2::pc::InputCaptureTarget otherInputCaptureTarget{};
     releaseCaptureTargetProbe = &inputCaptureTarget;
-    releaseCaptureManagerProbe = &InputCaptureManager_007861B8;
+    releaseCaptureManagerProbe = &SharedBaseRegistry_007861B8;
     inputCaptureTarget.ReleaseCapturedInput();
     Check(inputCaptureTarget.capturedInput068 == nullptr,
           "cleanup at 0x00562850 returns when its +0x68 field is null");
@@ -198,25 +198,25 @@ int main() {
           "a null +0x68 field does not call ReleaseCapture");
 
     inputCaptureTarget.capturedInput068 = &capturedInputAStorage;
-    InputCaptureManager_007861B8.activeTarget004 = &otherInputCaptureTarget;
+    SharedBaseRegistry_007861B8.reference004 = &otherInputCaptureTarget;
     inputCaptureTarget.ReleaseCapturedInput();
     Check(inputCaptureTarget.capturedInput068 == nullptr,
-          "cleanup clears +0x68 even when the manager target differs");
-    Check(InputCaptureManager_007861B8.activeTarget004 == &otherInputCaptureTarget,
-          "a differing manager target is retained");
+          "cleanup clears +0x68 even when the registry object differs");
+    Check(SharedBaseRegistry_007861B8.reference004 == &otherInputCaptureTarget,
+          "a differing registry object is retained");
     Check(releaseCaptureCallCount == 0,
-          "a differing manager target does not call ReleaseCapture");
+          "a differing registry object does not call ReleaseCapture");
 
     inputCaptureTarget.capturedInput068 = &capturedInputBStorage;
-    InputCaptureManager_007861B8.activeTarget004 = &inputCaptureTarget;
+    SharedBaseRegistry_007861B8.reference004 = &inputCaptureTarget;
     inputCaptureTarget.ReleaseCapturedInput();
     Check(inputCaptureTarget.capturedInput068 == nullptr,
           "matching cleanup clears the receiver's +0x68 field");
-    Check(InputCaptureManager_007861B8.activeTarget004 == nullptr,
-          "matching cleanup clears the manager active target");
+    Check(SharedBaseRegistry_007861B8.reference004 == nullptr,
+          "matching cleanup clears the registry active object");
     Check(releaseCaptureCallCount == 1,
           "matching cleanup calls ReleaseCapture exactly once");
-    InputCaptureManager_007861B8.activeTarget004 = nullptr;
+    SharedBaseRegistry_007861B8.reference004 = nullptr;
     releaseCaptureTargetProbe = nullptr;
     releaseCaptureManagerProbe = nullptr;
 

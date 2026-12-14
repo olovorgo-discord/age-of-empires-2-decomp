@@ -45,12 +45,12 @@ The provisional public symbol is:
 
 ## Recovered dependencies and object layout
 
-The method uses the input-capture manager object at fixed address `0x007861B8`.
+The method uses the shared-base registry object at fixed address `0x007861B8`.
 
 | Dependency | Purpose |
 |---|---|
-| `0x00553EA0` | Return the manager active target at `+0x04` |
-| `0x004370B0` | Replace the manager active target at `+0x04` |
+| `0x00553EA0` | Return the registry active object at `+0x04` |
+| `0x004370B0` | Replace the registry active object at `+0x04` |
 | `0x0063539C` | `USER32.ReleaseCapture` import slot |
 
 The receiver uses the provisional layout established here:
@@ -60,30 +60,30 @@ The receiver uses the provisional layout established here:
 | Input-capture participation field | `+0x68` |
 
 The field at `+0x68` is tested only for zero or non-zero. Its value is never
-compared with the manager's active target. The manager target is compared with
+compared with the registry's active object. The registry object is compared with
 the receiver pointer itself.
 
 ## Release behavior
 
 When the field at receiver `+0x68` is null, the method returns without calling
-either manager accessor or the import.
+either registry accessor or the import.
 
 For a non-null `+0x68` value, the method performs these operations in order:
 
-1. Read the fixed manager object at `0x007861B8`.
-2. Call `0x00553EA0` to obtain the active target at manager `+0x04`.
+1. Read the fixed registry object at `0x007861B8`.
+2. Call `0x00553EA0` to obtain the active object at registry `+0x04`.
 3. Compare the returned target with the receiver pointer.
 4. If they differ, skip the setter and the `ReleaseCapture` import.
 5. If they match:
    1. Push zero.
-   2. Restore `ECX` to the fixed manager object.
-   3. Call `0x004370B0` to store null at manager `+0x04`.
+   2. Restore `ECX` to the fixed registry object.
+   3. Call `0x004370B0` to store null at registry `+0x04`.
    4. Indirectly call `USER32.ReleaseCapture` through IAT slot `0x0063539C`.
 6. Store null at receiver `+0x68`.
 7. Pop `ESI` and return.
 
 Therefore a non-null receiver field is cleared in both the matching and
-non-matching manager-target cases. The manager target and `ReleaseCapture` are
+non-matching registry-object cases. The registry object and `ReleaseCapture` are
 changed only in the matching case.
 
 ## Regression evidence
@@ -115,10 +115,10 @@ run.
 The native test verifies:
 
 - A null receiver `+0x68` field does not call `ReleaseCapture`.
-- A non-null receiver field is cleared even when the manager target differs.
-- A differing manager target is retained.
-- A differing manager target does not call `ReleaseCapture`.
-- A matching manager target is cleared before `ReleaseCapture` is called.
+- A non-null receiver field is cleared even when the registry object differs.
+- A differing registry object is retained.
+- A differing registry object does not call `ReleaseCapture`.
+- A matching registry object is cleared before `ReleaseCapture` is called.
 - `ReleaseCapture` is called while the receiver's `+0x68` field is still
   non-null.
 - The receiver field is cleared after `ReleaseCapture` returns.
@@ -157,10 +157,10 @@ into `EAX` followed by a two-byte `TEST EAX, EAX`.
 
 The five `.text$mn` relocations are:
 
-1. `DIR32` for the fixed manager object before the getter call.
-2. `REL32` for `InputCaptureManager::GetActiveTarget`.
-3. `DIR32` for the fixed manager object before the setter call.
-4. `REL32` for `InputCaptureManager::SetActiveTarget`.
+1. `DIR32` for the fixed registry object before the getter call.
+2. `REL32` for `SharedBaseRegistry::GetActiveObject`.
+3. `DIR32` for the fixed registry object before the setter call.
+4. `REL32` for `SharedBaseRegistry::SetActiveObject`.
 5. `REL32` for `_Import_ReleaseCapture_0063539C@0`.
 
 The original embeds `0x007861B8` directly and calls through the IAT slot at
@@ -169,9 +169,9 @@ external symbol and the import as an address-named function seam. These are
 object-model differences, and machine-code equivalence remains pending.
 
 The object preserves the non-const `thiscall` ABI, void return, plain `RET`,
-receiver offset `+0x68`, fixed-manager dependency, getter-before-comparison
+receiver offset `+0x68`, fixed-registry dependency, getter-before-comparison
 order, setter-before-import order, import-before-local-clear order, and the
-distinction between matching and non-matching manager targets.
+distinction between matching and non-matching registry objects.
 
 The latest clean MSVC x86 build after adding `0x00562850` completed with exit
 code 0. It reported 32 promoted PC-native source units, 1,202 production
@@ -182,7 +182,7 @@ passed both retail-data checks.
 
 ## Limits
 
-`InputCaptureTarget`, `InputCaptureManager`, `capturedInput068`, and
-`activeTarget004` are provisional names. The original type and member names are
+`InputCaptureTarget`, `capturedInput068`, and
+`reference004` are provisional names. The original type and member names are
 not yet recovered. `0x00560F60` still needs promotion before this cleanup is
 integrated into the complete shared-base teardown sequence.

@@ -90,7 +90,7 @@ The immediate prerequisites are:
   release captured input only when the object at `+0x68` is the active capture
   target. Its direct accessors at `0x00553EA0` and `0x004370B0` are
   reconstructed in
-  [`input_capture_manager_553ea0_4370b0.md`](input_capture_manager_553ea0_4370b0.md).
+  [`shared_base_registry_active_object_553ea0_4370b0.md`](shared_base_registry_active_object_553ea0_4370b0.md).
 
 These dependencies are promoted source slices; `0x00560F60` itself remains a
 future reconstruction target.

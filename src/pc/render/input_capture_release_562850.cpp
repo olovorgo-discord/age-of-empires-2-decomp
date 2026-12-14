@@ -5,9 +5,9 @@
 //
 // This 32-bit non-const thiscall method takes no stack argument and returns
 // no value. It returns immediately when the receiver's captured-input field at
-// +0x68 is null. For a non-null field it reads the fixed input-capture manager
-// object at 0x007861B8. It reads that target through 0x00553EA0. When the
-// active target at +0x04 equals the receiver, it stores null through
+// +0x68 is null. For a non-null field it reads the fixed shared-base registry
+// object at 0x007861B8. It reads that object through 0x00553EA0. When the
+// active object at +0x04 equals the receiver, it stores null through
 // 0x004370B0 and invokes the USER32.ReleaseCapture import slot at 0x0063539C.
 // In every non-null case it finally clears the receiver's field at +0x68.
 //
@@ -18,7 +18,7 @@
 
 namespace aoe2::pc {
 
-extern "C" InputCaptureManager InputCaptureManager_007861B8;
+extern "C" SharedBaseRegistry SharedBaseRegistry_007861B8;
 
 extern "C" std::int32_t PC_WINAPI Import_ReleaseCapture_0063539C();
 
@@ -27,8 +27,8 @@ void InputCaptureTarget::ReleaseCapturedInput() {
         return;
     }
 
-    if (InputCaptureManager_007861B8.GetActiveTarget() == this) {
-        InputCaptureManager_007861B8.SetActiveTarget(nullptr);
+    if (SharedBaseRegistry_007861B8.GetActiveObject() == this) {
+        SharedBaseRegistry_007861B8.SetActiveObject(nullptr);
         static_cast<void>(Import_ReleaseCapture_0063539C());
     }
 

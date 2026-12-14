@@ -28,7 +28,7 @@ PC-native memory helpers.
 The newest render routines are the RenderManager deleting destructor at
 `0x004187F0`, its scalar destructor at `0x00418810`, its node-chain cleanup
 method at `0x00421D00`, and its terrain-layer destructor at `0x00422FC0`.
-The input-capture manager accessors are at `0x004370B0` and
+The shared-base registry active-object accessors are at `0x004370B0` and
 `0x00553EA0`, and input-capture cleanup is at `0x00562850`. The owned-object teardown pair is at `0x004D6E30` and
 `0x004D70F0`, the shared-base name getter is at `0x00438F30`, registry node removal is at
 `0x00560290`, registry name membership is at `0x00560570`, registry reference
@@ -103,8 +103,8 @@ the terrain-layer destructor notes are in
 [`analysis/terrain_layer_destructor_422fc0.md`](analysis/terrain_layer_destructor_422fc0.md),
 the owned-object teardown notes are in
 [`analysis/render_owned_object_teardown_4d6e30_4d70f0.md`](analysis/render_owned_object_teardown_4d6e30_4d70f0.md),
-the input-capture manager accessor notes are in
-[`analysis/input_capture_manager_553ea0_4370b0.md`](analysis/input_capture_manager_553ea0_4370b0.md),
+the shared-base registry active-object notes are in
+[`analysis/shared_base_registry_active_object_553ea0_4370b0.md`](analysis/shared_base_registry_active_object_553ea0_4370b0.md),
 the input-capture cleanup notes are in
 [`analysis/input_capture_release_562850.md`](analysis/input_capture_release_562850.md),
 the shared-base getter notes are in

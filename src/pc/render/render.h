@@ -21,31 +21,6 @@ class GraphicSurface {
 
 static_assert(sizeof(GraphicSurface) == 0x208);
 
-// Manager at 0x007861B8 used by the input-capture helpers. 0x00553EA0
-// returns the pointer at +0x04, and 0x004370B0 replaces it.
-struct InputCaptureManager {
-    std::uint8_t padding000[0x04];
-    void *activeTarget004;
-
-    void *GetActiveTarget() const;
-    void SetActiveTarget(void *target);
-};
-
-static_assert(offsetof(InputCaptureManager, activeTarget004) == 0x04);
-static_assert(sizeof(InputCaptureManager) == 0x08);
-
-// Receiver layout used by 0x00562850. The field at +0x68 is non-null while
-// the object participates in captured input.
-struct InputCaptureTarget {
-    std::uint8_t prefix000[0x68];
-    void *capturedInput068;
-
-    void ReleaseCapturedInput();
-};
-
-static_assert(offsetof(InputCaptureTarget, capturedInput068) == 0x68);
-static_assert(sizeof(InputCaptureTarget) == 0x6C);
-
 struct RenderDimensions {
     std::uint8_t padding000[0x18];
     std::uint32_t field18;
@@ -230,6 +205,18 @@ static_assert(offsetof(SharedBaseObject, height) == 0x18);
 static_assert(offsetof(SharedBaseObject, sharedBaseName) == 0x1C);
 static_assert(sizeof(SharedBaseObject) == 0x20);
 
+// Receiver layout used by 0x00562850. The field at +0x68 is non-null while
+// the shared-base object participates in captured input.
+struct InputCaptureTarget : SharedBaseObject {
+    std::uint8_t padding020[0x68 - sizeof(SharedBaseObject)];
+    void *capturedInput068;
+
+    void ReleaseCapturedInput();
+};
+
+static_assert(offsetof(InputCaptureTarget, capturedInput068) == 0x68);
+static_assert(sizeof(InputCaptureTarget) == 0x6C);
+
 // Circular list node used by the shared-base registry searches. 0x00560600
 // reads the referenced object from +0x00 and walks +0x04 and +0x08.
 struct SharedBaseRegistryNode {
@@ -258,6 +245,8 @@ struct SharedBaseRegistry {
     SharedBaseObject *reference01C;
 
     void ClearReferencesToObject(SharedBaseObject *object);
+    void *GetActiveObject() const;
+    void SetActiveObject(SharedBaseObject *object);
     std::int32_t ContainsObject(const SharedBaseObject *object) const;
     std::int32_t RemoveNodeByName(const char16_t *name);
     SharedBaseRegistryNode *FindNodeByName(const char16_t *name) const;
