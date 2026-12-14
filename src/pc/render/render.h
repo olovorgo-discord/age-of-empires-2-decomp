@@ -330,8 +330,8 @@ static_assert(offsetof(DoublyLinkedObjectList, last05C) == 0x5C);
 static_assert(sizeof(DoublyLinkedObjectList) == 0x60);
 
 // Layout verified from 0x004187F0 and 0x00418810. The vtable slot is
-// restored explicitly because the target scalar destructor writes 0x00635F84
-// before running the destruction sequence.
+// written explicitly because the target scalar destructor first installs
+// 0x00635F84, and its two calls to the shared-base cleanup leave 0x00642A90.
 struct RenderManager : SharedBaseObject {
     std::uint8_t padding0F8[0x110 - sizeof(SharedBaseObject)];
     RenderSupportObject *renderSupportObject;

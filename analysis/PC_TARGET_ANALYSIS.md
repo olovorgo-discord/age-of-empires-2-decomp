@@ -314,9 +314,11 @@ word, always calls the scalar destructor at `0x00418810`, frees the object
 through `0x006137BE` when bit zero is set, returns the original object pointer,
 and removes four argument bytes with `ret 4`.
 
-`0x00418810` restores the vtable pointer at `+0x000` to `0x00635F84`. The
-first dword of that vtable is `0x004187F0`, linking the scalar and deleting
-destructors through the object vtable.
+`0x00418810` initially restores the vtable pointer at `+0x000` to
+`0x00635F84`. Its two direct calls to the reconstructed cleanup at
+`0x00560F60` leave `0x00642A90` at `+0x000`. The first dword at
+`0x00635F84` is `0x004187F0`, linking the scalar and deleting destructors
+through the object vtable.
 
 The scalar destructor destroys and releases the water-animation dynamic SLP at
 `+0x168`, calls `0x0041A440` to release and clear the terrain surface at

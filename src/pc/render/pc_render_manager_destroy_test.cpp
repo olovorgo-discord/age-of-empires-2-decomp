@@ -21,7 +21,6 @@ enum class EventKind : std::uint8_t {
     LinkedObjectNotify,
     SurfaceDestroy,
     CleanupRenderSupport,
-    SharedBaseCleanup,
 };
 
 struct Event {
@@ -169,10 +168,6 @@ extern "C" std::int32_t PC_WINAPI Import_DeleteObject_00635034(void *object) {
 
 extern "C" void CleanupRenderSupport_00586640(aoe2::pc::RenderSupportObject *self) {
     Record(EventKind::CleanupRenderSupport, self);
-}
-
-extern "C" void InvokeSharedBaseCleanup_00560F60(aoe2::pc::RenderManager *self) {
-    Record(EventKind::SharedBaseCleanup, self);
 }
 
 extern "C" std::uint32_t RenderDataLoadedFlag_00683CC0 = 0;
@@ -703,6 +698,12 @@ int main() {
     renderAssetSlp.frameArray = nullptr;
     renderAssetSlp.frameCount = 0;
 
+    aoe2::pc::SharedBaseRegistryNode renderManagerRegistrySentinel{};
+    renderManagerRegistrySentinel.previous = &renderManagerRegistrySentinel;
+    renderManagerRegistrySentinel.next = &renderManagerRegistrySentinel;
+    SharedBaseRegistry_007861B8 = {};
+    SharedBaseRegistry_007861B8.sentinel014 = &renderManagerRegistrySentinel;
+
     aoe2::pc::RenderManager manager{};
     manager.stockGdiObject = &stockGdiObjectStorage;
     manager.createdPen = &createdPenStorage;
@@ -758,7 +759,8 @@ int main() {
     pointerReleaseProbe.ReleasePointerList();
     manager.Destroy();
 
-    Check(manager.vtablePointer == reinterpret_cast<void *>(0x00635f84), "scalar destructor restores the vtable pointer");
+    Check(manager.vtablePointer == reinterpret_cast<void *>(0x00642a90),
+          "scalar destructor ends with the shared-base vtable pointer");
     Check(manager.waterAnimationSlp == nullptr, "water-animation SLP pointer is cleared");
     Check(manager.terrainSurface == nullptr, "terrain-surface pointer is cleared");
     Check(manager.createdPen == nullptr, "created GDI pen is cleared");
@@ -887,11 +889,12 @@ int main() {
         {EventKind::Release, &thirdNode},
         {EventKind::SurfaceDestroy, fullMapSurfaceStorage},
         {EventKind::Free, fullMapSurfaceStorage},
-        {EventKind::SharedBaseCleanup, &manager},
-        {EventKind::SharedBaseCleanup, &manager},
+        {EventKind::Release, reinterpret_cast<void *>(const_cast<char16_t *>(sharedBaseNameStorage.c_str()))},
+        {EventKind::Release, reinterpret_cast<void *>(const_cast<char16_t *>(sharedBaseNameStorage.c_str()))},
     });
 
     aoe2::pc::RenderManager flagsZeroManager{};
+    flagsZeroManager.sharedBaseName = sharedBaseNameStorage.c_str();
     globalState.stateField144 = 0x11111111;
     globalState.stateField148 = 0x22222222;
     events.clear();
@@ -899,13 +902,14 @@ int main() {
     Check(flagsZeroResult == &flagsZeroManager, "deleting destructor returns the object");
     CheckEvents({
         {EventKind::CleanupRenderSupport, nullptr},
-        {EventKind::SharedBaseCleanup, &flagsZeroManager},
-        {EventKind::SharedBaseCleanup, &flagsZeroManager},
+        {EventKind::Release, reinterpret_cast<void *>(const_cast<char16_t *>(sharedBaseNameStorage.c_str()))},
+        {EventKind::Release, reinterpret_cast<void *>(const_cast<char16_t *>(sharedBaseNameStorage.c_str()))},
     });
     Check(globalState.stateField144 == 0, "flags-zero destruction clears global-state field +0x144");
     Check(globalState.stateField148 == 0, "flags-zero destruction clears global-state field +0x148");
 
     aoe2::pc::RenderManager flagsOneManager{};
+    flagsOneManager.sharedBaseName = sharedBaseNameStorage.c_str();
     globalState.stateField144 = 0x33333333;
     globalState.stateField148 = 0x44444444;
     events.clear();
@@ -913,8 +917,8 @@ int main() {
     Check(flagsOneResult == &flagsOneManager, "deleting destructor returns the object before freeing");
     CheckEvents({
         {EventKind::CleanupRenderSupport, nullptr},
-        {EventKind::SharedBaseCleanup, &flagsOneManager},
-        {EventKind::SharedBaseCleanup, &flagsOneManager},
+        {EventKind::Release, reinterpret_cast<void *>(const_cast<char16_t *>(sharedBaseNameStorage.c_str()))},
+        {EventKind::Release, reinterpret_cast<void *>(const_cast<char16_t *>(sharedBaseNameStorage.c_str()))},
         {EventKind::Free, &flagsOneManager},
     });
     Check(globalState.stateField144 == 0, "flags-one destruction clears global-state field +0x144");

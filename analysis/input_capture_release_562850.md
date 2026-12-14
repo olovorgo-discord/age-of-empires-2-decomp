@@ -186,5 +186,5 @@ byte object size, five relocations, or observable behavior.
 `capturedInput068` and `reference004` are provisional names. The original type
 and member names are not yet recovered. `0x00560F60` is reconstructed in
 [`shared_base_object_destroy_560f60.md`](shared_base_object_destroy_560f60.md),
-but the two calls in `0x00418810` still route through the
-`InvokeSharedBaseCleanup_00560F60` test seam.
+and the two calls in `0x00418810` now invoke that reconstructed method
+directly.

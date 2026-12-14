@@ -6,8 +6,9 @@
 // Fourteen NOP bytes at 0x00418B92 through 0x00418B9F conclude the grouping.
 // This source intentionally covers only the scalar destructor.
 //
-// This 32-bit thiscall method restores the vtable pointer at +0x00 to
-// 0x00635F84. It destroys the water-animation dynamic SLP at +0x168, releases
+// This 32-bit thiscall method initially restores the vtable pointer at +0x00
+// to 0x00635F84. Its two final shared-base cleanup calls then leave 0x00642A90
+// at +0x00. It destroys the water-animation dynamic SLP at +0x168, releases
 // the terrain buffer, deletes the GDI pen at +0x160, clears the two global
 // render-data pointers, and releases the primary render-data set. It then
 // destroys three owned objects at +0x18C, +0x190, and +0x194, releases the
@@ -33,8 +34,8 @@ extern "C" void ReleaseMemory_006139B4(void *pointer);
 extern "C" std::int32_t PC_WINAPI Import_DeleteObject_00635034(void *object);
 
 // The owned-object teardown at 0x004D70F0 and the terrain-layer destructor at
-// 0x00422FC0 are reconstructed directly. 0x00560F60 remains unresolved.
-extern "C" void InvokeSharedBaseCleanup_00560F60(RenderManager *self);
+// 0x00422FC0 and the shared-base cleanup at 0x00560F60 are reconstructed
+// directly.
 
 // Render-data globals at 0x00683CC0 and 0x00683C80.
 extern "C" std::uint32_t RenderDataLoadedFlag_00683CC0;
@@ -126,8 +127,8 @@ void RenderManager::Destroy() {
         FreeMemory_006137BE(fullMapSurface);
     }
 
-    InvokeSharedBaseCleanup_00560F60(this);
-    InvokeSharedBaseCleanup_00560F60(this);
+    SharedBaseObject::Destroy();
+    SharedBaseObject::Destroy();
 }
 
 } // namespace aoe2::pc

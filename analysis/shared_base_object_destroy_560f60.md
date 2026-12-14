@@ -270,9 +270,10 @@ The placeholder `DoublyLinkedObjectList::Method020` preserves vtable slot
 of that virtual method remains a future reconstruction target. It is not yet safe
 to conclude that argument `2` denotes a specific notification mode.
 
-The two calls to `0x00560F60` in `0x00418810` still route through the
-address-named `InvokeSharedBaseCleanup_00560F60` test seam. Replacing that seam
-with direct calls to `SharedBaseObject::Destroy` requires a separate regression
-slice because it changes the existing RenderManager destruction-event contract.
+The two calls to `0x00560F60` in `0x00418810` now invoke the reconstructed
+`SharedBaseObject::Destroy` directly. The previous address-named test seam is no
+longer used. These direct calls leave `0x00642A90` in the RenderManager vtable
+slot, correcting the earlier assumption that `0x00635F84` remained the final
+value.
 
 Final linked-image placement and target-linker verification remain pending.

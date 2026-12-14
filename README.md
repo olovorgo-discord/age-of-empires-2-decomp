@@ -33,7 +33,7 @@ The shared-base registry active-object accessors are at `0x004370B0` and
 `0x004D70F0`, the shared-base name getter is at `0x00438F30`, registry node removal is at
 `0x00560290`, registry name membership is at `0x00560570`, registry reference
 clearing is at `0x005602E0`, registry name lookup is at `0x00560600`, doubly linked object detachment is at `0x00561180`, and shared-base cleanup is
-at `0x00560F60`. They restore the `0x00635F84` vtable, tear down the
+at `0x00560F60`. They first install the `0x00635F84` vtable, tear down the
 `g_wtr.slp` dynamic SLP, release terrain and render data, drain owned objects
 and arrays, call both global-state setters, and invoke the shared base cleanup
 twice. The deleting destructor honors bit
@@ -50,7 +50,9 @@ exactly. Its caller family also establishes a `0xF8`-byte `SharedBaseObject`
 prefix with geometry at `+0x0C`, `+0x10`, `+0x14`, and `+0x18`, a 16-bit
 name pointer at `+0x1C`, a primary render target at `+0x20`, a linked-object
 owner at `+0x40`, captured-input state at `+0x68`, and a GDI object at
-`+0x8C`. The global-state setters are `0x00576B60` and
+`+0x8C`. The reconstructed cleanup at `0x00560F60` is now invoked twice by
+`RenderManager::Destroy` without an intervening test seam, and it leaves
+`0x00642A90` in the vtable slot. The global-state setters are `0x00576B60` and
 `0x00576B70`. Their
 COFF objects reproduce the original 13-byte callable sequences exactly, and
 final linked-image placement remains pending.

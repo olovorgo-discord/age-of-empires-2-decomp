@@ -78,13 +78,13 @@ file.
 
 ## Vtable relationship
 
-The scalar destructor writes `0x00635F84` to the first dword of the object.
-The first dword at `0x00635F84` is `0x004187F0`, so this vtable slot contains
-the deleting destructor reconstructed by the first method.
+The scalar destructor initially writes `0x00635F84` to the first dword of
+the object. The first dword at `0x00635F84` is `0x004187F0`, so this vtable
+slot contains the deleting destructor reconstructed by the first method.
 
-This relationship explains why the scalar method restores the vtable before
-performing teardown. It is a normal MSVC scalar destructor behavior for a
-polymorphic object.
+The two final calls to the reconstructed cleanup at `0x00560F60` each write
+`0x00642A90` to the same dword. Therefore the scalar destructor ends with
+`0x00642A90` at `+0x000`.
 
 ## Embedded initializer context
 
@@ -116,7 +116,7 @@ the earlier coarse padding model.
 
 ## Scalar destruction order
 
-The scalar destructor restores the vtable pointer to `0x00635F84`.
+The scalar destructor initially restores the vtable pointer to `0x00635F84`.
 
 If the water-animation SLP pointer at `+0x168` is non-null, it calls
 `0x004DB110`, releases the object through `0x006137BE`, and clears the field.
@@ -163,7 +163,7 @@ them into one call.
 
 | Field or global | Result |
 |---|---|
-| Vtable pointer at `+0x000` | Restored to `0x00635F84` |
+| Vtable pointer at `+0x000` | Initially restored to `0x00635F84` and left at `0x00642A90` |
 | Water-animation SLP at `+0x168` | Destroyed, freed, and cleared |
 | Terrain surface at `+0x344` | Destroyed, freed, and cleared by `0x0041A440` |
 | GDI pen at `+0x160` | Deleted and cleared |
@@ -184,6 +184,40 @@ them into one call.
 | Terrain-layer pointers at `+0x354` and `+0x358` | Pointers retained |
 | Global-state fields at `+0x144` and `+0x148` | Cleared to zero |
 | Global state pointer at `0x0078795C` | Retained |
+
+## Integrated cleanup object evidence
+
+The latest COFF object contains two `.text$mn` COMDAT sections.
+
+| Property | `RenderManager::Destroy` | Other `.text$mn` COMDAT |
+|---|---:|---:|
+| Symbol | `?Destroy@RenderManager@pc@aoe2@@QAEXXZ` | `??_GGraphicSurface@pc@aoe2@@QAEPAXI@Z` |
+| Size | `0x1EC` bytes | `0x23` bytes |
+| Instruction count | 134 | 11 |
+| Relocations | 21 | 2 |
+| Relationship to this target | Reconstructs `0x00418810` | Separate `GraphicSurface` destructor emitted in the same translation unit |
+
+The reconstructed `RenderManager::Destroy` is 11 bytes smaller than the
+original callable's 503 bytes. It contains 134 instructions versus the
+original 154. The original and reconstructed callable hashes are:
+
+```text
+Original callable:
+8891A6399F4F75F8B844D60B1130EC346B07871174B05A59B705775010761C81
+```
+
+The first cleanup invocation is a direct `call` to
+`SharedBaseObject::Destroy`. The second is emitted as a tail `jmp` to the
+same method after the frame-pop sequence. Both preserve the `ECX` receiver
+and the original two-invocation behavior. The object has 21 relocations in the
+`RenderManager::Destroy` section. They include the two relocations to
+`SharedBaseObject::Destroy`, the reconstructed helper calls, the reconstructed
+global-state access, and the address-named memory-helper imports.
+
+The promoted method no longer uses an `InvokeSharedBaseCleanup_00560F60` seam.
+Machine-code equivalence is still pending because the tail call differs from the
+original second direct call and because the complete code sequence is not yet
+byte-identical.
 
 ## Verification and limits
 
@@ -223,11 +257,11 @@ binaries, and passed both retail-data checks.
 
 Machine-code equivalence is still pending. The promoted `Destroy` and
 `DeletingDestroy` methods use the recovered x86 `thiscall` shapes, and
-`Import_DeleteObject_00635034@4` preserves the GDI import stack. The remaining call to `0x00560F60` is represented by an address-named test
-seam with a pointer argument. They preserve behavior and call order for this
-slice, but they do not yet reproduce the original register-passed `thiscall`
-machine code at each helper call. The methods at `0x00421D00`, `0x00422FC0`, `0x004D6E30`, `0x004D70F0`,
-`0x00576B60`, and `0x00576B70` are now reconstructed directly and no longer use
-pointer-argument seams.
-Reconstructing the remaining helpers and eliminating their seams is the next
-cleanup step.
+`Import_DeleteObject_00635034@4` preserves the GDI import stack.
+
+The methods at `0x00421D00`, `0x00422FC0`, `0x004D6E30`, `0x004D70F0`,
+`0x00560F60`, `0x00576B60`, and `0x00576B70` are reconstructed directly and
+no longer use pointer-argument seams. The reconstructed
+`RenderManager::Destroy` emits one direct call and one tail call to
+`SharedBaseObject::Destroy`; the original emits two direct calls. Machine-code
+equivalence for the complete scalar destructor remains pending.
