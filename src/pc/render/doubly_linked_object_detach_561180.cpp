@@ -18,6 +18,10 @@
 
 namespace aoe2::pc {
 
+void DoublyLinkedObjectList::Method020(std::uint32_t argument) {
+    static_cast<void>(argument);
+}
+
 void DoublyLinkedObjectList::DetachNode(DoublyLinkedObjectNode *node) {
     if (first058 == node) {
         first058 = node->next;

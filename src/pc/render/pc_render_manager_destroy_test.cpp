@@ -18,6 +18,7 @@ enum class EventKind : std::uint8_t {
     Decommit,
     Free,
     DeleteObject,
+    LinkedObjectNotify,
     SurfaceDestroy,
     CleanupRenderSupport,
     SharedBaseCleanup,
@@ -27,6 +28,9 @@ struct Event {
     EventKind kind;
     void *pointer;
     std::uint32_t value;
+
+    Event(EventKind eventKind, void *eventPointer = nullptr, std::uint32_t eventValue = 0)
+        : kind(eventKind), pointer(eventPointer), value(eventValue) {}
 
     friend bool operator==(const Event &left, const Event &right) {
         return left.kind == right.kind && left.pointer == right.pointer && left.value == right.value;
@@ -49,6 +53,13 @@ void Check(bool condition, const char *what) {
 void CheckSamePointer(const void *actual, const void *expected, const char *what) {
     Check(actual == expected, what);
 }
+
+class RecordingDoublyLinkedObjectList : public aoe2::pc::DoublyLinkedObjectList {
+  public:
+    void Method020(std::uint32_t argument) override {
+        Record(EventKind::LinkedObjectNotify, this, argument);
+    }
+};
 
 constexpr std::uint32_t kDirectSetter144Value = 0x12345678;
 constexpr std::uint32_t kDirectSetter148Value = 0x23456789;
@@ -219,6 +230,131 @@ int main() {
     SharedBaseRegistry_007861B8.reference004 = nullptr;
     releaseCaptureTargetProbe = nullptr;
     releaseCaptureManagerProbe = nullptr;
+
+    // Shared-base cleanup at 0x00560F60, case A: named object, active
+    // registry membership, no linked node, and a non-null owner list. The
+    // owner notification must fire after GDI deletion and before name release.
+    const std::u16string cleanupName = u"cleanup-name";
+    std::uint8_t cleanupCaptureStorage = 0;
+    std::uint8_t cleanupField058Storage = 0;
+    std::uint8_t cleanupGdiObjectStorage = 0;
+    aoe2::pc::SharedBaseObject cleanupObject{};
+    cleanupObject.sharedBaseName = cleanupName.c_str();
+    cleanupObject.capturedInput068 = &cleanupCaptureStorage;
+    cleanupObject.field058 = &cleanupField058Storage;
+    cleanupObject.gdiObject08C = &cleanupGdiObjectStorage;
+
+    aoe2::pc::SharedBaseObject cleanupOtherObject{};
+    aoe2::pc::SharedBaseRegistryNode cleanupRegistryNode{};
+    aoe2::pc::SharedBaseRegistryNode cleanupSentinel{};
+    cleanupRegistryNode.object = &cleanupObject;
+    cleanupRegistryNode.previous = &cleanupSentinel;
+    cleanupRegistryNode.next = &cleanupSentinel;
+    cleanupSentinel.previous = &cleanupRegistryNode;
+    cleanupSentinel.next = &cleanupRegistryNode;
+
+    aoe2::pc::SharedBaseRegistry cleanupRegistry{};
+    cleanupRegistry.reference004 = &cleanupObject;
+    cleanupRegistry.reference008 = &cleanupOtherObject;
+    cleanupRegistry.reference00C = &cleanupObject;
+    cleanupRegistry.reference010 = &cleanupOtherObject;
+    cleanupRegistry.sentinel014 = &cleanupSentinel;
+    cleanupRegistry.nodeCount018 = 1;
+    cleanupRegistry.reference01C = &cleanupObject;
+
+    RecordingDoublyLinkedObjectList cleanupList{};
+    cleanupList.objectReference03C = &cleanupOtherObject;
+    cleanupObject.linkedObjectList040 = &cleanupList;
+
+    SharedBaseRegistry_007861B8 = cleanupRegistry;
+    aoe2::pc::SharedBaseRegistry &cleanupActiveRegistry = SharedBaseRegistry_007861B8;
+    releaseCaptureTargetProbe = &cleanupObject;
+    releaseCaptureManagerProbe = &SharedBaseRegistry_007861B8;
+    releaseCaptureCallCount = 0;
+    events.clear();
+
+    cleanupObject.Destroy();
+
+    Check(cleanupObject.vtablePointer == reinterpret_cast<void *>(0x00642a90),
+          "shared-base cleanup at 0x00560F60 restores its vtable pointer");
+    Check(cleanupObject.capturedInput068 == nullptr,
+          "shared-base cleanup releases captured input");
+    Check(releaseCaptureCallCount == 1,
+          "shared-base cleanup calls ReleaseCapture for the active object");
+    Check(cleanupObject.sharedBaseName == cleanupName.c_str(),
+          "shared-base cleanup releases but does not clear the name pointer");
+    Check(cleanupObject.linkedObjectList040 == &cleanupList,
+          "a null linked node retains the owner list pointer");
+    Check(cleanupObject.linkedObjectNode054 == nullptr,
+          "a null linked node remains null");
+    Check(cleanupObject.field058 == nullptr,
+          "shared-base cleanup clears +0x58 even when its node path is skipped");
+    Check(cleanupObject.gdiObject08C == nullptr,
+          "shared-base cleanup clears and deletes the GDI object");
+    Check(cleanupActiveRegistry.nodeCount018 == 0,
+          "shared-base cleanup removes the matching registry node");
+    Check(cleanupSentinel.next == &cleanupSentinel && cleanupSentinel.previous == &cleanupSentinel,
+          "shared-base cleanup restores the registry sentinel links");
+    Check(cleanupActiveRegistry.reference004 == nullptr,
+          "shared-base cleanup clears the matching reference at +0x04");
+    Check(cleanupActiveRegistry.reference008 == &cleanupOtherObject,
+          "shared-base cleanup retains the differing reference at +0x08");
+    Check(cleanupActiveRegistry.reference00C == nullptr,
+          "shared-base cleanup clears the matching reference at +0x0C");
+    Check(cleanupActiveRegistry.reference010 == &cleanupOtherObject,
+          "shared-base cleanup retains the differing reference at +0x10");
+    Check(cleanupActiveRegistry.reference01C == nullptr,
+          "shared-base cleanup clears the matching reference at +0x1C");
+    CheckEvents({
+        {EventKind::Release, &cleanupRegistryNode},
+        {EventKind::DeleteObject, &cleanupGdiObjectStorage},
+        {EventKind::LinkedObjectNotify, &cleanupList, 2},
+        {EventKind::Release, reinterpret_cast<void *>(const_cast<char16_t *>(cleanupName.c_str()))},
+    });
+
+    releaseCaptureTargetProbe = nullptr;
+    releaseCaptureManagerProbe = nullptr;
+    SharedBaseRegistry_007861B8 = {};
+
+    // Case B: a linked node exists. The node is detached and released, the
+    // owner pointer is cleared first, and therefore Method020 is not called.
+    std::uint8_t cleanupNodeStorage = 0;
+    std::uint8_t cleanupNodeField058Storage = 0;
+    aoe2::pc::SharedBaseObject cleanupNodeObject{};
+    cleanupNodeObject.capturedInput068 = nullptr;
+    cleanupNodeObject.field058 = &cleanupNodeField058Storage;
+    cleanupNodeObject.gdiObject08C = nullptr;
+
+    aoe2::pc::DoublyLinkedObjectNode cleanupNode{};
+    cleanupNode.object = &cleanupNodeStorage;
+    cleanupNode.previous = nullptr;
+    cleanupNode.next = nullptr;
+
+    RecordingDoublyLinkedObjectList cleanupNodeList{};
+    cleanupNodeList.objectReference03C = &cleanupNodeStorage;
+    cleanupNodeObject.linkedObjectList040 = &cleanupNodeList;
+    cleanupNodeObject.linkedObjectNode054 = &cleanupNode;
+
+    events.clear();
+    cleanupNodeObject.Destroy();
+
+    Check(cleanupNodeObject.vtablePointer == reinterpret_cast<void *>(0x00642a90),
+          "node cleanup restores the shared-base vtable pointer");
+    Check(cleanupNodeObject.capturedInput068 == nullptr,
+          "node cleanup leaves a null captured-input field null");
+    Check(cleanupNodeObject.sharedBaseName == nullptr,
+          "node cleanup leaves a null name null");
+    Check(cleanupNodeObject.linkedObjectList040 == nullptr,
+          "node cleanup clears the owner list pointer");
+    Check(cleanupNodeObject.linkedObjectNode054 == nullptr,
+          "node cleanup clears the linked node pointer");
+    Check(cleanupNode.previous == nullptr && cleanupNode.next == nullptr,
+          "node cleanup leaves the detached node links null");
+    Check(cleanupNodeObject.field058 == nullptr,
+          "node cleanup clears +0x58 even when the GDI object is null");
+    Check(cleanupNodeObject.gdiObject08C == nullptr,
+          "node cleanup leaves a null GDI object null");
+    CheckEvents({{EventKind::Release, &cleanupNode}});
 
     std::uint8_t stockGdiObjectStorage = 0;
     std::uint8_t createdPenStorage = 0;

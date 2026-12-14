@@ -261,6 +261,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             37,
         ),
         (
+            "shared_base_object_destroy_560f60_disassembly.txt",
+            0x00560F60,
+            0x00561010,
+            "588CA879851627645DC157FCAFD5E5FFD74AE82609FA1616A0A6735A19632B33",
+            69,
+        ),
+        (
             "global_state_setter_576b60_disassembly.txt",
             0x00576B60,
             0x00576B70,
@@ -307,10 +314,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,202 production reconstruction translation units" in normalized_analysis
-    assert "1,225" in normalized_analysis
+    assert "1,203 production reconstruction translation units" in normalized_analysis
+    assert "1,226" in normalized_analysis
     assert "23 test units comprise" in normalized_analysis
-    assert "All thirty-two promoted source units" in normalized_analysis
+    assert "All thirty-three promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -592,6 +599,34 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "node->previous = nullptr;",
             "node->next = nullptr;",
             "objectReference03C = nullptr;",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "shared_base_object_destroy_560f60.cpp": (
+            "0x00560F60",
+            "0x00561004",
+            "0x00561005",
+            "0x0056100F",
+            "0x00561010",
+            "0x007861B8",
+            "0x00560290",
+            "0x005602E0",
+            "0x00560570",
+            "0x00562850",
+            "0x00438F30",
+            "0x00561180",
+            "0x006139B4",
+            "0x00635034",
+            "0x00642A90",
+            "SharedBaseObject::Destroy()",
+            "ReleaseCapturedInput()",
+            "SharedBaseRegistry_007861B8.ContainsObject(this) != 0",
+            "SharedBaseRegistry_007861B8.RemoveNodeByName(name)",
+            "SharedBaseRegistry_007861B8.ClearReferencesToObject(this)",
+            "list->DetachNode(node)",
+            "ReleaseMemory_006139B4(node)",
+            "Import_DeleteObject_00635034(gdiObject)",
+            "owner->Method020(2)",
+            "ReleaseMemory_006139B4(const_cast<char16_t *>(sharedBaseName))",
             "Byte-equivalence verification is still pending.",
         ),
         "shared_base_registry_find_560600.cpp": (

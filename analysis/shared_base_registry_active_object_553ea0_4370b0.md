@@ -165,11 +165,11 @@ Result:
 | Original callable bytes | `8B 41 04 C3` | `8B 44 24 04 89 41 04 C2 04 00` |
 
 The MSVC object bytes reproduce the two original callable sequences exactly.
-A later evidence-driven widening of `SharedBaseObject` to `0xF8` bytes did not
-change those objects. The clean MSVC x86 build after that widening completed
-with 1,280 Ninja edges, 32 promoted PC-native units, 1,202 production
-reconstruction units, all eight PC-native CTest executables, all three pinned
-reference binaries, and both retail-data checks. Final linked-image placement
+A later evidence-driven widening of `SharedBaseObject` to `0xF8` bytes and
+promotion of `0x00560F60` did not change these two accessors. The clean MSVC
+x86 build completed with 1,282 Ninja edges, 33 promoted PC-native units,
+1,203 production reconstruction units, all eight PC-native CTest executables,
+all three pinned reference binaries, and both retail-data checks. Final linked-image placement
 remains pending.
 
 ## Relationship to reconstructed 0x00562850

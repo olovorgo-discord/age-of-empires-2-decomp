@@ -217,6 +217,7 @@ struct SharedBaseObject {
 
     const char16_t *GetSharedBaseName() const;
     void ReleaseCapturedInput();
+    void Destroy();
 };
 
 static_assert(offsetof(SharedBaseObject, vtablePointer) == 0x00);
@@ -293,20 +294,36 @@ static_assert(offsetof(DoublyLinkedObjectNode, previous) == 0x04);
 static_assert(offsetof(DoublyLinkedObjectNode, next) == 0x08);
 static_assert(sizeof(DoublyLinkedObjectNode) == 0x0C);
 
-// Owner layout used by 0x00561180. It keeps an object reference at +0x3C, a
-// first-node pointer at +0x58, and a last-node pointer at +0x5C.
-struct DoublyLinkedObjectList {
-    void **vtablePointer;
-    std::uint8_t padding004[0x3C - 0x04];
+// Polymorphic owner layout used by 0x00561180 and 0x00560F60. The first
+// eight virtual methods occupy vtable slots +0x00 through +0x1C. Method020
+// occupies slot +0x20 and receives the cleanup notification argument.
+struct DoublyLinkedObjectOwner {
+    virtual void Method000() {}
+    virtual void Method004() {}
+    virtual void Method008() {}
+    virtual void Method00C() {}
+    virtual void Method010() {}
+    virtual void Method014() {}
+    virtual void Method018() {}
+    virtual void Method01C() {}
+    virtual void Method020(std::uint32_t argument) = 0;
+};
+
+static_assert(sizeof(DoublyLinkedObjectOwner) == 0x04);
+
+// Concrete linked-list object sharing the owner prefix. 0x00561180 accesses
+// the object reference at +0x3C and node links at +0x58 and +0x5C.
+struct DoublyLinkedObjectList : DoublyLinkedObjectOwner {
+    std::uint8_t padding004[0x3C - sizeof(DoublyLinkedObjectOwner)];
     void *objectReference03C;
     std::uint8_t padding040[0x58 - 0x40];
     DoublyLinkedObjectNode *first058;
     DoublyLinkedObjectNode *last05C;
 
     void DetachNode(DoublyLinkedObjectNode *node);
+    void Method020(std::uint32_t argument) override;
 };
 
-static_assert(offsetof(DoublyLinkedObjectList, vtablePointer) == 0x00);
 static_assert(offsetof(DoublyLinkedObjectList, objectReference03C) == 0x3C);
 static_assert(offsetof(DoublyLinkedObjectList, first058) == 0x58);
 static_assert(offsetof(DoublyLinkedObjectList, last05C) == 0x5C);

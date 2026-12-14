@@ -165,5 +165,6 @@ non-releasing behavior. Machine-code equivalence remains pending.
 The original owner and node type names remain provisional. The relationship
 between the owner stored at the outer object's `+0x40` and the node stored at
 its `+0x54` still needs integration into the reconstructed outer-object
-layout. `0x00560F60` and its remaining dependencies at `0x00562B26` are not
-yet promoted.
+layout. `0x00560F60` is reconstructed in
+[`shared_base_object_destroy_560f60.md`](shared_base_object_destroy_560f60.md).
+The surrounding dependency at `0x00562B26` is not yet promoted.

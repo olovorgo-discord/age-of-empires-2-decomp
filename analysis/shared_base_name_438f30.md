@@ -109,8 +109,9 @@ The immediate prerequisites are:
   reconstructed in
   [`shared_base_registry_active_object_553ea0_4370b0.md`](shared_base_registry_active_object_553ea0_4370b0.md).
 
-These dependencies are promoted source slices; `0x00560F60` itself remains a
-future reconstruction target.
+These dependencies and `0x00560F60` itself are promoted source slices. The
+complete cleanup method is reconstructed in
+[`shared_base_object_destroy_560f60.md`](shared_base_object_destroy_560f60.md).
 
 ## Verification
 
@@ -151,16 +152,18 @@ The first compile attempt after widening the name type rejected a mechanically
 split `u "shared-base-name"` literal. The valid `u"shared-base-name"` spelling
 was restored.
 
-The latest clean MSVC x86 build, after widening the recovered prefix to
-`0xF8` bytes, completed with 1,280 Ninja edges, 32 promoted PC-native units,
-1,202 production reconstruction units, all eight PC-native CTest executables,
-both retail-data checks, and all three pinned reference-binary digests.
+The latest clean MSVC x86 build, after adding `0x00560F60`, completed with
+1,282 Ninja edges, 33 promoted PC-native units, 1,203 production
+reconstruction units, all eight PC-native CTest executables, both
+retail-data checks, and all three pinned reference-binary digests.
 
 ## Limits
 
 Final linked-image placement and target-linker verification remain pending.
-`0x00560F60` itself remains a future reconstruction target. The supporting
-registry, linked-node, capture, and notification methods are promoted source
+`0x00560F60` is reconstructed in
+[`shared_base_object_destroy_560f60.md`](shared_base_object_destroy_560f60.md).
+The supporting registry, linked-node, capture, and notification methods are
+promoted source
 slices. The
 `SharedBaseObject` name and field names are reconstruction-level names derived
 from machine code and call-site behavior, while the original image has no

@@ -70,17 +70,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. The clean Ninja graph executed 1,280 build edges. It
-compiled 1,202 production reconstruction translation units and 23 recovered
+for x86 and CMake 4.2.3. The clean Ninja graph executed 1,282 build edges. It
+compiled 1,203 production reconstruction translation units and 23 recovered
 and PC-native test translation units. The 23 test units comprise 14 recovered
 native tests and nine modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All thirty-two promoted source units are 32-bit x86 reconstruction slices.
-Thirty render routines use `thiscall`, and eighteen of those use plain
-`RET` with no stack argument. The reconstructed `GraphicSurface` type is
+All thirty-three promoted source units are 32-bit x86 reconstruction slices.
+Thirty-one render-path sources use `thiscall`, including the two global-state
+setters. Nineteen of those thirty-one use plain `RET` with no stack argument. The reconstructed `GraphicSurface` type is
 modeled as `0x208` bytes. The twelve `RET 4` render methods are `0x004187F0`,
 `0x00419E40`, `0x004370B0`, `0x004DB010`, `0x004DC160`, `0x00560290`,
 `0x005602E0`, `0x00560570`, `0x00560600`, `0x00561180`, `0x00576B60`, and
@@ -120,6 +120,7 @@ remains pending.
 | `0x00560570` to `0x0056059A` | 48 bytes including five trailing NOP bytes through `0x005605A0` | Query an object by its 16-bit name and return one when the registry contains a matching node | `src/pc/render/shared_base_registry_contains_560570.cpp` |
 | `0x00560600` to `0x005606A3` | 176 bytes including the 9-byte internal null-result branch and three trailing NOP bytes through `0x005606B0` | Walk the circular shared-base registry and return the first node whose 16-bit name matches | `src/pc/render/shared_base_registry_find_560600.cpp` |
 | `0x00561180` to `0x005611D8` | 96 bytes including seven trailing NOP bytes through `0x005611E0` | Detach a nullable-terminator doubly linked node and repair the owner head, tail, neighbors, and object reference | `src/pc/render/doubly_linked_object_detach_561180.cpp` |
+| `0x00560F60` to `0x00561004` | 176 bytes including eleven trailing NOP bytes through `0x00561010` | Install the shared-base vtable, release captured input, remove and clear registry membership, detach a linked node, delete a GDI object, notify the owner, and release the name | `src/pc/render/shared_base_object_destroy_560f60.cpp` |
 | `0x00553EA0` to `0x00553EA3` | 16 bytes including twelve trailing NOP bytes through `0x00553EB0` | Return the shared-base registry active object at `+0x04` | `src/pc/render/shared_base_registry_get_active_object_553ea0.cpp` |
 | `0x00562850` to `0x00562882` | 64 bytes including thirteen trailing NOP bytes through `0x00562890` | Clear a captured-input receiver and release Win32 capture only when it is the registry active object | `src/pc/render/input_capture_release_562850.cpp` |
 | `0x00543950` to `0x00543970` | 304 bytes including the inventory grouping through `0x00543A00` | Validate an address and signed size, then call `VirtualFree` with `MEM_DECOMMIT` | `src/pc/memory/virtual_memory_decommit_543950.cpp` |
@@ -332,7 +333,8 @@ is non-null, it invokes the reconstructed setter methods at `0x00576B60` and
 `0x00576B70`, then invokes the reconstructed method at `0x00421D00` to drain
 and clear the node-chain head at `+0x374`. It destroys and releases the
 full-map surface at `+0x33C` without clearing its pointer and calls
-`0x00560F60` twice.
+`0x00560F60` twice. The complete shared-base cleanup method is reconstructed in
+[`shared_base_object_destroy_560f60.md`](shared_base_object_destroy_560f60.md).
 
 The embedded initializer at `0x00418A10` established the surrounding layout.
 It stores a stock GDI object at `+0x15C`, a created pen at `+0x160`, a helper
@@ -492,10 +494,10 @@ CTest registers this executable as `aoe2_pc_render_manager_destroy_tests`.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,225 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,202 |
+| Selected high-level C++ sources | 1,226 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,203 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 32 |
+| Promoted PC-native production source units | 33 |
 | Modern PC-native behavior test units | 9 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |

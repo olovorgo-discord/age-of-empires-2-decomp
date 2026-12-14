@@ -173,17 +173,18 @@ receiver offset `+0x68`, fixed-registry dependency, getter-before-comparison
 order, setter-before-import order, import-before-local-clear order, and the
 distinction between matching and non-matching registry objects.
 
-The latest clean MSVC x86 build, after widening `SharedBaseObject` to
-`0xF8` bytes and moving this method to that recovered type, completed with
-exit code 0. It reported 32 promoted PC-native source units, 1,202 production
+The latest clean MSVC x86 build, after adding `0x00560F60`, completed with
+exit code 0. It reported 33 promoted PC-native source units, 1,203 production
 reconstruction translation units, and 23 recovered and PC-native test
-translation units. The graph executed 1,280 Ninja edges, passed all eight
+translation units. The graph executed 1,282 Ninja edges, passed all eight
 PC-native CTest executables, verified all three pinned reference binaries, and
 passed both retail-data checks. Moving the method did not change its `0x31`
 byte object size, five relocations, or observable behavior.
 
 ## Limits
 
-`capturedInput068` and `reference004` are provisional names. The original type and member names are
-not yet recovered. `0x00560F60` still needs promotion before this cleanup is
-integrated into the complete shared-base teardown sequence.
+`capturedInput068` and `reference004` are provisional names. The original type
+and member names are not yet recovered. `0x00560F60` is reconstructed in
+[`shared_base_object_destroy_560f60.md`](shared_base_object_destroy_560f60.md),
+but the two calls in `0x00418810` still route through the
+`InvokeSharedBaseCleanup_00560F60` test seam.
