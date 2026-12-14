@@ -47,7 +47,7 @@ The promoted source slice is
 [`src/pc/render/input_capture_manager_set_4370b0.cpp`](../src/pc/render/input_capture_manager_set_4370b0.cpp).
 
 A full-image scan for direct near transfers found ten references to
-`0x004370B0`, including both calls in the forthcoming `0x00562850` path.
+`0x004370B0`, including both calls in the reconstructed `0x00562850` path.
 
 ## Calling conventions and layout
 
@@ -72,7 +72,7 @@ The provisional reconstructed symbols are:
 ?SetActiveTarget@InputCaptureManager@pc@aoe2@@QAEXPAX@Z
 ```
 
-The manager pointer used by `0x00562850` is the global object at
+The manager used by `0x00562850` is the fixed global object at
 `0x007861B8`. The name `InputCaptureManager` and the field name
 `activeTarget004` are provisional; the original type and member names are not
 yet known.
@@ -141,10 +141,17 @@ Final linked-image placement remains pending. The original global object's
 full type and the surrounding input-manager behavior remain future
 reconstruction targets.
 
-## Relationship to 0x00562850
+The clean MSVC x86 build after adding these two accessors completed with exit
+code 0. It reported 31 promoted PC-native source units, 1,201 production
+reconstruction translation units, and 23 recovered and PC-native test
+translation units. The graph executed 1,278 Ninja edges, passed all eight
+PC-native CTest executables, verified all three pinned reference binaries, and
+passed both retail-data checks.
+
+## Relationship to reconstructed 0x00562850
 
 `0x00562850` calls the getter to compare the manager's active target with
-`this`. If they match, it calls the setter with null and invokes the
-`USER32.ReleaseCapture` import slot at `0x0063539C`. Reconstructing these two
-accessors first makes that cleanup routine independently testable without
-weakening its direct-call behavior.
+`this`. It is reconstructed in
+[`input_capture_release_562850.md`](input_capture_release_562850.md). If they match, it calls the setter with null and invokes the
+`USER32.ReleaseCapture` import slot at `0x0063539C`. Reconstructing these two accessors first made that cleanup routine
+independently testable without weakening its direct-call behavior.

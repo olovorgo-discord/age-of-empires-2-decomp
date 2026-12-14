@@ -1,0 +1,29 @@
+00562850 56                   push esi
+00562851 8bf1                 mov esi, ecx
+00562853 8b4668               mov eax, dword ptr [esi + 0x68]
+00562856 85c0                 test eax, eax
+00562858 7427                 je 0x562881
+0056285A b9b8617800           mov ecx, 0x7861b8
+0056285F e83c16ffff           call 0x553ea0
+00562864 3bc6                 cmp eax, esi
+00562866 7512                 jne 0x56287a
+00562868 6a00                 push 0
+0056286A b9b8617800           mov ecx, 0x7861b8
+0056286F e83c48edff           call 0x4370b0
+00562874 ff159c536300         call dword ptr [0x63539c]
+0056287A c7466800000000       mov dword ptr [esi + 0x68], 0
+00562881 5e                   pop esi
+00562882 c3                   ret
+00562883 90                   nop
+00562884 90                   nop
+00562885 90                   nop
+00562886 90                   nop
+00562887 90                   nop
+00562888 90                   nop
+00562889 90                   nop
+0056288A 90                   nop
+0056288B 90                   nop
+0056288C 90                   nop
+0056288D 90                   nop
+0056288E 90                   nop
+0056288F 90                   nop

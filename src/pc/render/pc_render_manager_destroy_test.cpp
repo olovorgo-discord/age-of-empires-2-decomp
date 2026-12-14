@@ -57,6 +57,9 @@ constexpr std::uint32_t kInitialGlobalState148 = 0xD4C3B2A1;
 
 void *release034cOrderProbe = nullptr;
 void *release378OrderProbe = nullptr;
+aoe2::pc::InputCaptureTarget *releaseCaptureTargetProbe = nullptr;
+aoe2::pc::InputCaptureManager *releaseCaptureManagerProbe = nullptr;
+std::uint32_t releaseCaptureCallCount = 0;
 aoe2::pc::SharedBaseRegistry *removeReleaseRegistry = nullptr;
 aoe2::pc::SharedBaseRegistryNode *removeReleaseNode = nullptr;
 
@@ -91,6 +94,20 @@ GraphicSurface::~GraphicSurface() {
 } // namespace aoe2::pc
 
 extern "C" aoe2::pc::GlobalStateObject *GlobalState_0078795C = nullptr;
+extern "C" aoe2::pc::InputCaptureManager InputCaptureManager_007861B8 = {};
+
+extern "C" std::int32_t PC_WINAPI Import_ReleaseCapture_0063539C() {
+    ++releaseCaptureCallCount;
+    Check(releaseCaptureTargetProbe != nullptr,
+          "ReleaseCapture observes the captured-input receiver");
+    Check(releaseCaptureManagerProbe != nullptr,
+          "ReleaseCapture observes the input-capture manager");
+    Check(releaseCaptureTargetProbe->capturedInput068 != nullptr,
+          "ReleaseCapture is called before the receiver's +0x68 field is cleared");
+    Check(releaseCaptureManagerProbe->activeTarget004 == nullptr,
+          "the manager active target is cleared before ReleaseCapture is called");
+    return 1;
+}
 
 extern "C" void ReleaseMemory_006139B4(void *pointer) {
     Record(EventKind::Release, pointer);
@@ -167,6 +184,41 @@ int main() {
     inputCaptureManager.SetActiveTarget(nullptr);
     Check(inputCaptureManager.activeTarget004 == nullptr && inputCaptureManager.GetActiveTarget() == nullptr,
           "setter at 0x004370B0 clears the active target");
+
+    std::uint8_t capturedInputAStorage = 0;
+    std::uint8_t capturedInputBStorage = 0;
+    aoe2::pc::InputCaptureTarget inputCaptureTarget{};
+    aoe2::pc::InputCaptureTarget otherInputCaptureTarget{};
+    releaseCaptureTargetProbe = &inputCaptureTarget;
+    releaseCaptureManagerProbe = &InputCaptureManager_007861B8;
+    inputCaptureTarget.ReleaseCapturedInput();
+    Check(inputCaptureTarget.capturedInput068 == nullptr,
+          "cleanup at 0x00562850 returns when its +0x68 field is null");
+    Check(releaseCaptureCallCount == 0,
+          "a null +0x68 field does not call ReleaseCapture");
+
+    inputCaptureTarget.capturedInput068 = &capturedInputAStorage;
+    InputCaptureManager_007861B8.activeTarget004 = &otherInputCaptureTarget;
+    inputCaptureTarget.ReleaseCapturedInput();
+    Check(inputCaptureTarget.capturedInput068 == nullptr,
+          "cleanup clears +0x68 even when the manager target differs");
+    Check(InputCaptureManager_007861B8.activeTarget004 == &otherInputCaptureTarget,
+          "a differing manager target is retained");
+    Check(releaseCaptureCallCount == 0,
+          "a differing manager target does not call ReleaseCapture");
+
+    inputCaptureTarget.capturedInput068 = &capturedInputBStorage;
+    InputCaptureManager_007861B8.activeTarget004 = &inputCaptureTarget;
+    inputCaptureTarget.ReleaseCapturedInput();
+    Check(inputCaptureTarget.capturedInput068 == nullptr,
+          "matching cleanup clears the receiver's +0x68 field");
+    Check(InputCaptureManager_007861B8.activeTarget004 == nullptr,
+          "matching cleanup clears the manager active target");
+    Check(releaseCaptureCallCount == 1,
+          "matching cleanup calls ReleaseCapture exactly once");
+    InputCaptureManager_007861B8.activeTarget004 = nullptr;
+    releaseCaptureTargetProbe = nullptr;
+    releaseCaptureManagerProbe = nullptr;
 
     std::uint8_t stockGdiObjectStorage = 0;
     std::uint8_t createdPenStorage = 0;

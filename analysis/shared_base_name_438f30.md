@@ -85,12 +85,15 @@ The immediate prerequisites are:
 - `0x00561180` through `0x005611D8`, reconstructed in
   [`doubly_linked_object_detach_561180.md`](doubly_linked_object_detach_561180.md):
   remove a node from the list and repair its neighbors.
-- `0x00562850` through `0x00562882`: release captured input only when the
-  object at `+0x68` is the active capture target. Its direct accessors at
-  `0x00553EA0` and `0x004370B0` are reconstructed in
+- `0x00562850` through `0x00562882`, reconstructed in
+  [`input_capture_release_562850.md`](input_capture_release_562850.md):
+  release captured input only when the object at `+0x68` is the active capture
+  target. Its direct accessors at `0x00553EA0` and `0x004370B0` are
+  reconstructed in
   [`input_capture_manager_553ea0_4370b0.md`](input_capture_manager_553ea0_4370b0.md).
 
-These method intervals are analysis targets, not yet promoted source slices.
+These dependencies are promoted source slices; `0x00560F60` itself remains a
+future reconstruction target.
 
 ## Verification
 

@@ -19,17 +19,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,278 Ninja build edges, compiled 1,201 production reconstruction translation
+1,280 Ninja build edges, compiled 1,202 production reconstruction translation
 units, and compiled 23 test translation units. The 23 test units comprise 14
 recovered native tests and nine modern PC-native behavior tests. The build
-promotes twenty-nine PC-native render routines, two global-state setters, and two
+promotes thirty PC-native render routines, two global-state setters, and two
 PC-native memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
 `0x004187F0`, its scalar destructor at `0x00418810`, its node-chain cleanup
 method at `0x00421D00`, and its terrain-layer destructor at `0x00422FC0`.
 The input-capture manager accessors are at `0x004370B0` and
-`0x00553EA0`. The owned-object teardown pair is at `0x004D6E30` and
+`0x00553EA0`, and input-capture cleanup is at `0x00562850`. The owned-object teardown pair is at `0x004D6E30` and
 `0x004D70F0`, the shared-base name getter is at `0x00438F30`, registry node removal is at
 `0x00560290`, registry name membership is at `0x00560570`, registry reference
 clearing is at `0x005602E0`, registry name lookup is at `0x00560600`, and doubly linked object detachment is at `0x00561180`. They restore the `0x00635F84` vtable, tear down the
@@ -105,6 +105,8 @@ the owned-object teardown notes are in
 [`analysis/render_owned_object_teardown_4d6e30_4d70f0.md`](analysis/render_owned_object_teardown_4d6e30_4d70f0.md),
 the input-capture manager accessor notes are in
 [`analysis/input_capture_manager_553ea0_4370b0.md`](analysis/input_capture_manager_553ea0_4370b0.md),
+the input-capture cleanup notes are in
+[`analysis/input_capture_release_562850.md`](analysis/input_capture_release_562850.md),
 the shared-base getter notes are in
 [`analysis/shared_base_name_438f30.md`](analysis/shared_base_name_438f30.md),
 the shared-base registry membership notes are in

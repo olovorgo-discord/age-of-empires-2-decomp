@@ -70,16 +70,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. The clean Ninja graph executed 1,278 build edges. It
-compiled 1,201 production reconstruction translation units and 23 recovered
+for x86 and CMake 4.2.3. The clean Ninja graph executed 1,280 build edges. It
+compiled 1,202 production reconstruction translation units and 23 recovered
 and PC-native test translation units. The 23 test units comprise 14 recovered
 native tests and nine modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All thirty-one promoted source units are 32-bit x86 reconstruction slices.
-Twenty-nine render routines use `thiscall`, and seventeen of those use plain
+All thirty-two promoted source units are 32-bit x86 reconstruction slices.
+Thirty render routines use `thiscall`, and eighteen of those use plain
 `RET` with no stack argument. The reconstructed `GraphicSurface` type is
 modeled as `0x208` bytes. The twelve `RET 4` render methods are `0x004187F0`,
 `0x00419E40`, `0x004370B0`, `0x004DB010`, `0x004DC160`, `0x00560290`,
@@ -121,6 +121,7 @@ remains pending.
 | `0x00560600` to `0x005606A3` | 176 bytes including the 9-byte internal null-result branch and three trailing NOP bytes through `0x005606B0` | Walk the circular shared-base registry and return the first node whose 16-bit name matches | `src/pc/render/shared_base_registry_find_560600.cpp` |
 | `0x00561180` to `0x005611D8` | 96 bytes including seven trailing NOP bytes through `0x005611E0` | Detach a nullable-terminator doubly linked node and repair the owner head, tail, neighbors, and object reference | `src/pc/render/doubly_linked_object_detach_561180.cpp` |
 | `0x00553EA0` to `0x00553EA3` | 16 bytes including twelve trailing NOP bytes through `0x00553EB0` | Return the input-capture manager active target at `+0x04` | `src/pc/render/input_capture_manager_get_553ea0.cpp` |
+| `0x00562850` to `0x00562882` | 64 bytes including thirteen trailing NOP bytes through `0x00562890` | Clear a captured-input receiver and release Win32 capture only when it is the active manager target | `src/pc/render/input_capture_release_562850.cpp` |
 | `0x00543950` to `0x00543970` | 304 bytes including the inventory grouping through `0x00543A00` | Validate an address and signed size, then call `VirtualFree` with `MEM_DECOMMIT` | `src/pc/memory/virtual_memory_decommit_543950.cpp` |
 | `0x00576B60` to `0x00576B6C` | 16 bytes including three trailing NOP bytes through `0x00576B70` | Store one argument in the positional global-state field at `+0x144` | `src/pc/render/global_state_setter_576b60.cpp` |
 | `0x00576B70` to `0x00576B7C` | 16 bytes including three trailing NOP bytes through `0x00576B80` | Store one argument in the positional global-state field at `+0x148` | `src/pc/render/global_state_setter_576b70.cpp` |
@@ -491,10 +492,10 @@ CTest registers this executable as `aoe2_pc_render_manager_destroy_tests`.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,224 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,201 |
+| Selected high-level C++ sources | 1,225 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,202 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 31 |
+| Promoted PC-native production source units | 32 |
 | Modern PC-native behavior test units | 9 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |

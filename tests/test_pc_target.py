@@ -198,6 +198,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             40,
         ),
         (
+            "input_capture_release_562850_disassembly.txt",
+            0x00562850,
+            0x00562890,
+            "BB6C36B9C56B25572DBB7120F3F6DBF6EA7D71D58A5104A836FE665B5B4F2650",
+            29,
+        ),
+        (
             "input_capture_manager_get_553ea0_disassembly.txt",
             0x00553EA0,
             0x00553EB0,
@@ -300,10 +307,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,201 production reconstruction translation units" in normalized_analysis
-    assert "1,224" in normalized_analysis
+    assert "1,202 production reconstruction translation units" in normalized_analysis
+    assert "1,225" in normalized_analysis
     assert "23 test units comprise" in normalized_analysis
-    assert "All thirty-one promoted source units" in normalized_analysis
+    assert "All thirty-two promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -468,6 +475,25 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "if (reference01C == object)",
             "The sentinel at +0x14 and the count at",
             "+0x18 are not modified.",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "input_capture_release_562850.cpp": (
+            "0x00562850",
+            "0x00562882",
+            "0x00562883",
+            "0x0056288F",
+            "0x00562890",
+            "0x007861B8",
+            "0x00553EA0",
+            "0x004370B0",
+            "0x0063539C",
+            "InputCaptureTarget",
+            "ReleaseCapturedInput()",
+            "capturedInput068 == nullptr",
+            "InputCaptureManager_007861B8.GetActiveTarget() == this",
+            "SetActiveTarget(nullptr)",
+            "Import_ReleaseCapture_0063539C()",
+            "capturedInput068 = nullptr;",
             "Byte-equivalence verification is still pending.",
         ),
         "input_capture_manager_get_553ea0.cpp": (

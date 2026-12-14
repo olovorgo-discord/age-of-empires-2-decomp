@@ -34,6 +34,18 @@ struct InputCaptureManager {
 static_assert(offsetof(InputCaptureManager, activeTarget004) == 0x04);
 static_assert(sizeof(InputCaptureManager) == 0x08);
 
+// Receiver layout used by 0x00562850. The field at +0x68 is non-null while
+// the object participates in captured input.
+struct InputCaptureTarget {
+    std::uint8_t prefix000[0x68];
+    void *capturedInput068;
+
+    void ReleaseCapturedInput();
+};
+
+static_assert(offsetof(InputCaptureTarget, capturedInput068) == 0x68);
+static_assert(sizeof(InputCaptureTarget) == 0x6C);
+
 struct RenderDimensions {
     std::uint8_t padding000[0x18];
     std::uint32_t field18;
