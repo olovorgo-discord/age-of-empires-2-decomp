@@ -21,8 +21,6 @@ enum class EventKind : std::uint8_t {
     CleanupRenderSupport,
     DestroyOwnedObject,
     DestroyTerrainLayer,
-    SetGlobalState144,
-    SetGlobalState148,
     SharedBaseCleanup,
 };
 
@@ -53,6 +51,14 @@ void Check(bool condition, const char *what) {
 void CheckSamePointer(const void *actual, const void *expected, const char *what) {
     Check(actual == expected, what);
 }
+
+constexpr std::uint32_t kDirectSetter144Value = 0x12345678;
+constexpr std::uint32_t kDirectSetter148Value = 0x23456789;
+constexpr std::uint32_t kInitialGlobalState144 = 0xA1B2C3D4;
+constexpr std::uint32_t kInitialGlobalState148 = 0xD4C3B2A1;
+
+void *release034cOrderProbe = nullptr;
+void *release378OrderProbe = nullptr;
 
 void CheckEvents(const std::vector<Event> &expected) {
     if (events != expected) {
@@ -90,8 +96,27 @@ GraphicSurface::~GraphicSurface() {
 
 } // namespace aoe2::pc
 
+extern "C" aoe2::pc::GlobalStateObject *GlobalState_0078795C = nullptr;
+
 extern "C" void ReleaseMemory_006139B4(void *pointer) {
     Record(EventKind::Release, pointer);
+
+    if (pointer == release034cOrderProbe) {
+        Check(GlobalState_0078795C != nullptr,
+              "global-state object is available before 0x00576B60");
+        Check(GlobalState_0078795C->stateField144 == kInitialGlobalState144,
+              "field +0x144 still has its pre-setter value at +0x34C release");
+        Check(GlobalState_0078795C->stateField148 == kInitialGlobalState148,
+              "field +0x148 still has its pre-setter value at +0x34C release");
+    }
+    if (pointer == release378OrderProbe) {
+        Check(GlobalState_0078795C != nullptr,
+              "global-state object is available before +0x378 release");
+        Check(GlobalState_0078795C->stateField144 == 0,
+              "field +0x144 is cleared before +0x378 release");
+        Check(GlobalState_0078795C->stateField148 == 0,
+              "field +0x148 is cleared before +0x378 release");
+    }
 }
 
 extern "C" void FreeMemory_006137BE(void *pointer) {
@@ -130,21 +155,12 @@ extern "C" void DestroyTerrainLayer_00422FC0(aoe2::pc::TerrainLayer *self) {
     Record(EventKind::DestroyTerrainLayer, self);
 }
 
-extern "C" void SetGlobalState144_00576B60(void *self, std::uint32_t value) {
-    Record(EventKind::SetGlobalState144, self, value);
-}
-
-extern "C" void SetGlobalState148_00576B70(void *self, std::uint32_t value) {
-    Record(EventKind::SetGlobalState148, self, value);
-}
-
 extern "C" void InvokeSharedBaseCleanup_00560F60(aoe2::pc::RenderManager *self) {
     Record(EventKind::SharedBaseCleanup, self);
 }
 
 extern "C" std::uint32_t RenderDataLoadedFlag_00683CC0 = 0;
 extern "C" void *RenderDataTablePointer_00683C80 = nullptr;
-extern "C" void *GlobalRenderState_0078795C = nullptr;
 
 int main() {
     std::uint8_t stockGdiObjectStorage = 0;
@@ -168,7 +184,7 @@ int main() {
     std::uint8_t allocatedArray2Storage = 0;
     std::uint8_t allocatedArray3Storage = 0;
     std::uint8_t allocatedArray4Storage = 0;
-    std::uint8_t globalStateStorage = 0;
+    aoe2::pc::GlobalStateObject globalState{};
     aoe2::pc::RenderManagerLinkedNode firstNode{};
     aoe2::pc::RenderManagerLinkedNode secondNode{};
     aoe2::pc::RenderManagerLinkedNode thirdNode{};
@@ -231,9 +247,24 @@ int main() {
         reinterpret_cast<aoe2::pc::RenderSupportObject *>(&renderSupportStorage);
     manager.renderAssetObject = &renderAssetSlp;
 
+    globalState.SetStateField144(kDirectSetter144Value);
+    Check(globalState.stateField144 == kDirectSetter144Value,
+          "setter at 0x00576B60 stores its argument at +0x144");
+    Check(globalState.stateField148 == 0,
+          "setter at 0x00576B60 leaves +0x148 unchanged");
+    globalState.SetStateField148(kDirectSetter148Value);
+    Check(globalState.stateField148 == kDirectSetter148Value,
+          "setter at 0x00576B70 stores its argument at +0x148");
+    Check(globalState.stateField144 == kDirectSetter144Value,
+          "setter at 0x00576B70 leaves +0x144 unchanged");
+
     RenderDataLoadedFlag_00683CC0 = 1;
     RenderDataTablePointer_00683C80 = &renderDataTableStorage;
-    GlobalRenderState_0078795C = &globalStateStorage;
+    globalState.stateField144 = kInitialGlobalState144;
+    globalState.stateField148 = kInitialGlobalState148;
+    GlobalState_0078795C = &globalState;
+    release034cOrderProbe = &release034cStorage;
+    release378OrderProbe = &release378Storage;
 
     events.clear();
     manager.Destroy();
@@ -291,6 +322,10 @@ int main() {
                      "water-animation internal allocation is retained");
     CheckSamePointer(renderAssetSlp.allocation, &renderAssetAllocationStorage,
                      "render-data internal allocation is retained");
+    Check(globalState.stateField144 == 0,
+          "global-state field +0x144 is cleared");
+    Check(globalState.stateField148 == 0,
+          "global-state field +0x148 is cleared");
 
     CheckEvents({
         {EventKind::Release, &waterAllocationStorage},
@@ -321,8 +356,6 @@ int main() {
         {EventKind::Release, &allocatedArray2Storage},
         {EventKind::Release, &allocatedArray3Storage},
         {EventKind::Release, &allocatedArray4Storage},
-        {EventKind::SetGlobalState144, &globalStateStorage, 0},
-        {EventKind::SetGlobalState148, &globalStateStorage, 0},
         {EventKind::Release, &release378Storage},
         {EventKind::Release, &firstNode},
         {EventKind::Release, &secondNode},
@@ -334,6 +367,8 @@ int main() {
     });
 
     aoe2::pc::RenderManager flagsZeroManager{};
+    globalState.stateField144 = 0x11111111;
+    globalState.stateField148 = 0x22222222;
     events.clear();
     aoe2::pc::RenderManager *flagsZeroResult =
         flagsZeroManager.DeletingDestroy(0);
@@ -341,13 +376,17 @@ int main() {
           "deleting destructor returns the object");
     CheckEvents({
         {EventKind::CleanupRenderSupport, nullptr},
-        {EventKind::SetGlobalState144, &globalStateStorage, 0},
-        {EventKind::SetGlobalState148, &globalStateStorage, 0},
         {EventKind::SharedBaseCleanup, &flagsZeroManager},
         {EventKind::SharedBaseCleanup, &flagsZeroManager},
     });
+    Check(globalState.stateField144 == 0,
+          "flags-zero destruction clears global-state field +0x144");
+    Check(globalState.stateField148 == 0,
+          "flags-zero destruction clears global-state field +0x148");
 
     aoe2::pc::RenderManager flagsOneManager{};
+    globalState.stateField144 = 0x33333333;
+    globalState.stateField148 = 0x44444444;
     events.clear();
     aoe2::pc::RenderManager *flagsOneResult =
         flagsOneManager.DeletingDestroy(1);
@@ -355,12 +394,14 @@ int main() {
           "deleting destructor returns the object before freeing");
     CheckEvents({
         {EventKind::CleanupRenderSupport, nullptr},
-        {EventKind::SetGlobalState144, &globalStateStorage, 0},
-        {EventKind::SetGlobalState148, &globalStateStorage, 0},
         {EventKind::SharedBaseCleanup, &flagsOneManager},
         {EventKind::SharedBaseCleanup, &flagsOneManager},
         {EventKind::Free, &flagsOneManager},
     });
+    Check(globalState.stateField144 == 0,
+          "flags-one destruction clears global-state field +0x144");
+    Check(globalState.stateField148 == 0,
+          "flags-one destruction clears global-state field +0x148");
 
     std::cout << "PASS: RenderManager destructors 0x004187F0 and 0x00418810\n";
     return 0;

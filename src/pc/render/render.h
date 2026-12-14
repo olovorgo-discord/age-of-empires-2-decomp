@@ -27,6 +27,22 @@ struct RenderDimensions {
     std::uint32_t field1c;
 };
 
+// Layout verified from the global-state setters at 0x00576B60 and
+// 0x00576B70. The field names remain positional because the surrounding
+// code has not yet established their higher-level meaning.
+struct GlobalStateObject {
+    std::uint8_t padding000[0x144];
+    std::uint32_t stateField144;
+    std::uint32_t stateField148;
+
+    void SetStateField144(std::uint32_t value);
+    void SetStateField148(std::uint32_t value);
+};
+
+static_assert(offsetof(GlobalStateObject, stateField144) == 0x144);
+static_assert(offsetof(GlobalStateObject, stateField148) == 0x148);
+static_assert(sizeof(GlobalStateObject) >= 0x14c);
+
 // Layout verified from the node-chain cleanup at 0x00421D00. The first dword
 // of each chain node is the next-node pointer.
 struct RenderManagerLinkedNode {

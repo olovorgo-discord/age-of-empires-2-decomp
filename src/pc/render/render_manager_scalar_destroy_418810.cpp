@@ -36,15 +36,13 @@ extern "C" std::int32_t PC_WINAPI Import_DeleteObject_00635034(void *object);
 // 0x00576B70.
 extern "C" void DestroyOwnedObject_004D70F0(void *self);
 extern "C" void DestroyTerrainLayer_00422FC0(TerrainLayer *self);
-extern "C" void SetGlobalState144_00576B60(void *self, std::uint32_t value);
-extern "C" void SetGlobalState148_00576B70(void *self, std::uint32_t value);
 
 extern "C" void InvokeSharedBaseCleanup_00560F60(RenderManager *self);
 
 // Render-data globals at 0x00683CC0 and 0x00683C80.
 extern "C" std::uint32_t RenderDataLoadedFlag_00683CC0;
 extern "C" void *RenderDataTablePointer_00683C80;
-extern "C" void *GlobalRenderState_0078795C;
+extern "C" GlobalStateObject *GlobalState_0078795C;
 
 void RenderManager::Destroy() {
     vtablePointer = reinterpret_cast<void *>(0x00635f84);
@@ -113,11 +111,11 @@ void RenderManager::Destroy() {
         }
     }
 
-    if (GlobalRenderState_0078795C != nullptr) {
-        void *globalState = GlobalRenderState_0078795C;
-        SetGlobalState144_00576B60(globalState, 0);
-        globalState = GlobalRenderState_0078795C;
-        SetGlobalState148_00576B70(globalState, 0);
+    if (GlobalState_0078795C != nullptr) {
+        GlobalStateObject *globalState = GlobalState_0078795C;
+        globalState->SetStateField144(0);
+        globalState = GlobalState_0078795C;
+        globalState->SetStateField148(0);
     }
 
     if (release378 != nullptr) {

@@ -116,6 +116,101 @@ def test_semantic_anchor_artifact_preserves_first_world_lifecycle_anchor() -> No
     assert manifest["semantic_anchor_sha256"] == hashlib.sha256(anchor_path.read_bytes()).hexdigest()
 
 
+@REQUIRED_REFERENCES
+def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
+    import hashlib
+
+    from capstone import CS_ARCH_X86, CS_MODE_32, Cs
+
+    image_path = ORIGINALS / "age2_x1.unwrapped.exe"
+    image = image_path.read_bytes()
+    disassembler = Cs(CS_ARCH_X86, CS_MODE_32)
+
+    cases = (
+        (
+            "dynamic_slp_destructor_4db110_disassembly.txt",
+            0x004DB110,
+            0x004DB380,
+            "F2E109397790C1B2B94311CCFB27DC9C89358214CFCC9D51F2FCB16D2297D1F6",
+            241,
+        ),
+        (
+            "dynamic_slp_frame_cleanup_4dc160_disassembly.txt",
+            0x004DC160,
+            0x004DC660,
+            "8F805697ECE03FD4ADF6181110F6E98ADB17502F7348D63EE754CE7796DFE0C5",
+            424,
+        ),
+        (
+            "virtual_memory_decommit_543950_disassembly.txt",
+            0x005438D0,
+            0x00543A00,
+            "78A9408C8C98685B04A4D1A286235F5ADD540EC633890E9BEE6EDA428CB5A6D5",
+            132,
+        ),
+        (
+            "release_memory_6139b4_disassembly.txt",
+            0x006139B4,
+            0x006139E4,
+            "4EFAC943CAE7433729D123990DAF05531F7621EA88C79A02ED8735A4B16B1078",
+            22,
+        ),
+        (
+            "render_manager_deleting_destroy_4187f0_disassembly.txt",
+            0x004187F0,
+            0x00418810,
+            "E5F90BE840392D7AFB27A2AA78CA0719BD12F3658758A2C1803E7C840DECDCAE",
+            13,
+        ),
+        (
+            "render_manager_scalar_destroy_418810_disassembly.txt",
+            0x00418810,
+            0x00418BA0,
+            "E0FE12A726A05D368C3807D1666089C7296A1176E55C21F2EE30669FAECC198A",
+            274,
+        ),
+        (
+            "node_chain_cleanup_421d00_disassembly.txt",
+            0x00421D00,
+            0x00421D80,
+            "E702E80D61E725DFF8634972D0E29B18A66DAA1762DFF2D45764C749FA8D6034",
+            61,
+        ),
+        (
+            "global_state_setter_576b60_disassembly.txt",
+            0x00576B60,
+            0x00576B70,
+            "30723AA78189B82732D8C906F1A5A50CF74F2AE51143A7F1210DCCB5D6AA0096",
+            6,
+        ),
+        (
+            "global_state_setter_576b70_disassembly.txt",
+            0x00576B70,
+            0x00576B80,
+            "1ECD422E20023130F3691B6E14D925C777F6C4431D58FA0CD0F438C80F81B03D",
+            6,
+        ),
+    )
+
+    for filename, start, end, expected_hash, expected_count in cases:
+        listing_path = PROJECT_ROOT / "analysis" / filename
+        assert listing_path.is_file(), filename
+
+        listing = listing_path.read_text(encoding="utf-8").splitlines()
+        assert listing, filename
+        assert listing[0].startswith(f"{start:08X}"), filename
+        last_address = int(listing[-1].split()[0], 16)
+        assert start <= last_address < end, filename
+
+        code = image[start - 0x400000:end - 0x400000]
+        assert len(code) == end - start, filename
+        assert hashlib.sha256(code).hexdigest().upper() == expected_hash, filename
+
+        instructions = list(disassembler.disasm(code, start))
+        assert len(instructions) == expected_count, filename
+        assert len(listing) == len(instructions), filename
+
+
 def test_pc_analysis_documents_limits_and_source_scope() -> None:
     analysis = (
         (PROJECT_ROOT / "analysis" / "PC_TARGET_ANALYSIS.md")
@@ -128,10 +223,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,188 production reconstruction translation units" in normalized_analysis
-    assert "1,211" in normalized_analysis
+    assert "1,190 production reconstruction translation units" in normalized_analysis
+    assert "1,213" in normalized_analysis
     assert "23 test units comprise" in normalized_analysis
-    assert "All eighteen promoted source units" in normalized_analysis
+    assert "All twenty promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -206,8 +301,6 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "0x00683C80",
             "0x004D70F0",
             "0x00560F60",
-            "0x00576B60",
-            "0x00576B70",
             "0x00418A07",
             "0x00418A0F",
             "0x00418B92",
@@ -215,6 +308,30 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "waterAnimationSlp->Destroy()",
             "InvokeSharedBaseCleanup_00560F60(this)",
             "Byte-equivalence verification is still pending.",
+        ),
+        "global_state_setter_576b60.cpp": (
+            "0x00576B60",
+            "0x00576B6C",
+            "0x00576B6D",
+            "0x00576B6F",
+            "0x00576B70",
+            "GlobalStateObject",
+            "stateField144",
+            "SetStateField144(std::uint32_t value)",
+            "stateField144 = value",
+            "Byte-equivalence verification is still pending for the final linked image.",
+        ),
+        "global_state_setter_576b70.cpp": (
+            "0x00576B70",
+            "0x00576B7C",
+            "0x00576B7D",
+            "0x00576B7F",
+            "0x00576B80",
+            "GlobalStateObject",
+            "stateField148",
+            "SetStateField148(std::uint32_t value)",
+            "stateField148 = value",
+            "Byte-equivalence verification is still pending for the final linked image.",
         ),
         "node_chain_cleanup_421d00.cpp": (
             "0x00421D00",
@@ -447,7 +564,7 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             for token in required_tokens:
                 assert token in source, (group_name, filename, token)
             assert (
-                "Byte-equivalence verification is still pending." in normalized_source
+                "Byte-equivalence verification is still pending" in normalized_source
             ), (group_name, filename)
 
     abi_header_path = memory_root / "win32_abi.h"
@@ -466,6 +583,10 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     for token in (
         "storage[0x208]",
         "sizeof(GraphicSurface) == 0x208",
+        "offsetof(GlobalStateObject, stateField144) == 0x144)",
+        "offsetof(GlobalStateObject, stateField148) == 0x148)",
+        "SetStateField144(std::uint32_t value)",
+        "SetStateField148(std::uint32_t value)",
         "offsetof(RenderManagerLinkedNode, next) == 0x00)",
         "sizeof(RenderManagerLinkedNode) == 0x04)",
         "offsetof(BlendGroup, layerCount) == 0x00",
@@ -687,15 +808,22 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "EventKind::CleanupRenderSupport",
         "EventKind::DestroyOwnedObject",
         "EventKind::DestroyTerrainLayer",
-        "EventKind::SetGlobalState144",
-        "EventKind::SetGlobalState148",
         "EventKind::SharedBaseCleanup",
         "Import_DeleteObject_00635034",
         "Import_VirtualFree_006350E8",
         "DestroyOwnedObject_004D70F0",
         "DestroyTerrainLayer_00422FC0",
-        "SetGlobalState144_00576B60",
-        "SetGlobalState148_00576B70",
+        "GlobalStateObject",
+        "kDirectSetter144Value",
+        "kDirectSetter148Value",
+        "kInitialGlobalState144",
+        "kInitialGlobalState148",
+        "release034cOrderProbe",
+        "release378OrderProbe",
+        "pre-setter value at +0x34C release",
+        "cleared before +0x378 release",
+        "globalState.stateField144 == 0",
+        "globalState.stateField148 == 0",
         "RenderManagerLinkedNode",
         "firstNode.next",
         "secondNode.next",

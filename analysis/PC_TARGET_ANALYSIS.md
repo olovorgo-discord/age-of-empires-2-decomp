@@ -70,19 +70,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. The clean Ninja graph executed 1,252 build edges. It
-compiled 1,188 production reconstruction translation units and 23 recovered
+for x86 and CMake 4.2.3. The clean Ninja graph executed 1,256 build edges. It
+compiled 1,190 production reconstruction translation units and 23 recovered
 and PC-native test translation units. The 23 test units comprise 14 recovered
 native tests and nine modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All eighteen promoted source units are 32-bit x86 reconstruction slices.
+All twenty promoted source units are 32-bit x86 reconstruction slices.
 Sixteen render routines use `thiscall`, and thirteen of those have no stack
 arguments. The reconstructed `GraphicSurface` type is modeled as `0x208`
-bytes. `0x004187F0`, `0x00419E40`, and `0x004DC160` each take one stack
-argument and remove four bytes on return. The two memory helpers use caller-cleaned x86
+bytes. The three one-stack-argument render methods are `0x004187F0`,
+`0x00419E40`, and `0x004DC160`. The two global-state setters at `0x00576B60`
+and `0x00576B70` also use `thiscall`, take one stack argument, and remove four
+bytes on return. The two memory helpers use caller-cleaned x86
 conventions. `0x00543950` takes an address and signed size and returns an
 integer. `0x006139B4` takes one pointer. Every source cites the target range
 and unresolved helper or import addresses. Byte-equivalence verification
@@ -107,6 +109,8 @@ remains pending.
 | `0x0041A470` to `0x0041A67B` | 524 bytes | Construct, resize, and rebuild the terrain buffer and its two layers | `src/pc/render/terrain_buffer_41a470.cpp` |
 | `0x00421D00` to `0x00421D33` | 128 bytes including the symbol grouping through `0x00421D80` | Drain and clear the singly linked node chain at `RenderManager +0x374` | `src/pc/render/node_chain_cleanup_421d00.cpp` |
 | `0x00543950` to `0x00543970` | 304 bytes including the inventory grouping through `0x00543A00` | Validate an address and signed size, then call `VirtualFree` with `MEM_DECOMMIT` | `src/pc/memory/virtual_memory_decommit_543950.cpp` |
+| `0x00576B60` to `0x00576B6C` | 16 bytes including three trailing NOP bytes through `0x00576B70` | Store one argument in the positional global-state field at `+0x144` | `src/pc/render/global_state_setter_576b60.cpp` |
+| `0x00576B70` to `0x00576B7C` | 16 bytes including three trailing NOP bytes through `0x00576B80` | Store one argument in the positional global-state field at `+0x148` | `src/pc/render/global_state_setter_576b70.cpp` |
 | `0x006139B4` to `0x006139E2` | 48 bytes including the separator through `0x006139E4` | Dispatch between the CRT small-block release path and `HeapFree` | `src/pc/memory/release_memory_6139b4.cpp` |
 
 The candidate interval for `0x00419400` extends through `0x00419E40`. Its
@@ -310,10 +314,11 @@ It then releases four CRT-owned pointers at `+0x34C`, `+0x2DC`, `+0x2F0`, and
 `+0x194`; releases both edge databases at `+0x198` and `+0x19C`; destroys and
 releases both terrain layers at `+0x354` and `+0x358`; and releases the five
 pointers beginning at `+0x310`. If the global state pointer at `0x0078795C`
-is non-null, it calls the two zero-writing setters at `0x00576B60` and
-`0x00576B70`. It invokes the reconstructed method at `0x00421D00` to drain
-and clear the node-chain head at `+0x374`, destroys and releases the full-map surface at `+0x33C` without
-clearing its pointer, and calls `0x00560F60` twice.
+is non-null, it invokes the reconstructed setter methods at `0x00576B60` and
+`0x00576B70`, then invokes the reconstructed method at `0x00421D00` to drain
+and clear the node-chain head at `+0x374`. It destroys and releases the
+full-map surface at `+0x33C` without clearing its pointer and calls
+`0x00560F60` twice.
 
 The embedded initializer at `0x00418A10` established the surrounding layout.
 It stores a stock GDI object at `+0x15C`, a created pen at `+0x160`, a helper
@@ -326,7 +331,10 @@ corrections, and event-order evidence are recorded in
 
 The promoted node-chain method has complete grouping identity, node-layout,
 behavior, and verification evidence in
-[`node_chain_cleanup_421d00.md`](node_chain_cleanup_421d00.md).
+[`node_chain_cleanup_421d00.md`](node_chain_cleanup_421d00.md). The two
+positional global-state setters have grouping identity, field layout, exact
+callable bytes, COFF symbols, and verification evidence in
+[`global_state_setters_576b60_576b70.md`](global_state_setters_576b60_576b70.md).
 
 The render-data cleanup routine at `0x00419610` releases the buffers loaded by
 `0x00418F30`. It releases all ten view-ICM blocks, seventeen terrain
@@ -448,18 +456,19 @@ dispatch paths. CTest registers this executable as `aoe2_pc_memory_helper_tests`
 
 `src/pc/render/pc_render_manager_destroy_test.cpp` records every unresolved
 dependency call in the scalar and deleting destructors. It supplies two
-independent dynamic SLPs, checks the exact event sequence, verifies retained
-and cleared fields, and exercises both flags cases of the deleting destructor.
+independent dynamic SLPs, checks the exact event sequence, seeds and verifies
+both positional global-state fields, verifies retained and cleared fields, and
+exercises both flags cases of the deleting destructor.
 CTest registers this executable as `aoe2_pc_render_manager_destroy_tests`.
 
 ## Source corpus scope
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,211 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,188 |
+| Selected high-level C++ sources | 1,213 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,190 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 18 |
+| Promoted PC-native production source units | 20 |
 | Modern PC-native behavior test units | 9 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |

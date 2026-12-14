@@ -142,10 +142,10 @@ The remainder of the teardown proceeds as follows.
 5. Destroy the terrain layers at `+0x354` and `+0x358` through
    `0x00422FC0`, then release each through `0x006137BE`.
 6. Release all five pointers beginning at `+0x310` through `0x006139B4`.
-7. If the object pointer at `0x0078795C` is non-null, call `0x00576B60` with
-   argument zero and then call `0x00576B70` with argument zero. Each helper is
-   a `thiscall` setter. They write zero to fields `+0x144` and `+0x148` of the
-   referenced global object.
+7. If the object pointer at `0x0078795C` is non-null, invoke the
+   reconstructed setters at `0x00576B60` and `0x00576B70` with argument zero.
+   They write zero to fields `+0x144` and `+0x148` of the referenced
+   `GlobalStateObject`.
 8. Release the pointer at `+0x378` through `0x006139B4`.
 9. Invoke the reconstructed method at `0x00421D00` on this `RenderManager`.
    It drains the singly linked node chain at `+0x374` and clears the head
@@ -182,6 +182,7 @@ them into one call.
 | Full-map surface pointer at `+0x33C` | Pointer retained after destruction and free |
 | Dimensions pointer at `+0x340` | Retained |
 | Terrain-layer pointers at `+0x354` and `+0x358` | Pointers retained |
+| Global-state fields at `+0x144` and `+0x148` | Cleared to zero |
 | Global state pointer at `0x0078795C` | Retained |
 
 ## Verification and limits
@@ -192,8 +193,9 @@ checks the helper result at `+0x164`, supplies two
 separate dynamic SLPs, one for `g_wtr.slp` at `+0x168` and one for the primary
 render-data asset at `+0xBF0`. It verifies both internal-release and outer-free
 events, every owned-object destruction, both edge-data releases, both terrain
-layers, all five allocated arrays, both global-state setters, the
-reconstructed three-node chain cleanup, the full-map surface destruction, and both final shared-base calls.
+layers, all five allocated arrays, both live global-state fields, the
+reconstructed three-node chain cleanup, the full-map surface destruction, and
+both final shared-base calls.
 
 The same test invokes `DeletingDestroy(0)` and `DeletingDestroy(1)`. It verifies
 that both call the scalar destructor and re-enter the global-state cleanup,
@@ -202,23 +204,28 @@ while only the flags-one case calls `FreeMemory_006137BE` on the manager.
 Three early red MSVC runs improved the evidence. The first exposed the omitted
 `+0x164` helper-result slot. The second exposed the omitted `+0x348` slot
 before the pointer released at `+0x34C`. The third demonstrated that the
-deleting-destructor tests must expect the two global-state setter calls. All
+deleting-destructor tests must account for both global-state calls at that
+stage. After `0x00576B60` and `0x00576B70` were promoted, those mock events
+were replaced by distinct sentinel values and direct field-clear checks. All
 layout assertions and event sequences then passed.
 
 After those corrections, an incremental MSVC x86 build passed all eight
 PC-native CTest executables and both retail-data checks.
 
-A subsequent clean MSVC x86 build completed with exit code 0. It executed 1,250
-Ninja build edges, passed all eight PC-native CTest cases, verified all three
+The initial scalar-destructor clean run completed with exit code 0 and executed
+1,250 Ninja build edges. Promoting `0x00421D00` increased that graph to 1,252
+edges, and promoting both global-state setters increased it to 1,256 edges.
+Each clean run passed all eight PC-native CTest cases, verified all three
 pinned reference binaries, and passed both retail-data checks.
 
 Machine-code equivalence is still pending. The promoted `Destroy` and
 `DeletingDestroy` methods use the recovered x86 `thiscall` shapes, and
 `Import_DeleteObject_00635034@4` preserves the GDI import stack. The remaining
-calls to `0x004D70F0`, `0x00422FC0`, `0x00560F60`,
-`0x00576B60`, and `0x00576B70` are represented by address-named test seams
-with pointer arguments. They preserve behavior and call order for this slice,
-but they do not yet reproduce the original register-passed `thiscall` machine
-code at each helper call. The method at `0x00421D00` is now reconstructed
-directly and no longer uses a pointer-argument seam. Reconstructing the
-remaining helpers and eliminating their seams is the next cleanup step.
+calls to `0x004D70F0`, `0x00422FC0`, and `0x00560F60` are represented by
+address-named test seams with pointer arguments. They preserve behavior and
+call order for this slice, but they do not yet reproduce the original
+register-passed `thiscall` machine code at each helper call. The methods at
+`0x00421D00`, `0x00576B60`, and `0x00576B70` are now reconstructed directly
+and no longer use pointer-argument seams.
+Reconstructing the remaining helpers and eliminating their seams is the next
+cleanup step.

@@ -1,0 +1,6 @@
+00576B70 8b442404           mov eax, dword ptr [esp + 4]
+00576B74 898148010000       mov dword ptr [ecx + 0x148], eax
+00576B7A c20400             ret 4
+00576B7D 90                 nop
+00576B7E 90                 nop
+00576B7F 90                 nop

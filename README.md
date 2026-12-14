@@ -19,10 +19,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,252 Ninja build edges, compiled 1,188 production reconstruction translation
+1,256 Ninja build edges, compiled 1,190 production reconstruction translation
 units, and compiled 23 test translation units. The 23 test units comprise 14
 recovered native tests and nine modern PC-native behavior tests. The build
-promotes sixteen PC-native render routines and two PC-native memory helpers.
+promotes sixteen PC-native render routines, two global-state setters, and two
+PC-native memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
 `0x004187F0`, its scalar destructor at `0x00418810`, and its node-chain
@@ -37,6 +38,10 @@ lifecycle. The constructor at `0x004DB010` receives the first retail STEMPLET
 descriptor, the destructor at `0x004DB110` handles both allocation formats and
 indexed frame cleanup, and `0x004DC160` releases one indexed frame and its two
 resources.
+
+The two newest global-state setters are `0x00576B60` and `0x00576B70`. Their
+COFF objects reproduce the original 13-byte callable sequences exactly, and
+final linked-image placement remains pending.
 
 The two newest memory helpers are `0x00543950` and `0x006139B4`. The first
 validates a signed size and calls `VirtualFree` with `MEM_DECOMMIT`. The second
@@ -83,8 +88,10 @@ the memory helper notes are in
 [`analysis/pc_memory_helpers_543950_6139b4.md`](analysis/pc_memory_helpers_543950_6139b4.md),
 the RenderManager destructor notes are in
 [`analysis/render_manager_destructors_4187f0_418810.md`](analysis/render_manager_destructors_4187f0_418810.md),
-and the node-chain cleanup notes are in
-[`analysis/node_chain_cleanup_421d00.md`](analysis/node_chain_cleanup_421d00.md).
+the node-chain cleanup notes are in
+[`analysis/node_chain_cleanup_421d00.md`](analysis/node_chain_cleanup_421d00.md),
+and the global-state setter notes are in
+[`analysis/global_state_setters_576b60_576b70.md`](analysis/global_state_setters_576b60_576b70.md).
 
 The focused PC integration gate passes with `python -m pytest -q
 tests/test_pc_target.py`. The broader native-Windows pytest corpus is not a
