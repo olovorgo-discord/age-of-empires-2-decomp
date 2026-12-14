@@ -19,10 +19,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,289 Ninja build edges, compiled 1,205 production reconstruction translation
-units, and compiled 24 test translation units. The 24 test units comprise 14
-recovered native tests and ten modern PC-native behavior tests. The build
-promotes thirty-two PC-native render-path sources, including two global-state
+1,296 Ninja build edges, compiled 1,207 production reconstruction translation
+units, and compiled 25 test translation units. The 25 test units comprise 14
+recovered native tests and eleven modern PC-native behavior tests. The build
+promotes thirty-four PC-native render-path sources, including two global-state
 setters, one PC-native game-world source, and two PC-native memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -31,8 +31,10 @@ method at `0x00421D00`, and its terrain-layer destructor at `0x00422FC0`.
 The shared-base registry active-object accessors are at `0x004370B0` and
 `0x00553EA0`, and input-capture cleanup is at `0x00562850`. The owned-object teardown pair is at `0x004D6E30` and
 `0x004D70F0`, the shared-base name getter is at `0x00438F30`, registry node removal is at
-`0x00560290`, registry name membership is at `0x00560570`, registry reference
-clearing is at `0x005602E0`, registry name lookup is at `0x00560600`, registry object lookup
+`0x00560290`, registry object selection is at `0x00560320`, deleting
+registration is at `0x00560510`, registry name membership is at `0x00560570`,
+registry reference clearing is at `0x005602E0`, registry name lookup is at
+`0x00560600`, registry object lookup
 is at `0x005601E0`, the paired game-world accessors are at `0x0043E320` and
 `0x0043E370`, their `+0x1B34` accessor is at `0x0043E3C0`, doubly linked object
 detachment is at `0x00561180`, and shared-base cleanup is
@@ -77,8 +79,9 @@ full-map buffer release at `0x00419F00`, active render-target selection at
 construction at `0x0041A470`. CTest registers `aoe2_pc_render_tests`,
 `aoe2_pc_loader_tests`, `aoe2_pc_edge_loader_tests`, `aoe2_pc_cleanup_tests`,
 `aoe2_pc_dynamic_slp_tests`, `aoe2_pc_dynamic_slp_destructor_tests`,
-`aoe2_pc_memory_helper_tests`, `aoe2_pc_render_manager_destroy_tests`, and
-`aoe2_pc_game_world_accessors_tests`. The
+`aoe2_pc_memory_helper_tests`, `aoe2_pc_render_manager_destroy_tests`,
+`aoe2_pc_game_world_accessors_tests`, and
+`aoe2_pc_shared_base_registry_transition_tests`. The
 build script also runs `aoe2_pc_loader_retail_test` and
 `aoe2_pc_edge_loader_test` against the local retail game data.
 
@@ -128,6 +131,8 @@ the shared-base registry finder notes are in
 [`analysis/shared_base_registry_find_560600.md`](analysis/shared_base_registry_find_560600.md),
 the shared-base object lookup and game-world accessor notes are in
 [`analysis/game_world_accessors_43e320_43e3d0.md`](analysis/game_world_accessors_43e320_43e3d0.md),
+the registry selection and deleting-registration notes are in
+[`analysis/shared_base_registry_transition_560320_560510.md`](analysis/shared_base_registry_transition_560320_560510.md),
 the doubly linked object detachment notes are in
 [`analysis/doubly_linked_object_detach_561180.md`](analysis/doubly_linked_object_detach_561180.md),
 the shared-base cleanup notes are in

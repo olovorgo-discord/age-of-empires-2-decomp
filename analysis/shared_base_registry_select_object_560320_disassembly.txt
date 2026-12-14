@@ -1,0 +1,31 @@
+00560320 8b442404           mov      eax, dword ptr [esp + 4]
+00560324 56                 push     esi
+00560325 57                 push     edi
+00560326 8bf1               mov      esi, ecx
+00560328 50                 push     eax
+00560329 e8d2020000         call     0x560600
+0056032E 8bf8               mov      edi, eax
+00560330 85ff               test     edi, edi
+00560332 7433               je       0x560367
+00560334 8b4e04             mov      ecx, dword ptr [esi + 4]
+00560337 85c9               test     ecx, ecx
+00560339 7405               je       0x560340
+0056033B e810250000         call     0x562850
+00560340 8b4c2410           mov      ecx, dword ptr [esp + 0x10]
+00560344 c7460c00000000     mov      dword ptr [esi + 0xc], 0
+0056034B c7460800000000     mov      dword ptr [esi + 8], 0
+00560352 8b17               mov      edx, dword ptr [edi]
+00560354 51                 push     ecx
+00560355 52                 push     edx
+00560356 8bce               mov      ecx, esi
+00560358 e853030000         call     0x5606b0
+0056035D 5f                 pop      edi
+0056035E b801000000         mov      eax, 1
+00560363 5e                 pop      esi
+00560364 c20800             ret      8
+00560367 5f                 pop      edi
+00560368 33c0               xor      eax, eax
+0056036A 5e                 pop      esi
+0056036B c20800             ret      8
+0056036E 90                 nop      
+0056036F 90                 nop      

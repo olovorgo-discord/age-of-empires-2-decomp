@@ -1,10 +1,14 @@
 #ifndef AOE2_PC_RENDER_H
 #define AOE2_PC_RENDER_H
 
+#include "../memory/win32_abi.h"
+
 #include <cstddef>
 #include <cstdint>
 
 namespace aoe2::pc {
+
+struct SharedBaseObject;
 
 static_assert(sizeof(void *) == 4, "the PC reconstruction targets 32-bit x86");
 
@@ -217,6 +221,7 @@ struct SharedBaseObject {
 
     const char16_t *GetSharedBaseName() const;
     void ReleaseCapturedInput();
+    void SharedBaseDeletingDestroyCallback(std::uint32_t flags) const;
     void Destroy();
 };
 
@@ -269,6 +274,8 @@ struct SharedBaseRegistry {
     void SetActiveObject(SharedBaseObject *object);
     std::int32_t ContainsObject(const SharedBaseObject *object) const;
     std::int32_t RemoveNodeByName(const char16_t *name);
+    std::int32_t SelectObjectByName(const char16_t *name, void *postSelection);
+    std::int32_t DeleteObjectByName(const char16_t *name);
     SharedBaseRegistryNode *FindNodeByName(const char16_t *name) const;
     SharedBaseObject *FindObjectByName(const char16_t *name) const;
 };

@@ -70,21 +70,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. The clean Ninja graph executed 1,289 build edges. It
-compiled 1,205 production reconstruction translation units and 24 recovered
-and PC-native test translation units. The 24 test units comprise 14 recovered
-native tests and ten modern PC-native behavior tests. The main output is
+for x86 and CMake 4.2.3. The clean Ninja graph executed 1,296 build edges. It
+compiled 1,207 production reconstruction translation units and 25 recovered
+and PC-native test translation units. The 25 test units comprise 14 recovered
+native tests and eleven modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All thirty-five promoted source units are 32-bit x86 reconstruction slices.
-Thirty-two render-path sources use `thiscall`, including the two global-state
-setters. Nineteen of those thirty-two use plain `RET` with no stack argument. The reconstructed `GraphicSurface` type is
-modeled as `0x208` bytes. The thirteen `RET 4` render methods are `0x004187F0`,
+All thirty-seven promoted source units are 32-bit x86 reconstruction slices.
+Thirty-four render-path sources use `thiscall`, including the two global-state
+setters. Nineteen of those thirty-four use plain `RET` with no stack argument. The reconstructed `GraphicSurface` type is
+modeled as `0x208` bytes. The fourteen `RET 4` render methods are `0x004187F0`,
 `0x00419E40`, `0x004370B0`, `0x004DB010`, `0x004DC160`, `0x00560290`,
-`0x005602E0`, `0x00560570`, `0x00560600`, `0x005601E0`, `0x00561180`,
-`0x00576B60`, and `0x00576B70`. The two global-state setters at `0x00576B60`
+`0x005602E0`, `0x00560510`, `0x00560570`, `0x00560600`, `0x005601E0`,
+`0x00561180`, `0x00576B60`, and `0x00576B70`. `0x00560320` uses `RET 8`
+because it takes two stack arguments. The two global-state setters at `0x00576B60`
 and `0x00576B70` also use `thiscall`, take one stack argument, and remove four
 bytes on return. The two memory helpers use caller-cleaned x86
 conventions. `0x00543950` takes an address and signed size and returns an
@@ -121,6 +122,8 @@ remains pending.
 | `0x004D70F0` to `0x004D714B` | 96 bytes including four trailing NOP bytes through `0x004D7150` | Release five owned arrays, then invoke the pointer-list release method | `src/pc/render/render_owned_object_destructor_4d70f0.cpp` |
 | `0x00560290` to `0x005602D9` | 80 bytes including six trailing NOP bytes through `0x005602E0` | Find the first matching 16-bit name, decrement the count, unlink and release that node | `src/pc/render/shared_base_registry_remove_560290.cpp` |
 | `0x005602E0` to `0x00560314` | 64 bytes including nine trailing NOP bytes through `0x00560320` | Clear matching references at five offsets while retaining the registry sentinel and count | `src/pc/render/shared_base_registry_forget_5602e0.cpp` |
+| `0x00560320` to `0x00560364` | 80 bytes including two trailing NOP bytes through `0x00560370` | Release the old captured input, clear two registry references, and forward a named object and transition value to the selection method | `src/pc/render/shared_base_registry_select_object_560320.cpp` |
+| `0x00560510` to `0x00560569` | 96 bytes including four trailing NOP bytes through `0x00560570` | Decrement, unlink, invoke the referenced object's deleting destructor with flags one, and release the node | `src/pc/render/shared_base_registry_delete_object_560510.cpp` |
 | `0x00560570` to `0x0056059A` | 48 bytes including five trailing NOP bytes through `0x005605A0` | Query an object by its 16-bit name and return one when the registry contains a matching node | `src/pc/render/shared_base_registry_contains_560570.cpp` |
 | `0x00560600` to `0x005606A3` | 176 bytes including the 9-byte internal null-result branch and three trailing NOP bytes through `0x005606B0` | Walk the circular shared-base registry and return the first node whose 16-bit name matches | `src/pc/render/shared_base_registry_find_560600.cpp` |
 | `0x00561180` to `0x005611D8` | 96 bytes including seven trailing NOP bytes through `0x005611E0` | Detach a nullable-terminator doubly linked node and repair the owner head, tail, neighbors, and object reference | `src/pc/render/doubly_linked_object_detach_561180.cpp` |
@@ -503,15 +506,22 @@ named-screen fields, null references, an empty registry, and the `+0x1B34`
 accessor. CTest registers this executable as
 `aoe2_pc_game_world_accessors_tests`.
 
+`src/pc/render/pc_shared_base_registry_transition_test.cpp` records the
+selection and deletion contracts. It checks misses, captured-input cleanup,
+both cleared references, forwarded receiver/object/argument values, null old
+objects, count retention, count decrement, bidirectional unlinking,
+vtable-slot-zero flags value `1`, node release, and event order. CTest
+registers this executable as `aoe2_pc_shared_base_registry_transition_tests`.
+
 ## Source corpus scope
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,229 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,205 |
+| Selected high-level C++ sources | 1,232 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,207 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 35 |
-| Modern PC-native behavior test units | 10 |
+| Promoted PC-native production source units | 37 |
+| Modern PC-native behavior test units | 11 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |
@@ -527,7 +537,7 @@ byte-identical replacement game executable is still pending. The broader
 native-Windows pytest corpus is not a green baseline because one agy wrapper
 imports Unix-only `fcntl` and because several historical matcher suites assume
 a different compiler, Docker, or symlink-capable environment. The clean MSVC
-x86 build and its nine PC-native CTest executables remain the primary modern
+x86 build and its ten PC-native CTest executables remain the primary modern
 gate. Many
 target-specific symbols remain unresolved and several reconstructed translation
 units still overlap at source boundaries. A trusted PC function-name map is

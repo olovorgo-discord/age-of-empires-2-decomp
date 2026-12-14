@@ -1,0 +1,37 @@
+005606B0 56                 push     esi
+005606B1 8bf1               mov      esi, ecx
+005606B3 57                 push     edi
+005606B4 8b7c240c           mov      edi, dword ptr [esp + 0xc]
+005606B8 8b4610             mov      eax, dword ptr [esi + 0x10]
+005606BB 8bcf               mov      ecx, edi
+005606BD 50                 push     eax
+005606BE e8ed69edff         call     0x4370b0
+005606C3 8b4e10             mov      ecx, dword ptr [esi + 0x10]
+005606C6 85c9               test     ecx, ecx
+005606C8 740a               je       0x5606d4
+005606CA 8b11               mov      edx, dword ptr [ecx]
+005606CC 6a00               push     0
+005606CE ff92d0000000       call     dword ptr [edx + 0xd0]
+005606D4 897e10             mov      dword ptr [esi + 0x10], edi
+005606D7 8b07               mov      eax, dword ptr [edi]
+005606D9 6a01               push     1
+005606DB 8bcf               mov      ecx, edi
+005606DD ff90d0000000       call     dword ptr [eax + 0xd0]
+005606E3 8b4e10             mov      ecx, dword ptr [esi + 0x10]
+005606E6 6a02               push     2
+005606E8 8b11               mov      edx, dword ptr [ecx]
+005606EA ff5220             call     dword ptr [edx + 0x20]
+005606ED a1d8117900         mov      eax, dword ptr [0x7911d8]
+005606F2 50                 push     eax
+005606F3 ff15b4526300       call     dword ptr [0x6352b4]
+005606F9 8b442410           mov      eax, dword ptr [esp + 0x10]
+005606FD 85c0               test     eax, eax
+005606FF 7407               je       0x560708
+00560701 8bce               mov      ecx, esi
+00560703 e888fdffff         call     0x560490
+00560708 5f                 pop      edi
+00560709 5e                 pop      esi
+0056070A c20800             ret      8
+0056070D 90                 nop      
+0056070E 90                 nop      
+0056070F 90                 nop      

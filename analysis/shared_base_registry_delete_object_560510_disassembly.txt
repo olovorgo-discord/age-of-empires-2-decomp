@@ -1,0 +1,44 @@
+00560510 8b442404           mov      eax, dword ptr [esp + 4]
+00560514 56                 push     esi
+00560515 57                 push     edi
+00560516 8bf9               mov      edi, ecx
+00560518 85c0               test     eax, eax
+0056051A 7505               jne      0x560521
+0056051C 5f                 pop      edi
+0056051D 5e                 pop      esi
+0056051E c20400             ret      4
+00560521 50                 push     eax
+00560522 8bcf               mov      ecx, edi
+00560524 e8d7000000         call     0x560600
+00560529 8bf0               mov      esi, eax
+0056052B 85f6               test     esi, esi
+0056052D 7505               jne      0x560534
+0056052F 5f                 pop      edi
+00560530 5e                 pop      esi
+00560531 c20400             ret      4
+00560534 8b4f18             mov      ecx, dword ptr [edi + 0x18]
+00560537 49                 dec      ecx
+00560538 894f18             mov      dword ptr [edi + 0x18], ecx
+0056053B 8b4604             mov      eax, dword ptr [esi + 4]
+0056053E 8b4e08             mov      ecx, dword ptr [esi + 8]
+00560541 894808             mov      dword ptr [eax + 8], ecx
+00560544 8b5608             mov      edx, dword ptr [esi + 8]
+00560547 8b4604             mov      eax, dword ptr [esi + 4]
+0056054A 894204             mov      dword ptr [edx + 4], eax
+0056054D 8b0e               mov      ecx, dword ptr [esi]
+0056054F 85c9               test     ecx, ecx
+00560551 7406               je       0x560559
+00560553 8b11               mov      edx, dword ptr [ecx]
+00560555 6a01               push     1
+00560557 ff12               call     dword ptr [edx]
+00560559 56                 push     esi
+0056055A e855340b00         call     0x6139b4
+0056055F 83c404             add      esp, 4
+00560562 b801000000         mov      eax, 1
+00560567 5f                 pop      edi
+00560568 5e                 pop      esi
+00560569 c20400             ret      4
+0056056C 90                 nop      
+0056056D 90                 nop      
+0056056E 90                 nop      
+0056056F 90                 nop      

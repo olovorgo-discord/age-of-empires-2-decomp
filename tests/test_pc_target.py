@@ -289,6 +289,27 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             37,
         ),
         (
+            "shared_base_registry_select_object_560320_disassembly.txt",
+            0x00560320,
+            0x00560370,
+            "65AD8776B139B3D511FAE759D5F013658712D94539DD21898BAEFFFB17CF007A",
+            31,
+        ),
+        (
+            "shared_base_registry_delete_object_560510_disassembly.txt",
+            0x00560510,
+            0x00560570,
+            "F00671031F18F3AAAB7D6F2903FF0286897580F3CAA8FA99E2937EE6C22BD236",
+            44,
+        ),
+        (
+            "shared_base_registry_select_dependency_5606b0_disassembly.txt",
+            0x005606B0,
+            0x00560710,
+            "8D235E8F14249255E0C3D1FF1AB277242F1D09A37B73AB8A923CC09305830CA8",
+            37,
+        ),
+        (
             "shared_base_object_destroy_560f60_disassembly.txt",
             0x00560F60,
             0x00561010,
@@ -342,10 +363,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,205 production reconstruction translation units" in normalized_analysis
-    assert "1,229" in normalized_analysis
-    assert "24 test units comprise" in normalized_analysis
-    assert "All thirty-five promoted source units" in normalized_analysis
+    assert "1,207 production reconstruction translation units" in normalized_analysis
+    assert "1,232" in normalized_analysis
+    assert "25 test units comprise" in normalized_analysis
+    assert "All thirty-seven promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -674,6 +695,43 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "node->object->GetSharedBaseName()",
             "return node;",
             "return nullptr;",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "shared_base_registry_select_object_560320.cpp": (
+            "0x00560320",
+            "0x00560364",
+            "0x0056036E",
+            "0x00560370",
+            "0x00560600",
+            "0x005606B0",
+            "SharedBaseRegistry::SelectObjectByName",
+            "FindNodeByName(name)",
+            "reference004 != nullptr",
+            "reference004->ReleaseCapturedInput()",
+            "reference00C = nullptr",
+            "reference008 = nullptr",
+            "SelectSharedBaseObject_005606B0(this, node->object, postSelection)",
+            "return 0;",
+            "return 1;",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "shared_base_registry_delete_object_560510.cpp": (
+            "0x00560510",
+            "0x00560569",
+            "0x0056056C",
+            "0x00560570",
+            "0x00560600",
+            "0x006139B4",
+            "SharedBaseRegistry::DeleteObjectByName",
+            "FindNodeByName(name)",
+            "--nodeCount018",
+            "node->previous->next = node->next",
+            "node->next->previous = node->previous",
+            "DeletingDestroyCallback",
+            "(node->object->*deletingDestroy)(1);",
+            "ReleaseMemory_006139B4(node)",
+            "return 0;",
+            "return 1;",
             "Byte-equivalence verification is still pending.",
         ),
         "shared_base_registry_find_object_5601e0.cpp": (
@@ -1068,6 +1126,9 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "offsetof(RenderManager, sharedBaseName) == 0x1C)",
 
         "GetSharedBaseName() const",
+        "SharedBaseDeletingDestroyCallback(std::uint32_t flags) const",
+        "SelectObjectByName(const char16_t *name, void *postSelection)",
+        "DeleteObjectByName(const char16_t *name)",
         "offsetof(RenderOwnedObject, primaryArray) == 0x00)",
         "offsetof(RenderOwnedObject, secondaryArray) == 0x04)",
         "offsetof(RenderOwnedObject, elementCount) == 0x08)",
@@ -1428,6 +1489,44 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in game_world_test, token
 
+    transition_test_path = (
+        render_root / "pc_shared_base_registry_transition_test.cpp"
+    )
+    assert transition_test_path.is_file()
+    transition_test = transition_test_path.read_text(encoding="utf-8")
+    for token in (
+        "0x00560320",
+        "0x00560510",
+        "0x005606B0",
+        "using aoe2::pc::SharedBaseObject;",
+        "using aoe2::pc::SharedBaseRegistry;",
+        "using aoe2::pc::SharedBaseRegistryNode;",
+        "EventKind::Select",
+        "EventKind::DeletingDestroy",
+        "EventKind::ReleaseNode",
+        "SelectSharedBaseObject_005606B0",
+        "ReleaseMemory_006139B4",
+        "Import_ReleaseCapture_0063539C",
+        "SharedBaseObject::SharedBaseDeletingDestroyCallback",
+        "SelectObjectByName(u\"missing\", postSelectionStorage) == 0",
+        "SelectObjectByName(u\"candidate-screen\", postSelectionStorage) == 1",
+        "reference008 == nullptr",
+        "reference00C == nullptr",
+        "registry.nodeCount018 == 2",
+        "events[0].receiver == &registry",
+        "events[0].object == &candidate",
+        "events[0].postSelection == postSelectionStorage",
+        "DeleteObjectByName(nullptr) == 0",
+        "DeleteObjectByName(u\"missing\") == 0",
+        "DeleteObjectByName(u\"deletion-screen\") == 1",
+        "registry.nodeCount018 == 2",
+        "sentinel.next == &candidateNode",
+        "candidateNode.previous == &sentinel",
+        "events[0].flags == 1",
+        "events[1].receiver == &deletionNode",
+    ):
+        assert token in transition_test, token
+
     cleanup_test_path = render_root / "pc_cleanup_test.cpp"
     assert cleanup_test_path.is_file()
     cleanup_test = cleanup_test_path.read_text(encoding="utf-8")
@@ -1596,6 +1695,20 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "add_test(NAME aoe2_pc_game_world_accessors_tests COMMAND "
         "aoe2_pc_game_world_accessors_test)"
     ) in cmake
+    assert "add_executable(aoe2_pc_shared_base_registry_transition_test" in cmake
+    assert (
+        "configure_reconstruction_target("
+        "aoe2_pc_shared_base_registry_transition_test)"
+        in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_shared_base_registry_transition_test "
+        "PRIVATE aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_shared_base_registry_transition_tests COMMAND "
+        "aoe2_pc_shared_base_registry_transition_test)"
+    ) in cmake
     assert "add_executable(aoe2_pc_memory_helper_test" in cmake
     assert "configure_reconstruction_target(aoe2_pc_memory_helper_test)" in cmake
     assert (
@@ -1627,7 +1740,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_memory_helper_test'",
         "'aoe2_pc_render_manager_destroy_test'",
         "'aoe2_pc_game_world_accessors_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests)$",
+        "'aoe2_pc_shared_base_registry_transition_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

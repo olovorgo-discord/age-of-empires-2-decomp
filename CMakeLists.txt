@@ -200,6 +200,12 @@ configure_reconstruction_target(aoe2_pc_game_world_accessors_test)
 target_link_libraries(aoe2_pc_game_world_accessors_test PRIVATE aoe2_pc_promoted)
 add_test(NAME aoe2_pc_game_world_accessors_tests COMMAND aoe2_pc_game_world_accessors_test)
 
+add_executable(aoe2_pc_shared_base_registry_transition_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/render/pc_shared_base_registry_transition_test.cpp")
+configure_reconstruction_target(aoe2_pc_shared_base_registry_transition_test)
+target_link_libraries(aoe2_pc_shared_base_registry_transition_test PRIVATE aoe2_pc_promoted)
+add_test(NAME aoe2_pc_shared_base_registry_transition_tests COMMAND aoe2_pc_shared_base_registry_transition_test)
+
 if(AOE2_BUILD_NATIVE_TESTS AND TEST_SOURCES)
     add_library(aoe2_native_test_corpus OBJECT ${TEST_SOURCES})
     configure_reconstruction_target(aoe2_native_test_corpus)
