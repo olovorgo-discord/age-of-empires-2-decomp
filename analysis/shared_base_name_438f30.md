@@ -75,8 +75,10 @@ The immediate prerequisites are:
   it through `0x006139B4`.
 - `0x005602E0` through `0x00560314`: clear five references in the global owner
   at `0x007861B8` when they equal the object being destroyed.
-- `0x00560570` through `0x00560598`: reject a null object, obtain its
-  `+0x1C` name through `0x00438F30`, and look it up through `0x00560600`.
+- `0x00560570` through `0x0056059A`, reconstructed in
+  [`shared_base_registry_contains_560570.md`](shared_base_registry_contains_560570.md):
+  reject a null object, obtain its `+0x1C` name through `0x00438F30`, and look
+  it up through `0x00560600`.
 - `0x00560600` through `0x005606A3`: walk a circular doubly linked node list
   starting after the sentinel at owner `+0x14`, compare each referenced
   object's `+0x1C` name two bytes at a time, and return the matching node.

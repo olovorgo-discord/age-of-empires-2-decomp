@@ -19,10 +19,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,270 Ninja build edges, compiled 1,197 production reconstruction translation
+1,272 Ninja build edges, compiled 1,198 production reconstruction translation
 units, and compiled 23 test translation units. The 23 test units comprise 14
 recovered native tests and nine modern PC-native behavior tests. The build
-promotes twenty-three PC-native render routines, two global-state setters, and two
+promotes twenty-four PC-native render routines, two global-state setters, and two
 PC-native memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -30,8 +30,8 @@ The newest render routines are the RenderManager deleting destructor at
 method at `0x00421D00`, and its terrain-layer destructor at `0x00422FC0`.
 The owned-object teardown pair is at `0x004D6E30` and `0x004D70F0`, the
 shared-base name getter is at `0x00438F30`, registry node removal is at
-`0x00560290`, registry reference clearing is at `0x005602E0`, and registry
-name lookup is at `0x00560600`. They restore the `0x00635F84` vtable, tear down the
+`0x00560290`, registry name membership is at `0x00560570`, registry reference
+clearing is at `0x005602E0`, and registry name lookup is at `0x00560600`. They restore the `0x00635F84` vtable, tear down the
 `g_wtr.slp` dynamic SLP, release terrain and render data, drain owned objects
 and arrays, call both global-state setters, and invoke the shared base cleanup
 twice. The deleting destructor honors bit
@@ -104,6 +104,8 @@ the owned-object teardown notes are in
 [`analysis/render_owned_object_teardown_4d6e30_4d70f0.md`](analysis/render_owned_object_teardown_4d6e30_4d70f0.md),
 the shared-base getter notes are in
 [`analysis/shared_base_name_438f30.md`](analysis/shared_base_name_438f30.md),
+the shared-base registry membership notes are in
+[`analysis/shared_base_registry_contains_560570.md`](analysis/shared_base_registry_contains_560570.md),
 the shared-base registry removal notes are in
 [`analysis/shared_base_registry_remove_560290.md`](analysis/shared_base_registry_remove_560290.md),
 the shared-base registry reference-clearing notes are in

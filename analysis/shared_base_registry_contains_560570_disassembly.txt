@@ -1,0 +1,22 @@
+00560570 56                   push esi
+00560571 8bf1                 mov esi, ecx
+00560573 8b4c2408             mov ecx, dword ptr [esp + 8]
+00560577 85c9                 test ecx, ecx
+00560579 741a                 je 0x560595
+0056057B e8b089edff           call 0x438f30
+00560580 50                   push eax
+00560581 8bce                 mov ecx, esi
+00560583 e878000000           call 0x560600
+00560588 85c0                 test eax, eax
+0056058A 7409                 je 0x560595
+0056058C b801000000           mov eax, 1
+00560591 5e                   pop esi
+00560592 c20400               ret 4
+00560595 33c0                 xor eax, eax
+00560597 5e                   pop esi
+00560598 c20400               ret 4
+0056059B 90                   nop
+0056059C 90                   nop
+0056059D 90                   nop
+0056059E 90                   nop
+0056059F 90                   nop

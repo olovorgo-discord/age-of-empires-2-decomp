@@ -281,6 +281,8 @@ int main() {
     aoe2::pc::SharedBaseObject forgottenObject{};
     aoe2::pc::SharedBaseObject retainedObject{};
     aoe2::pc::SharedBaseObject duplicateObject{};
+    aoe2::pc::SharedBaseObject absentObject{};
+    aoe2::pc::SharedBaseObject namelessObject{};
     aoe2::pc::SharedBaseRegistryNode registryFirstNode{};
     aoe2::pc::SharedBaseRegistryNode registrySecondNode{};
     aoe2::pc::SharedBaseRegistryNode registryThirdNode{};
@@ -308,6 +310,22 @@ int main() {
     Check(registry.FindNodeByName(differentHighCodeUnitName.c_str()) == nullptr,
           "low byte equals zero but the high code unit differs");
     Check(registry.nodeCount018 == 3, "finder leaves the registry count unchanged");
+    absentObject.sharedBaseName = differentHighCodeUnitName.c_str();
+    Check(registry.ContainsObject(nullptr) == 0, "membership at 0x00560570 rejects a null object");
+    Check(registry.ContainsObject(&namelessObject) == 0,
+          "membership passes a null name safely to the registry search");
+    Check(registry.ContainsObject(&forgottenObject) == 1,
+          "membership finds an object through its registered name");
+    Check(registry.ContainsObject(&duplicateObject) == 1,
+          "membership is name-based and can report a same-name object as found");
+    Check(registry.ContainsObject(&retainedObject) == 1,
+          "membership compares complete 16-bit code units");
+    Check(registry.ContainsObject(&absentObject) == 0,
+          "membership returns zero when the name is absent");
+    Check(registry.nodeCount018 == 3 && registry.sentinel014 == &sentinelNode,
+          "membership leaves the registry count and sentinel unchanged");
+    Check(registry.FindNodeByName(firstName.c_str()) == &registryFirstNode,
+          "membership does not change the first matching node");
 
     events.clear();
     removeReleaseRegistry = &registry;

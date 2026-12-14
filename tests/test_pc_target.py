@@ -219,6 +219,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             31,
         ),
         (
+            "shared_base_registry_contains_560570_disassembly.txt",
+            0x00560570,
+            0x005605A0,
+            "B088B8ABC3A170DD5CD3C24143B9EB76A9E1D30B33C01F8E6D4140F22903ADF8",
+            22,
+        ),
+        (
             "shared_base_registry_find_560600_disassembly.txt",
             0x00560600,
             0x005606B0,
@@ -272,10 +279,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,197 production reconstruction translation units" in normalized_analysis
-    assert "1,220" in normalized_analysis
+    assert "1,198 production reconstruction translation units" in normalized_analysis
+    assert "1,221" in normalized_analysis
     assert "23 test units comprise" in normalized_analysis
-    assert "All twenty-seven promoted source units" in normalized_analysis
+    assert "All twenty-eight promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -471,6 +478,23 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "node->previous->next = node->next",
             "node->next->previous = node->previous",
             "ReleaseMemory_006139B4(node)",
+            "return 0;",
+            "return 1;",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "shared_base_registry_contains_560570.cpp": (
+            "0x00560570",
+            "0x00560598",
+            "0x0056059A",
+            "0x0056059B",
+            "0x0056059F",
+            "0x005605A0",
+            "0x00438F30",
+            "0x00560600",
+            "SharedBaseRegistry::ContainsObject",
+            "object == nullptr",
+            "GetSharedBaseName()",
+            "FindNodeByName(name)",
             "return 0;",
             "return 1;",
             "Byte-equivalence verification is still pending.",
