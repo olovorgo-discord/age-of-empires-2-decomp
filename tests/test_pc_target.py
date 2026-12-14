@@ -233,6 +233,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             81,
         ),
         (
+            "doubly_linked_object_detach_561180_disassembly.txt",
+            0x00561180,
+            0x005611E0,
+            "6D4949B286236CFA9490C78A4E8D3B30F67661D4657054D63B2B2D5C8CD424E5",
+            37,
+        ),
+        (
             "global_state_setter_576b60_disassembly.txt",
             0x00576B60,
             0x00576B70,
@@ -279,10 +286,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,198 production reconstruction translation units" in normalized_analysis
-    assert "1,221" in normalized_analysis
+    assert "1,199 production reconstruction translation units" in normalized_analysis
+    assert "1,222" in normalized_analysis
     assert "23 test units comprise" in normalized_analysis
-    assert "All twenty-eight promoted source units" in normalized_analysis
+    assert "All twenty-nine promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -497,6 +504,28 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "FindNodeByName(name)",
             "return 0;",
             "return 1;",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "doubly_linked_object_detach_561180.cpp": (
+            "0x00561180",
+            "0x005611D6",
+            "0x005611D8",
+            "0x005611D9",
+            "0x005611DF",
+            "0x005611E0",
+            "DoublyLinkedObjectList",
+            "DoublyLinkedObjectList::DetachNode",
+            "objectReference03C",
+            "first058",
+            "last05C",
+            "first058 == node",
+            "last05C == node",
+            "node->previous != nullptr",
+            "node->next != nullptr",
+            "objectReference03C == nodeObject",
+            "node->previous = nullptr;",
+            "node->next = nullptr;",
+            "objectReference03C = nullptr;",
             "Byte-equivalence verification is still pending.",
         ),
         "shared_base_registry_find_560600.cpp": (

@@ -247,6 +247,36 @@ static_assert(offsetof(SharedBaseRegistry, nodeCount018) == 0x18);
 static_assert(offsetof(SharedBaseRegistry, reference01C) == 0x1C);
 static_assert(sizeof(SharedBaseRegistry) == 0x20);
 
+// Nullable-terminator linked node used by 0x00561180. The node stores an
+// object at +0x00 and links at +0x04 and +0x08.
+struct DoublyLinkedObjectNode {
+    void *object;
+    DoublyLinkedObjectNode *previous;
+    DoublyLinkedObjectNode *next;
+};
+
+static_assert(offsetof(DoublyLinkedObjectNode, object) == 0x00);
+static_assert(offsetof(DoublyLinkedObjectNode, previous) == 0x04);
+static_assert(offsetof(DoublyLinkedObjectNode, next) == 0x08);
+static_assert(sizeof(DoublyLinkedObjectNode) == 0x0C);
+
+// Owner layout used by 0x00561180. It keeps an object reference at +0x3C, a
+// first-node pointer at +0x58, and a last-node pointer at +0x5C.
+struct DoublyLinkedObjectList {
+    std::uint8_t prefix000[0x3C];
+    void *objectReference03C;
+    std::uint8_t padding040[0x58 - 0x40];
+    DoublyLinkedObjectNode *first058;
+    DoublyLinkedObjectNode *last05C;
+
+    void DetachNode(DoublyLinkedObjectNode *node);
+};
+
+static_assert(offsetof(DoublyLinkedObjectList, objectReference03C) == 0x3C);
+static_assert(offsetof(DoublyLinkedObjectList, first058) == 0x58);
+static_assert(offsetof(DoublyLinkedObjectList, last05C) == 0x5C);
+static_assert(sizeof(DoublyLinkedObjectList) == 0x60);
+
 // Layout verified from 0x004187F0 and 0x00418810. The vtable slot is
 // restored explicitly because the target scalar destructor writes 0x00635F84
 // before running the destruction sequence.

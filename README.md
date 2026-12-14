@@ -19,10 +19,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,272 Ninja build edges, compiled 1,198 production reconstruction translation
+1,274 Ninja build edges, compiled 1,199 production reconstruction translation
 units, and compiled 23 test translation units. The 23 test units comprise 14
 recovered native tests and nine modern PC-native behavior tests. The build
-promotes twenty-four PC-native render routines, two global-state setters, and two
+promotes twenty-five PC-native render routines, two global-state setters, and two
 PC-native memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -31,7 +31,7 @@ method at `0x00421D00`, and its terrain-layer destructor at `0x00422FC0`.
 The owned-object teardown pair is at `0x004D6E30` and `0x004D70F0`, the
 shared-base name getter is at `0x00438F30`, registry node removal is at
 `0x00560290`, registry name membership is at `0x00560570`, registry reference
-clearing is at `0x005602E0`, and registry name lookup is at `0x00560600`. They restore the `0x00635F84` vtable, tear down the
+clearing is at `0x005602E0`, registry name lookup is at `0x00560600`, and doubly linked object detachment is at `0x00561180`. They restore the `0x00635F84` vtable, tear down the
 `g_wtr.slp` dynamic SLP, release terrain and render data, drain owned objects
 and arrays, call both global-state setters, and invoke the shared base cleanup
 twice. The deleting destructor honors bit
@@ -112,6 +112,8 @@ the shared-base registry reference-clearing notes are in
 [`analysis/shared_base_registry_forget_5602e0.md`](analysis/shared_base_registry_forget_5602e0.md),
 the shared-base registry finder notes are in
 [`analysis/shared_base_registry_find_560600.md`](analysis/shared_base_registry_find_560600.md),
+the doubly linked object detachment notes are in
+[`analysis/doubly_linked_object_detach_561180.md`](analysis/doubly_linked_object_detach_561180.md),
 and the global-state setter notes are in
 [`analysis/global_state_setters_576b60_576b70.md`](analysis/global_state_setters_576b60_576b70.md).
 

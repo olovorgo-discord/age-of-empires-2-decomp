@@ -1,0 +1,37 @@
+00561180 8b442404             mov eax, dword ptr [esp + 4]
+00561184 8b5158               mov edx, dword ptr [ecx + 0x58]
+00561187 3bc2                 cmp eax, edx
+00561189 7506                 jne 0x561191
+0056118B 8b5008               mov edx, dword ptr [eax + 8]
+0056118E 895158               mov dword ptr [ecx + 0x58], edx
+00561191 3b415c               cmp eax, dword ptr [ecx + 0x5c]
+00561194 7506                 jne 0x56119c
+00561196 8b5004               mov edx, dword ptr [eax + 4]
+00561199 89515c               mov dword ptr [ecx + 0x5c], edx
+0056119C 8b5004               mov edx, dword ptr [eax + 4]
+0056119F 57                   push edi
+005611A0 85d2                 test edx, edx
+005611A2 7406                 je 0x5611aa
+005611A4 8b7808               mov edi, dword ptr [eax + 8]
+005611A7 897a08               mov dword ptr [edx + 8], edi
+005611AA 8b5008               mov edx, dword ptr [eax + 8]
+005611AD 85d2                 test edx, edx
+005611AF 7406                 je 0x5611b7
+005611B1 8b7804               mov edi, dword ptr [eax + 4]
+005611B4 897a04               mov dword ptr [edx + 4], edi
+005611B7 8b38                 mov edi, dword ptr [eax]
+005611B9 c7400400000000       mov dword ptr [eax + 4], 0
+005611C0 c7400800000000       mov dword ptr [eax + 8], 0
+005611C7 8b513c               mov edx, dword ptr [ecx + 0x3c]
+005611CA 3bd7                 cmp edx, edi
+005611CC 5f                   pop edi
+005611CD 7507                 jne 0x5611d6
+005611CF c7413c00000000       mov dword ptr [ecx + 0x3c], 0
+005611D6 c20400               ret 4
+005611D9 90                   nop
+005611DA 90                   nop
+005611DB 90                   nop
+005611DC 90                   nop
+005611DD 90                   nop
+005611DE 90                   nop
+005611DF 90                   nop

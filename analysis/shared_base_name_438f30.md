@@ -82,8 +82,9 @@ The immediate prerequisites are:
 - `0x00560600` through `0x005606A3`: walk a circular doubly linked node list
   starting after the sentinel at owner `+0x14`, compare each referenced
   object's `+0x1C` name two bytes at a time, and return the matching node.
-- `0x00561180` through `0x005611D6`: remove a node from the list and repair
-  its neighbors.
+- `0x00561180` through `0x005611D8`, reconstructed in
+  [`doubly_linked_object_detach_561180.md`](doubly_linked_object_detach_561180.md):
+  remove a node from the list and repair its neighbors.
 - `0x00562850` through `0x00562882`: release captured input only when the
   object at `+0x68` is the active capture target.
 

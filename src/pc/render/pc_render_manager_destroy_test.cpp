@@ -327,6 +327,87 @@ int main() {
     Check(registry.FindNodeByName(firstName.c_str()) == &registryFirstNode,
           "membership does not change the first matching node");
 
+    std::uint8_t linkedFirstObjectStorage = 0;
+    std::uint8_t linkedMiddleObjectStorage = 0;
+    std::uint8_t linkedLastObjectStorage = 0;
+    std::uint8_t unrelatedObjectStorage = 0;
+    aoe2::pc::DoublyLinkedObjectNode linkedFirstNode{};
+    aoe2::pc::DoublyLinkedObjectNode linkedMiddleNode{};
+    aoe2::pc::DoublyLinkedObjectNode linkedLastNode{};
+    aoe2::pc::DoublyLinkedObjectList linkedList{};
+    linkedFirstNode.object = &linkedFirstObjectStorage;
+    linkedMiddleNode.object = &linkedMiddleObjectStorage;
+    linkedLastNode.object = &linkedLastObjectStorage;
+    linkedFirstNode.previous = nullptr;
+    linkedFirstNode.next = &linkedMiddleNode;
+    linkedMiddleNode.previous = &linkedFirstNode;
+    linkedMiddleNode.next = &linkedLastNode;
+    linkedLastNode.previous = &linkedMiddleNode;
+    linkedLastNode.next = nullptr;
+    linkedList.objectReference03C = &linkedMiddleObjectStorage;
+    linkedList.first058 = &linkedFirstNode;
+    linkedList.last05C = &linkedLastNode;
+    linkedList.DetachNode(&linkedMiddleNode);
+    Check(linkedList.first058 == &linkedFirstNode && linkedList.last05C == &linkedLastNode,
+          "detachment at 0x00561180 retains unrelated head and tail nodes");
+    Check(linkedFirstNode.next == &linkedLastNode && linkedLastNode.previous == &linkedFirstNode,
+          "detachment repairs both neighbors of a middle node");
+    Check(linkedMiddleNode.previous == nullptr && linkedMiddleNode.next == nullptr,
+          "detachment clears the removed node's links");
+    Check(linkedMiddleNode.object == &linkedMiddleObjectStorage,
+          "detachment preserves the removed node's object pointer");
+    Check(linkedList.objectReference03C == nullptr,
+          "detachment clears the owner object reference when it equals the node object");
+
+    linkedList.objectReference03C = &unrelatedObjectStorage;
+    linkedFirstNode.previous = nullptr;
+    linkedFirstNode.next = &linkedMiddleNode;
+    linkedMiddleNode.previous = &linkedFirstNode;
+    linkedMiddleNode.next = &linkedLastNode;
+    linkedLastNode.previous = &linkedMiddleNode;
+    linkedLastNode.next = nullptr;
+    linkedList.first058 = &linkedFirstNode;
+    linkedList.last05C = &linkedLastNode;
+    linkedList.DetachNode(&linkedFirstNode);
+    Check(linkedList.first058 == &linkedMiddleNode && linkedList.last05C == &linkedLastNode,
+          "detaching the first node advances the owner head and retains the tail");
+    Check(linkedMiddleNode.previous == nullptr && linkedLastNode.previous == &linkedMiddleNode,
+          "detaching the first node clears its successor's previous link");
+    Check(linkedFirstNode.previous == nullptr && linkedFirstNode.next == nullptr,
+          "detaching the first node clears its own links");
+    Check(linkedList.objectReference03C == &unrelatedObjectStorage,
+          "an unrelated owner object reference survives node detachment");
+
+    linkedFirstNode.previous = nullptr;
+    linkedFirstNode.next = &linkedMiddleNode;
+    linkedMiddleNode.previous = &linkedFirstNode;
+    linkedMiddleNode.next = &linkedLastNode;
+    linkedLastNode.previous = &linkedMiddleNode;
+    linkedLastNode.next = nullptr;
+    linkedList.first058 = &linkedFirstNode;
+    linkedList.last05C = &linkedLastNode;
+    linkedList.objectReference03C = &unrelatedObjectStorage;
+    linkedList.DetachNode(&linkedLastNode);
+    Check(linkedList.first058 == &linkedFirstNode && linkedList.last05C == &linkedMiddleNode,
+          "detaching the last node retreats the owner tail and retains the head");
+    Check(linkedFirstNode.next == &linkedMiddleNode && linkedMiddleNode.next == nullptr,
+          "detaching the last node clears its predecessor's next link");
+    Check(linkedLastNode.previous == nullptr && linkedLastNode.next == nullptr,
+          "detaching the last node clears its own links");
+    Check(linkedList.objectReference03C == &unrelatedObjectStorage,
+          "an unrelated owner object reference survives last-node detachment");
+
+    linkedLastNode.previous = nullptr;
+    linkedLastNode.next = nullptr;
+    linkedList.first058 = &linkedLastNode;
+    linkedList.last05C = &linkedLastNode;
+    linkedList.objectReference03C = &linkedLastObjectStorage;
+    linkedList.DetachNode(&linkedLastNode);
+    Check(linkedList.first058 == nullptr && linkedList.last05C == nullptr,
+          "detaching the sole node clears the owner head and tail");
+    Check(linkedList.objectReference03C == nullptr,
+          "detaching the sole node clears a matching owner object reference");
+
     events.clear();
     removeReleaseRegistry = &registry;
     removeReleaseNode = nullptr;
