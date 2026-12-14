@@ -57,6 +57,8 @@ constexpr std::uint32_t kInitialGlobalState148 = 0xD4C3B2A1;
 
 void *release034cOrderProbe = nullptr;
 void *release378OrderProbe = nullptr;
+aoe2::pc::SharedBaseRegistry *removeReleaseRegistry = nullptr;
+aoe2::pc::SharedBaseRegistryNode *removeReleaseNode = nullptr;
 
 void CheckEvents(const std::vector<Event> &expected) {
     if (events != expected) {
@@ -92,6 +94,16 @@ extern "C" aoe2::pc::GlobalStateObject *GlobalState_0078795C = nullptr;
 
 extern "C" void ReleaseMemory_006139B4(void *pointer) {
     Record(EventKind::Release, pointer);
+
+    if (pointer == removeReleaseNode) {
+        Check(removeReleaseRegistry != nullptr, "removal release observes its registry");
+        Check(removeReleaseRegistry->sentinel014->next != removeReleaseNode,
+              "removed node is already detached from the forward list");
+        Check(removeReleaseNode->previous->next == removeReleaseNode->next,
+              "removed node's previous link is repaired before release");
+        Check(removeReleaseNode->next->previous == removeReleaseNode->previous,
+              "removed node's next link is repaired before release");
+    }
 
     if (pointer == release034cOrderProbe) {
         Check(GlobalState_0078795C != nullptr, "global-state object is available before 0x00576B60");
@@ -296,6 +308,54 @@ int main() {
     Check(registry.FindNodeByName(differentHighCodeUnitName.c_str()) == nullptr,
           "low byte equals zero but the high code unit differs");
     Check(registry.nodeCount018 == 3, "finder leaves the registry count unchanged");
+
+    events.clear();
+    removeReleaseRegistry = &registry;
+    removeReleaseNode = nullptr;
+    Check(registry.RemoveNodeByName(nullptr) == 0, "removal at 0x00560290 rejects a null name");
+    Check(registry.RemoveNodeByName(differentHighCodeUnitName.c_str()) == 0,
+          "removal rejects a name that differs in its high code unit");
+    Check(events.empty(), "rejected removals do not release a node");
+    Check(registry.nodeCount018 == 3 && registry.sentinel014 == &sentinelNode,
+          "rejected removals preserve the count and sentinel");
+    Check(sentinelNode.next == &registryFirstNode && registryFirstNode.next == &registrySecondNode
+              && registrySecondNode.next == &registryThirdNode && registryThirdNode.next == &sentinelNode,
+          "rejected removals preserve the complete forward chain");
+
+    removeReleaseNode = &registryFirstNode;
+    Check(registry.RemoveNodeByName(firstName.c_str()) == 1,
+          "removal returns one after removing the first forward match");
+    Check(registry.nodeCount018 == 2, "successful removal decrements the node count");
+    Check(sentinelNode.next == &registrySecondNode && registrySecondNode.previous == &sentinelNode
+              && registrySecondNode.next == &registryThirdNode && registryThirdNode.previous == &registrySecondNode,
+          "first removal repairs the neighbors around the removed node");
+    Check(registryFirstNode.previous == &sentinelNode && registryFirstNode.next == &registrySecondNode,
+          "first removal does not rewrite the removed node's own links");
+    Check(events.size() == 1 && events[0].kind == EventKind::Release && events[0].pointer == &registryFirstNode,
+          "first removal releases the first node once");
+    Check(events.size() == 1, "neighbor repair happens before the removed node is released");
+
+    removeReleaseNode = &registryThirdNode;
+    Check(registry.RemoveNodeByName(firstName.c_str()) == 1,
+          "a repeated name removes the next forward match");
+    Check(registry.nodeCount018 == 1, "the second successful removal decrements the count again");
+    Check(sentinelNode.next == &registrySecondNode && registrySecondNode.previous == &sentinelNode
+              && registrySecondNode.next == &sentinelNode && sentinelNode.previous == &registrySecondNode,
+          "second removal leaves a single correctly linked node");
+    Check(events.size() == 2 && events[1].pointer == &registryThirdNode,
+          "the second removal releases the third node");
+
+    removeReleaseNode = &registrySecondNode;
+    Check(registry.RemoveNodeByName(lowCodeUnitName.c_str()) == 1,
+          "removal compares complete 16-bit code units");
+    Check(registry.nodeCount018 == 0, "removing the final node reaches a zero count");
+    Check(sentinelNode.next == &sentinelNode && sentinelNode.previous == &sentinelNode,
+          "removing the final node restores the circular sentinel links");
+    Check(events.size() == 3 && events[2].pointer == &registrySecondNode,
+          "the final removal releases the second node");
+    removeReleaseRegistry = nullptr;
+    removeReleaseNode = nullptr;
+
     registry.reference004 = &forgottenObject;
     registry.reference008 = &retainedObject;
     registry.reference00C = &forgottenObject;

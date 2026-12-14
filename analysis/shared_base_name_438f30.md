@@ -69,8 +69,10 @@ The complete grouping has 176 bytes and 69 instructions. Its callable code has
 
 The immediate prerequisites are:
 
-- `0x00560290` through `0x005602D7`: find a linked node by object name,
-  decrement the count, unlink it, and release it through `0x006139B4`.
+- `0x00560290` through `0x005602D9`, reconstructed in
+  [`shared_base_registry_remove_560290.md`](shared_base_registry_remove_560290.md):
+  find a linked node by object name, decrement the count, unlink it, and release
+  it through `0x006139B4`.
 - `0x005602E0` through `0x00560314`: clear five references in the global owner
   at `0x007861B8` when they equal the object being destroyed.
 - `0x00560570` through `0x00560598`: reject a null object, obtain its

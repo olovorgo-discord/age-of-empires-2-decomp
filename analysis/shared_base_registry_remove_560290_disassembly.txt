@@ -1,0 +1,35 @@
+00560290 8b442404             mov eax, dword ptr [esp + 4]
+00560294 56                   push esi
+00560295 85c0                 test eax, eax
+00560297 8bf1                 mov esi, ecx
+00560299 7504                 jne 0x56029f
+0056029B 5e                   pop esi
+0056029C c20400               ret 4
+0056029F 50                   push eax
+005602A0 8bce                 mov ecx, esi
+005602A2 e859030000           call 0x560600
+005602A7 85c0                 test eax, eax
+005602A9 7504                 jne 0x5602af
+005602AB 5e                   pop esi
+005602AC c20400               ret 4
+005602AF 8b5618               mov edx, dword ptr [esi + 0x18]
+005602B2 50                   push eax
+005602B3 4a                   dec edx
+005602B4 895618               mov dword ptr [esi + 0x18], edx
+005602B7 8b4804               mov ecx, dword ptr [eax + 4]
+005602BA 8b5008               mov edx, dword ptr [eax + 8]
+005602BD 895108               mov dword ptr [ecx + 8], edx
+005602C0 8b4808               mov ecx, dword ptr [eax + 8]
+005602C3 8b5004               mov edx, dword ptr [eax + 4]
+005602C6 895104               mov dword ptr [ecx + 4], edx
+005602C9 e8e6360b00           call 0x6139b4
+005602CE 83c404               add esp, 4
+005602D1 b801000000           mov eax, 1
+005602D6 5e                   pop esi
+005602D7 c20400               ret 4
+005602DA 90                   nop
+005602DB 90                   nop
+005602DC 90                   nop
+005602DD 90                   nop
+005602DE 90                   nop
+005602DF 90                   nop

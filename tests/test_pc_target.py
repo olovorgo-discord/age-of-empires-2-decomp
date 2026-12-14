@@ -205,6 +205,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             14,
         ),
         (
+            "shared_base_registry_remove_560290_disassembly.txt",
+            0x00560290,
+            0x005602E0,
+            "F4044D987DCF62345C2C88BFA0D4C31B0ED7C3C20437C3F7D39F37A2972FEC30",
+            35,
+        ),
+        (
             "shared_base_registry_forget_5602e0_disassembly.txt",
             0x005602E0,
             0x00560320,
@@ -265,10 +272,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,196 production reconstruction translation units" in normalized_analysis
-    assert "1,219" in normalized_analysis
+    assert "1,197 production reconstruction translation units" in normalized_analysis
+    assert "1,220" in normalized_analysis
     assert "23 test units comprise" in normalized_analysis
-    assert "All twenty-six promoted source units" in normalized_analysis
+    assert "All twenty-seven promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -446,6 +453,27 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "return sharedBaseName;",
             "8B 41 1C C3",
             "Final linked-image placement remains pending.",
+        ),
+        "shared_base_registry_remove_560290.cpp": (
+            "0x00560290",
+            "0x005602D7",
+            "0x005602D9",
+            "0x005602DA",
+            "0x005602DF",
+            "0x005602E0",
+            "0x00560600",
+            "0x006139B4",
+            "SharedBaseRegistry::RemoveNodeByName",
+            "ReleaseMemory_006139B4",
+            "name == nullptr",
+            "FindNodeByName(name)",
+            "--nodeCount018",
+            "node->previous->next = node->next",
+            "node->next->previous = node->previous",
+            "ReleaseMemory_006139B4(node)",
+            "return 0;",
+            "return 1;",
+            "Byte-equivalence verification is still pending.",
         ),
         "shared_base_registry_find_560600.cpp": (
             "0x00560600",

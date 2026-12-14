@@ -71,18 +71,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
 for x86 and CMake 4.2.3. The clean Ninja graph executed 1,268 build edges. It
-compiled 1,196 production reconstruction translation units and 23 recovered
+compiled 1,197 production reconstruction translation units and 23 recovered
 and PC-native test translation units. The 23 test units comprise 14 recovered
 native tests and nine modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All twenty-six promoted source units are 32-bit x86 reconstruction slices.
-Twenty render routines use `thiscall`, and seventeen of those have no stack
+All twenty-seven promoted source units are 32-bit x86 reconstruction slices.
+Twenty-three render routines use `thiscall`, and seventeen of those have no stack
 arguments. The reconstructed `GraphicSurface` type is modeled as `0x208`
-bytes. The three one-stack-argument render methods are `0x004187F0`,
-`0x00419E40`, and `0x004DC160`. The two global-state setters at `0x00576B60`
+bytes. The four one-stack-argument render methods are `0x004187F0`,
+`0x00419E40`, `0x004DC160`, and `0x00560290`. The two global-state setters at `0x00576B60`
 and `0x00576B70` also use `thiscall`, take one stack argument, and remove four
 bytes on return. The two memory helpers use caller-cleaned x86
 conventions. `0x00543950` takes an address and signed size and returns an
@@ -112,6 +112,7 @@ remains pending.
 | `0x00438F30` to `0x00438F33` | 16 bytes including twelve trailing NOP bytes through `0x00438F40` | Return the 16-bit shared-base name pointer at `+0x1C` | `src/pc/render/shared_base_name_438f30.cpp` |
 | `0x004D6E30` to `0x004D6E79` | 80 bytes including seven trailing NOP bytes through `0x004D6E80` | Release every non-null primary element, then release the primary and secondary arrays when non-null | `src/pc/render/render_owned_object_pointer_release_4d6e30.cpp` |
 | `0x004D70F0` to `0x004D714B` | 96 bytes including four trailing NOP bytes through `0x004D7150` | Release five owned arrays, then invoke the pointer-list release method | `src/pc/render/render_owned_object_destructor_4d70f0.cpp` |
+| `0x00560290` to `0x005602D9` | 80 bytes including six trailing NOP bytes through `0x005602E0` | Find the first matching 16-bit name, decrement the count, unlink and release that node | `src/pc/render/shared_base_registry_remove_560290.cpp` |
 | `0x005602E0` to `0x00560314` | 64 bytes including nine trailing NOP bytes through `0x00560320` | Clear matching references at five offsets while retaining the registry sentinel and count | `src/pc/render/shared_base_registry_forget_5602e0.cpp` |
 | `0x00560600` to `0x005606A3` | 176 bytes including the 9-byte internal null-result branch and three trailing NOP bytes through `0x005606B0` | Walk the circular shared-base registry and return the first node whose 16-bit name matches | `src/pc/render/shared_base_registry_find_560600.cpp` |
 | `0x00543950` to `0x00543970` | 304 bytes including the inventory grouping through `0x00543A00` | Validate an address and signed size, then call `VirtualFree` with `MEM_DECOMMIT` | `src/pc/memory/virtual_memory_decommit_543950.cpp` |
@@ -484,10 +485,10 @@ CTest registers this executable as `aoe2_pc_render_manager_destroy_tests`.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,219 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,196 |
+| Selected high-level C++ sources | 1,220 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,197 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 26 |
+| Promoted PC-native production source units | 27 |
 | Modern PC-native behavior test units | 9 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |

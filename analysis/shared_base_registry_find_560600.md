@@ -154,12 +154,12 @@ walk, node-offset reads, two-phase equality check, null-node result, and `RET 4`
 calling convention. The comparator uses whole 16-bit code units rather than the
 original explicit low-byte and high-byte loads.
 
-The final clean MSVC x86 build completed with exit code 0. It reported 26
-promoted PC-native source units, 1,196 production reconstruction translation
-units, and 23 recovered and PC-native test translation units. The graph
-executed 1,268 Ninja edges, passed all eight PC-native CTest executables,
-verified all three pinned reference binaries, and passed both retail-data
-checks.
+The latest clean MSVC x86 build completed with exit code 0 after adding
+0x00560290. It reported 27 promoted PC-native source units, 1,197 production
+reconstruction translation units, and 23 recovered and PC-native test
+translation units. The graph executed 1,270 Ninja edges, passed all eight
+PC-native CTest executables, verified all three pinned reference binaries, and
+passed both retail-data checks.
 
 ## Limits
 

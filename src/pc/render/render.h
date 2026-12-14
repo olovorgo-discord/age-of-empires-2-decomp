@@ -233,6 +233,7 @@ struct SharedBaseRegistry {
     SharedBaseObject *reference01C;
 
     void ClearReferencesToObject(SharedBaseObject *object);
+    std::int32_t RemoveNodeByName(const char16_t *name);
     SharedBaseRegistryNode *FindNodeByName(const char16_t *name) const;
 };
 
