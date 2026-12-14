@@ -1,0 +1,9 @@
+004370B0 8b442404             mov eax, dword ptr [esp + 4]
+004370B4 894104               mov dword ptr [ecx + 4], eax
+004370B7 c20400               ret 4
+004370BA 90                   nop
+004370BB 90                   nop
+004370BC 90                   nop
+004370BD 90                   nop
+004370BE 90                   nop
+004370BF 90                   nop

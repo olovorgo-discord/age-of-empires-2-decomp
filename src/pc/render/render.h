@@ -21,6 +21,19 @@ class GraphicSurface {
 
 static_assert(sizeof(GraphicSurface) == 0x208);
 
+// Manager at 0x007861B8 used by the input-capture helpers. 0x00553EA0
+// returns the pointer at +0x04, and 0x004370B0 replaces it.
+struct InputCaptureManager {
+    std::uint8_t padding000[0x04];
+    void *activeTarget004;
+
+    void *GetActiveTarget() const;
+    void SetActiveTarget(void *target);
+};
+
+static_assert(offsetof(InputCaptureManager, activeTarget004) == 0x04);
+static_assert(sizeof(InputCaptureManager) == 0x08);
+
 struct RenderDimensions {
     std::uint8_t padding000[0x18];
     std::uint32_t field18;

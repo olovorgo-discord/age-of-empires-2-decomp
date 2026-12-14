@@ -198,6 +198,20 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             40,
         ),
         (
+            "input_capture_manager_get_553ea0_disassembly.txt",
+            0x00553EA0,
+            0x00553EB0,
+            "EDFFA6A9AD2A86D361D0A1C1371CD7428D9DEB7C52CE700D1EFF366E73EC882D",
+            14,
+        ),
+        (
+            "input_capture_manager_set_4370b0_disassembly.txt",
+            0x004370B0,
+            0x004370C0,
+            "C527E3808437AF2A5E839F2A88B1A2D17D6A25569E476174E1625A3AB7988B3D",
+            9,
+        ),
+        (
             "shared_base_name_438f30_disassembly.txt",
             0x00438F30,
             0x00438F40,
@@ -286,10 +300,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,199 production reconstruction translation units" in normalized_analysis
-    assert "1,222" in normalized_analysis
+    assert "1,201 production reconstruction translation units" in normalized_analysis
+    assert "1,224" in normalized_analysis
     assert "23 test units comprise" in normalized_analysis
-    assert "All twenty-nine promoted source units" in normalized_analysis
+    assert "All thirty-one promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -455,6 +469,32 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "The sentinel at +0x14 and the count at",
             "+0x18 are not modified.",
             "Byte-equivalence verification is still pending.",
+        ),
+        "input_capture_manager_get_553ea0.cpp": (
+            "0x00553EA0",
+            "0x00553EA3",
+            "0x00553EA4",
+            "0x00553EAF",
+            "0x00553EB0",
+            "InputCaptureManager",
+            "activeTarget004",
+            "GetActiveTarget()",
+            "return activeTarget004;",
+            "Callable code is 4 bytes",
+            "Final linked-image placement remains pending.",
+        ),
+        "input_capture_manager_set_4370b0.cpp": (
+            "0x004370B0",
+            "0x004370B9",
+            "0x004370BA",
+            "0x004370BF",
+            "0x004370C0",
+            "InputCaptureManager",
+            "activeTarget004",
+            "SetActiveTarget(void *target)",
+            "activeTarget004 = target;",
+            "Callable code is 10 bytes",
+            "Final linked-image placement remains pending.",
         ),
         "shared_base_name_438f30.cpp": (
             "0x00438F30",
@@ -794,7 +834,12 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             normalized_source = " ".join(source.split())
             for token in required_tokens:
                 assert token in source, (group_name, filename, token)
-            if "8B 41 1C C3" in normalized_source:
+            exact_callable_patterns = (
+                "8B 41 1C C3",
+                "8B 41 04 C3",
+                "8B 44 24 04 89 41 04 C2 04 00",
+            )
+            if any(pattern in normalized_source for pattern in exact_callable_patterns):
                 assert (
                     "Final linked-image placement remains pending."
                     in normalized_source

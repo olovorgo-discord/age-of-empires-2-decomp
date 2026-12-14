@@ -151,6 +151,23 @@ extern "C" std::uint32_t RenderDataLoadedFlag_00683CC0 = 0;
 extern "C" void *RenderDataTablePointer_00683C80 = nullptr;
 
 int main() {
+    std::uint8_t inputTargetAStorage = 0;
+    std::uint8_t inputTargetBStorage = 0;
+    aoe2::pc::InputCaptureManager inputCaptureManager{};
+    inputCaptureManager.SetActiveTarget(&inputTargetAStorage);
+    Check(inputCaptureManager.activeTarget004 == &inputTargetAStorage,
+          "setter at 0x004370B0 stores the active target at +0x04");
+    Check(inputCaptureManager.GetActiveTarget() == &inputTargetAStorage,
+          "getter at 0x00553EA0 returns the active target at +0x04");
+    Check(inputCaptureManager.activeTarget004 == &inputTargetAStorage,
+          "getter at 0x00553EA0 does not modify the active target");
+    inputCaptureManager.SetActiveTarget(&inputTargetBStorage);
+    Check(inputCaptureManager.GetActiveTarget() == &inputTargetBStorage,
+          "setter at 0x004370B0 replaces an existing active target");
+    inputCaptureManager.SetActiveTarget(nullptr);
+    Check(inputCaptureManager.activeTarget004 == nullptr && inputCaptureManager.GetActiveTarget() == nullptr,
+          "setter at 0x004370B0 clears the active target");
+
     std::uint8_t stockGdiObjectStorage = 0;
     std::uint8_t createdPenStorage = 0;
     std::uint8_t resource0164Storage = 0;

@@ -70,19 +70,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. The clean Ninja graph executed 1,274 build edges. It
-compiled 1,199 production reconstruction translation units and 23 recovered
+for x86 and CMake 4.2.3. The clean Ninja graph executed 1,278 build edges. It
+compiled 1,201 production reconstruction translation units and 23 recovered
 and PC-native test translation units. The 23 test units comprise 14 recovered
 native tests and nine modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All twenty-nine promoted source units are 32-bit x86 reconstruction slices.
-Twenty-five render routines use `thiscall`, and seventeen of those have no stack
-arguments. The reconstructed `GraphicSurface` type is modeled as `0x208`
-bytes. The six one-stack-argument render methods are `0x004187F0`,
-`0x00419E40`, `0x004DC160`, `0x00560290`, `0x00560570`, and `0x00561180`. The two global-state setters at `0x00576B60`
+All thirty-one promoted source units are 32-bit x86 reconstruction slices.
+Twenty-nine render routines use `thiscall`, and seventeen of those use plain
+`RET` with no stack argument. The reconstructed `GraphicSurface` type is
+modeled as `0x208` bytes. The twelve `RET 4` render methods are `0x004187F0`,
+`0x00419E40`, `0x004370B0`, `0x004DB010`, `0x004DC160`, `0x00560290`,
+`0x005602E0`, `0x00560570`, `0x00560600`, `0x00561180`, `0x00576B60`, and
+`0x00576B70`. The two global-state setters at `0x00576B60`
 and `0x00576B70` also use `thiscall`, take one stack argument, and remove four
 bytes on return. The two memory helpers use caller-cleaned x86
 conventions. `0x00543950` takes an address and signed size and returns an
@@ -96,6 +98,7 @@ remains pending.
 | `0x00418810` to `0x00418A06` | 912 bytes including the symbol grouping and initializer through `0x00418BA0` | Tear down the complete `RenderManager`, including the water-animation SLP, GDI pen, render data, owned objects, arrays, global state, and full-map surface | `src/pc/render/render_manager_scalar_destroy_418810.cpp` |
 | `0x00418BD0` to `0x00418F26` | 864 bytes including the symbol slot through `0x00418F30` | Load the two retail terrain edge databases and build the edge transition table | `src/pc/render/edge_data_loader_418bd0.cpp` |
 | `0x00418F30` to `0x004193F6` | 1,232 bytes including the symbol slot through `0x00419400` | Load the seven retail terrain-render data files | `src/pc/render/render_data_loader_418f30.cpp` |
+| `0x004370B0` to `0x004370B9` | 16 bytes including six trailing NOP bytes through `0x004370C0` | Replace the input-capture manager active target at `+0x04` | `src/pc/render/input_capture_manager_set_4370b0.cpp` |
 | `0x00419400` to `0x004195CD` | 462 bytes | Build the terrain blend mask and combination tables | `src/pc/render/blend_tables_419400.cpp` |
 | `0x00419610` to `0x004197C7` | 448 bytes including the symbol slot through `0x004197D0` | Release every render-data buffer and destroy the dynamic SLP object | `src/pc/render/render_data_cleanup_419610.cpp` |
 | `0x004DB010` to `0x004DB104` | 256 bytes including the symbol slot through `0x004DB110` | Construct the one-frame dynamically generated SLP object from the first terrain template | `src/pc/render/dynamic_slp_4db010.cpp` |
@@ -117,6 +120,7 @@ remains pending.
 | `0x00560570` to `0x0056059A` | 48 bytes including five trailing NOP bytes through `0x005605A0` | Query an object by its 16-bit name and return one when the registry contains a matching node | `src/pc/render/shared_base_registry_contains_560570.cpp` |
 | `0x00560600` to `0x005606A3` | 176 bytes including the 9-byte internal null-result branch and three trailing NOP bytes through `0x005606B0` | Walk the circular shared-base registry and return the first node whose 16-bit name matches | `src/pc/render/shared_base_registry_find_560600.cpp` |
 | `0x00561180` to `0x005611D8` | 96 bytes including seven trailing NOP bytes through `0x005611E0` | Detach a nullable-terminator doubly linked node and repair the owner head, tail, neighbors, and object reference | `src/pc/render/doubly_linked_object_detach_561180.cpp` |
+| `0x00553EA0` to `0x00553EA3` | 16 bytes including twelve trailing NOP bytes through `0x00553EB0` | Return the input-capture manager active target at `+0x04` | `src/pc/render/input_capture_manager_get_553ea0.cpp` |
 | `0x00543950` to `0x00543970` | 304 bytes including the inventory grouping through `0x00543A00` | Validate an address and signed size, then call `VirtualFree` with `MEM_DECOMMIT` | `src/pc/memory/virtual_memory_decommit_543950.cpp` |
 | `0x00576B60` to `0x00576B6C` | 16 bytes including three trailing NOP bytes through `0x00576B70` | Store one argument in the positional global-state field at `+0x144` | `src/pc/render/global_state_setter_576b60.cpp` |
 | `0x00576B70` to `0x00576B7C` | 16 bytes including three trailing NOP bytes through `0x00576B80` | Store one argument in the positional global-state field at `+0x148` | `src/pc/render/global_state_setter_576b70.cpp` |
@@ -487,10 +491,10 @@ CTest registers this executable as `aoe2_pc_render_manager_destroy_tests`.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,222 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,199 |
+| Selected high-level C++ sources | 1,224 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,201 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 29 |
+| Promoted PC-native production source units | 31 |
 | Modern PC-native behavior test units | 9 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
