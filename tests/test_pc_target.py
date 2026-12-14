@@ -212,6 +212,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             31,
         ),
         (
+            "shared_base_registry_find_560600_disassembly.txt",
+            0x00560600,
+            0x005606B0,
+            "6B6B7AF900E042EB12D5A9536EC572AF8CC270285F6DA59DAB4307602A85E01E",
+            81,
+        ),
+        (
             "global_state_setter_576b60_disassembly.txt",
             0x00576B60,
             0x00576B70,
@@ -258,10 +265,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,195 production reconstruction translation units" in normalized_analysis
-    assert "1,220" in normalized_analysis
+    assert "1,196 production reconstruction translation units" in normalized_analysis
+    assert "1,219" in normalized_analysis
     assert "23 test units comprise" in normalized_analysis
-    assert "All twenty-five promoted source units" in normalized_analysis
+    assert "All twenty-six promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -439,6 +446,24 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "return sharedBaseName;",
             "8B 41 1C C3",
             "Final linked-image placement remains pending.",
+        ),
+        "shared_base_registry_find_560600.cpp": (
+            "0x00560600",
+            "0x005606A3",
+            "0x005606A4",
+            "0x005606AD",
+            "0x005606AF",
+            "0x005606B0",
+            "0x00438F30",
+            "SharedBaseRegistry::FindNodeByName",
+            "CompareSharedBaseNames",
+            "name == nullptr",
+            "node != sentinel014",
+            "node = node->next",
+            "node->object->GetSharedBaseName()",
+            "return node;",
+            "return nullptr;",
+            "Byte-equivalence verification is still pending.",
         ),
         "render_owned_object_pointer_release_4d6e30.cpp": (
             "0x004D6E30",
@@ -1022,7 +1047,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "SharedBaseRegistry registry{}",
         "SharedBaseObject forgottenObject{}",
         "SharedBaseObject retainedObject{}",
+        "SharedBaseObject duplicateObject{}",
+        "SharedBaseRegistryNode registryFirstNode{}",
+        "SharedBaseRegistryNode registrySecondNode{}",
+        "SharedBaseRegistryNode registryThirdNode{}",
         "SharedBaseRegistryNode sentinelNode{}",
+        "registry.nodeCount018 = 3",
+        "duplicateObject.sharedBaseName = firstName.c_str()",
+        "registry.FindNodeByName(nullptr)",
+        "registry.FindNodeByName(firstName.c_str())",
+        "registry.FindNodeByName(lowCodeUnitName.c_str())",
+        "registry.FindNodeByName(differentHighCodeUnitName.c_str())",
+        "low byte equals zero but the high code unit differs",
         "registry.ClearReferencesToObject(&forgottenObject)",
         "registry.ClearReferencesToObject(nullptr)",
         "forgotten reference at +0x04 is cleared",

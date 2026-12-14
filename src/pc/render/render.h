@@ -233,6 +233,7 @@ struct SharedBaseRegistry {
     SharedBaseObject *reference01C;
 
     void ClearReferencesToObject(SharedBaseObject *object);
+    SharedBaseRegistryNode *FindNodeByName(const char16_t *name) const;
 };
 
 static_assert(offsetof(SharedBaseRegistry, reference004) == 0x04);

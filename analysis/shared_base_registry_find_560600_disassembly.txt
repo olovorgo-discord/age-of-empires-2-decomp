@@ -1,0 +1,81 @@
+00560600 53               push ebx
+00560601 8b5c2408         mov ebx, dword ptr [esp + 8]
+00560605 55               push ebp
+00560606 56               push esi
+00560607 85db             test ebx, ebx
+00560609 57               push edi
+0056060A 8be9             mov ebp, ecx
+0056060C 0f8492000000     je 0x5606a4
+00560612 8b4514           mov eax, dword ptr [ebp + 0x14]
+00560615 8b7808           mov edi, dword ptr [eax + 8]
+00560618 3bf8             cmp edi, eax
+0056061A 7440             je 0x56065c
+0056061C 8b0f             mov ecx, dword ptr [edi]
+0056061E 8bf3             mov esi, ebx
+00560620 e80b89edff       call 0x438f30
+00560625 8a10             mov dl, byte ptr [eax]
+00560627 8aca             mov cl, dl
+00560629 3a16             cmp dl, byte ptr [esi]
+0056062B 751c             jne 0x560649
+0056062D 84c9             test cl, cl
+0056062F 7414             je 0x560645
+00560631 8a5001           mov dl, byte ptr [eax + 1]
+00560634 8aca             mov cl, dl
+00560636 3a5601           cmp dl, byte ptr [esi + 1]
+00560639 750e             jne 0x560649
+0056063B 83c002           add eax, 2
+0056063E 83c602           add esi, 2
+00560641 84c9             test cl, cl
+00560643 75e0             jne 0x560625
+00560645 33c0             xor eax, eax
+00560647 eb05             jmp 0x56064e
+00560649 1bc0             sbb eax, eax
+0056064B 83d8ff           sbb eax, -1
+0056064E 85c0             test eax, eax
+00560650 740a             je 0x56065c
+00560652 8b7f08           mov edi, dword ptr [edi + 8]
+00560655 8b4514           mov eax, dword ptr [ebp + 0x14]
+00560658 3bf8             cmp edi, eax
+0056065A 75c0             jne 0x56061c
+0056065C 3b7d14           cmp edi, dword ptr [ebp + 0x14]
+0056065F 7443             je 0x5606a4
+00560661 8b0f             mov ecx, dword ptr [edi]
+00560663 8bf3             mov esi, ebx
+00560665 e8c688edff       call 0x438f30
+0056066A 8a10             mov dl, byte ptr [eax]
+0056066C 8a1e             mov bl, byte ptr [esi]
+0056066E 8aca             mov cl, dl
+00560670 3ad3             cmp dl, bl
+00560672 751e             jne 0x560692
+00560674 84c9             test cl, cl
+00560676 7416             je 0x56068e
+00560678 8a5001           mov dl, byte ptr [eax + 1]
+0056067B 8a5e01           mov bl, byte ptr [esi + 1]
+0056067E 8aca             mov cl, dl
+00560680 3ad3             cmp dl, bl
+00560682 750e             jne 0x560692
+00560684 83c002           add eax, 2
+00560687 83c602           add esi, 2
+0056068A 84c9             test cl, cl
+0056068C 75dc             jne 0x56066a
+0056068E 33c0             xor eax, eax
+00560690 eb05             jmp 0x560697
+00560692 1bc0             sbb eax, eax
+00560694 83d8ff           sbb eax, -1
+00560697 85c0             test eax, eax
+00560699 7509             jne 0x5606a4
+0056069B 8bc7             mov eax, edi
+0056069D 5f               pop edi
+0056069E 5e               pop esi
+0056069F 5d               pop ebp
+005606A0 5b               pop ebx
+005606A1 c20400           ret 4
+005606A4 5f               pop edi
+005606A5 5e               pop esi
+005606A6 5d               pop ebp
+005606A7 33c0             xor eax, eax
+005606A9 5b               pop ebx
+005606AA c20400           ret 4
+005606AD 90               nop
+005606AE 90               nop
+005606AF 90               nop
