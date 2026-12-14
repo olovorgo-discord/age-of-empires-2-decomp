@@ -263,6 +263,38 @@ int main() {
     std::uint8_t release378Storage = 0;
     const std::u16string sharedBaseNameStorage = u"shared-base-name";
 
+    aoe2::pc::SharedBaseObject forgottenObject{};
+    aoe2::pc::SharedBaseObject retainedObject{};
+    aoe2::pc::SharedBaseRegistryNode sentinelNode{};
+    aoe2::pc::SharedBaseRegistry registry{};
+    registry.reference004 = &forgottenObject;
+    registry.reference008 = &retainedObject;
+    registry.reference00C = &forgottenObject;
+    registry.reference010 = &forgottenObject;
+    registry.sentinel014 = &sentinelNode;
+    registry.nodeCount018 = 7;
+    registry.reference01C = &retainedObject;
+    registry.ClearReferencesToObject(&forgottenObject);
+    Check(registry.reference004 == nullptr, "forgotten reference at +0x04 is cleared");
+    Check(registry.reference008 == &retainedObject, "retained reference at +0x08 is preserved");
+    Check(registry.reference00C == nullptr, "forgotten reference at +0x0C is cleared");
+    Check(registry.reference010 == nullptr, "forgotten reference at +0x10 is cleared");
+    Check(registry.reference01C == &retainedObject, "retained reference at +0x1C is preserved");
+    Check(registry.sentinel014 == &sentinelNode && registry.nodeCount018 == 7, "registry sentinel and count are preserved");
+
+    registry.reference004 = nullptr;
+    registry.reference008 = &retainedObject;
+    registry.reference00C = &forgottenObject;
+    registry.reference010 = &forgottenObject;
+    registry.reference01C = nullptr;
+    registry.ClearReferencesToObject(nullptr);
+    Check(registry.reference004 == nullptr, "null argument leaves null reference at +0x04 null");
+    Check(registry.reference008 == &retainedObject, "null argument retains reference at +0x08");
+    Check(registry.reference00C == &forgottenObject, "null argument retains reference at +0x0C");
+    Check(registry.reference010 == &forgottenObject, "null argument retains reference at +0x10");
+    Check(registry.reference01C == nullptr, "null argument leaves null reference at +0x1C null");
+    Check(registry.sentinel014 == &sentinelNode && registry.nodeCount018 == 7, "null argument preserves registry sentinel and count");
+
     alignas(aoe2::pc::GraphicSurface) std::uint8_t terrainSurfaceStorage[sizeof(aoe2::pc::GraphicSurface)] = {};
     alignas(aoe2::pc::GraphicSurface) std::uint8_t fullMapSurfaceStorage[sizeof(aoe2::pc::GraphicSurface)] = {};
 

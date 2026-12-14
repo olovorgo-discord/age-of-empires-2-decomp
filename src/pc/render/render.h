@@ -205,6 +205,45 @@ static_assert(offsetof(SharedBaseObject, height) == 0x18);
 static_assert(offsetof(SharedBaseObject, sharedBaseName) == 0x1C);
 static_assert(sizeof(SharedBaseObject) == 0x20);
 
+// Circular list node used by the shared-base registry searches. 0x00560600
+// reads the referenced object from +0x00 and walks +0x04 and +0x08.
+struct SharedBaseRegistryNode {
+    SharedBaseObject *object;
+    SharedBaseRegistryNode *previous;
+    SharedBaseRegistryNode *next;
+};
+
+static_assert(offsetof(SharedBaseRegistryNode, object) == 0x00);
+static_assert(offsetof(SharedBaseRegistryNode, previous) == 0x04);
+static_assert(offsetof(SharedBaseRegistryNode, next) == 0x08);
+static_assert(sizeof(SharedBaseRegistryNode) == 0x0C);
+
+// Owner/registry layout used by 0x00560290 and 0x005602E0. 0x00560290
+// decrements +0x18 and removes a node after the sentinel at +0x14.
+// 0x005602E0 conditionally clears the five object references at +0x04,
+// +0x08, +0x0C, +0x10, and +0x1C without changing the sentinel or count.
+struct SharedBaseRegistry {
+    void *vtablePointer;
+    SharedBaseObject *reference004;
+    SharedBaseObject *reference008;
+    SharedBaseObject *reference00C;
+    SharedBaseObject *reference010;
+    SharedBaseRegistryNode *sentinel014;
+    std::int32_t nodeCount018;
+    SharedBaseObject *reference01C;
+
+    void ClearReferencesToObject(SharedBaseObject *object);
+};
+
+static_assert(offsetof(SharedBaseRegistry, reference004) == 0x04);
+static_assert(offsetof(SharedBaseRegistry, reference008) == 0x08);
+static_assert(offsetof(SharedBaseRegistry, reference00C) == 0x0C);
+static_assert(offsetof(SharedBaseRegistry, reference010) == 0x10);
+static_assert(offsetof(SharedBaseRegistry, sentinel014) == 0x14);
+static_assert(offsetof(SharedBaseRegistry, nodeCount018) == 0x18);
+static_assert(offsetof(SharedBaseRegistry, reference01C) == 0x1C);
+static_assert(sizeof(SharedBaseRegistry) == 0x20);
+
 // Layout verified from 0x004187F0 and 0x00418810. The vtable slot is
 // restored explicitly because the target scalar destructor writes 0x00635F84
 // before running the destruction sequence.

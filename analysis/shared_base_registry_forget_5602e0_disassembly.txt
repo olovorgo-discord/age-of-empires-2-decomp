@@ -1,0 +1,31 @@
+005602E0 8b442404         mov eax, dword ptr [esp + 4]
+005602E4 56               push esi
+005602E5 8b7110           mov esi, dword ptr [ecx + 0x10]
+005602E8 33d2             xor edx, edx
+005602EA 3bf0             cmp esi, eax
+005602EC 7503             jne 0x5602f1
+005602EE 895110           mov dword ptr [ecx + 0x10], edx
+005602F1 394104           cmp dword ptr [ecx + 4], eax
+005602F4 7503             jne 0x5602f9
+005602F6 895104           mov dword ptr [ecx + 4], edx
+005602F9 394108           cmp dword ptr [ecx + 8], eax
+005602FC 7503             jne 0x560301
+005602FE 895108           mov dword ptr [ecx + 8], edx
+00560301 39410c           cmp dword ptr [ecx + 0xc], eax
+00560304 7503             jne 0x560309
+00560306 89510c           mov dword ptr [ecx + 0xc], edx
+00560309 8b711c           mov esi, dword ptr [ecx + 0x1c]
+0056030C 3bf0             cmp esi, eax
+0056030E 5e               pop esi
+0056030F 7503             jne 0x560314
+00560311 89511c           mov dword ptr [ecx + 0x1c], edx
+00560314 c20400           ret 4
+00560317 90               nop
+00560318 90               nop
+00560319 90               nop
+0056031A 90               nop
+0056031B 90               nop
+0056031C 90               nop
+0056031D 90               nop
+0056031E 90               nop
+0056031F 90               nop

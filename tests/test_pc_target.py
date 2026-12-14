@@ -205,6 +205,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             14,
         ),
         (
+            "shared_base_registry_forget_5602e0_disassembly.txt",
+            0x005602E0,
+            0x00560320,
+            "97DF6D82067AD7F679EB6C742E9E1469589D09E28D154B5F68D0E8D572C843F8",
+            31,
+        ),
+        (
             "global_state_setter_576b60_disassembly.txt",
             0x00576B60,
             0x00576B70,
@@ -251,10 +258,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,194 production reconstruction translation units" in normalized_analysis
-    assert "1,218" in normalized_analysis
+    assert "1,195 production reconstruction translation units" in normalized_analysis
+    assert "1,220" in normalized_analysis
     assert "23 test units comprise" in normalized_analysis
-    assert "All twenty-four promoted source units" in normalized_analysis
+    assert "All twenty-five promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -398,6 +405,27 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "auxiliaryArray060",
             "auxiliaryArray06C",
             "ReleaseMemory_006139B4(primaryArray[index])",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "shared_base_registry_forget_5602e0.cpp": (
+            "0x005602E0",
+            "0x00560314",
+            "0x00560317",
+            "0x0056031F",
+            "0x00560320",
+            "SharedBaseRegistry::ClearReferencesToObject",
+            "reference004",
+            "reference008",
+            "reference00C",
+            "reference010",
+            "reference01C",
+            "if (reference010 == object)",
+            "if (reference004 == object)",
+            "if (reference008 == object)",
+            "if (reference00C == object)",
+            "if (reference01C == object)",
+            "The sentinel at +0x14 and the count at",
+            "+0x18 are not modified.",
             "Byte-equivalence verification is still pending.",
         ),
         "shared_base_name_438f30.cpp": (
@@ -695,6 +723,20 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "sizeof(RenderManagerLinkedNode) == 0x04)",
         "offsetof(TerrainLayer, primaryArray) == 0x00)",
         "offsetof(TerrainLayer, secondaryArray) == 0x04)",
+        "struct SharedBaseRegistryNode",
+        "offsetof(SharedBaseRegistryNode, object) == 0x00)",
+        "offsetof(SharedBaseRegistryNode, previous) == 0x04)",
+        "offsetof(SharedBaseRegistryNode, next) == 0x08)",
+        "sizeof(SharedBaseRegistryNode) == 0x0C)",
+        "struct SharedBaseRegistry",
+        "offsetof(SharedBaseRegistry, reference004) == 0x04)",
+        "offsetof(SharedBaseRegistry, reference008) == 0x08)",
+        "offsetof(SharedBaseRegistry, reference00C) == 0x0C)",
+        "offsetof(SharedBaseRegistry, reference010) == 0x10)",
+        "offsetof(SharedBaseRegistry, sentinel014) == 0x14)",
+        "offsetof(SharedBaseRegistry, nodeCount018) == 0x18)",
+        "offsetof(SharedBaseRegistry, reference01C) == 0x1C)",
+        "sizeof(SharedBaseRegistry) == 0x20)",
         "struct SharedBaseObject",
         "offsetof(SharedBaseObject, vtablePointer) == 0x00)",
         "offsetof(SharedBaseObject, left) == 0x0C)",
@@ -977,6 +1019,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "pre-setter value at +0x34C release",
         "cleared before +0x378 release",
         "std::u16string sharedBaseNameStorage",
+        "SharedBaseRegistry registry{}",
+        "SharedBaseObject forgottenObject{}",
+        "SharedBaseObject retainedObject{}",
+        "SharedBaseRegistryNode sentinelNode{}",
+        "registry.ClearReferencesToObject(&forgottenObject)",
+        "registry.ClearReferencesToObject(nullptr)",
+        "forgotten reference at +0x04 is cleared",
+        "null argument retains reference at +0x08",
+        "null argument retains reference at +0x0C",
+        "null argument retains reference at +0x10",
+        "retained reference at +0x08 is preserved",
+        "registry sentinel and count are preserved",
         "u\"shared-base-name\"",
         "std::u16string(manager.GetSharedBaseName())",
         "sharedBaseNameStorage.c_str()",
