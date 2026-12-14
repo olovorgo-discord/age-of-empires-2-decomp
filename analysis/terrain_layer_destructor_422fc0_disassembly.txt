@@ -1,0 +1,64 @@
+00422FC0 56                 push esi
+00422FC1 8bf1               mov esi, ecx
+00422FC3 57                 push edi
+00422FC4 33ff               xor edi, edi
+00422FC6 8b4608             mov eax, dword ptr [esi + 8]
+00422FC9 85c0               test eax, eax
+00422FCB 7e1a               jle 0x422fe7
+00422FCD 8b06               mov eax, dword ptr [esi]
+00422FCF 8b04b8             mov eax, dword ptr [eax + edi*4]
+00422FD2 85c0               test eax, eax
+00422FD4 7409               je 0x422fdf
+00422FD6 50                 push eax
+00422FD7 e8d8091f00         call 0x6139b4
+00422FDC 83c404             add esp, 4
+00422FDF 8b4608             mov eax, dword ptr [esi + 8]
+00422FE2 47                 inc edi
+00422FE3 3bf8               cmp edi, eax
+00422FE5 7ce6               jl 0x422fcd
+00422FE7 8b06               mov eax, dword ptr [esi]
+00422FE9 85c0               test eax, eax
+00422FEB 7409               je 0x422ff6
+00422FED 50                 push eax
+00422FEE e8c1091f00         call 0x6139b4
+00422FF3 83c404             add esp, 4
+00422FF6 8b4604             mov eax, dword ptr [esi + 4]
+00422FF9 85c0               test eax, eax
+00422FFB 7409               je 0x423006
+00422FFD 50                 push eax
+00422FFE e8b1091f00         call 0x6139b4
+00423003 83c404             add esp, 4
+00423006 8b4658             mov eax, dword ptr [esi + 0x58]
+00423009 85c0               test eax, eax
+0042300B 7409               je 0x423016
+0042300D 50                 push eax
+0042300E e8a1091f00         call 0x6139b4
+00423013 83c404             add esp, 4
+00423016 8b465c             mov eax, dword ptr [esi + 0x5c]
+00423019 85c0               test eax, eax
+0042301B 7409               je 0x423026
+0042301D 50                 push eax
+0042301E e891091f00         call 0x6139b4
+00423023 83c404             add esp, 4
+00423026 8b4660             mov eax, dword ptr [esi + 0x60]
+00423029 85c0               test eax, eax
+0042302B 7409               je 0x423036
+0042302D 50                 push eax
+0042302E e881091f00         call 0x6139b4
+00423033 83c404             add esp, 4
+00423036 8b766c             mov esi, dword ptr [esi + 0x6c]
+00423039 85f6               test esi, esi
+0042303B 7409               je 0x423046
+0042303D 56                 push esi
+0042303E e871091f00         call 0x6139b4
+00423043 83c404             add esp, 4
+00423046 5f                 pop edi
+00423047 5e                 pop esi
+00423048 c3                 ret
+00423049 90                 nop
+0042304A 90                 nop
+0042304B 90                 nop
+0042304C 90                 nop
+0042304D 90                 nop
+0042304E 90                 nop
+0042304F 90                 nop

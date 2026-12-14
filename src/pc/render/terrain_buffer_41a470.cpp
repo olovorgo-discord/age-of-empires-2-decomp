@@ -15,9 +15,9 @@
 // both layers.
 //
 // The original calls at 0x00422EF0, 0x00422FC0, and 0x004231A0 use ECX as the
-// implicit this pointer. This reconstruction passes the layer pointer as an
-// explicit first argument. Allocation and release use 0x006137B0 and
-// 0x006137BE. Byte-equivalence verification is still pending.
+// implicit this pointer. The reconstructed layer destructor at 0x00422FC0 is
+// called directly as TerrainLayer::Destroy(). Allocation and release use
+// 0x006137B0 and 0x006137BE. Byte-equivalence verification is still pending.
 
 #include "render.h"
 
@@ -27,7 +27,6 @@ namespace aoe2::pc {
 
 extern "C" void *AllocateMemory_006137B0(std::uint32_t size);
 extern "C" void FreeMemory_006137BE(void *pointer);
-extern "C" void DestroyTerrainLayer_00422FC0(TerrainLayer *self);
 extern "C" void InitializeTerrainLayer_00422EF0(
     TerrainLayer *self,
     std::uint32_t twice_extent,
@@ -84,7 +83,7 @@ bool RenderManager::EnsureTerrainBuffer() {
 
     for (TerrainLayer **layer_slot : layer_slots) {
         if (*layer_slot != nullptr) {
-            DestroyTerrainLayer_00422FC0(*layer_slot);
+            (*layer_slot)->Destroy();
             FreeMemory_006137BE(*layer_slot);
             *layer_slot = nullptr;
         }

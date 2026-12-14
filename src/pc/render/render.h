@@ -110,7 +110,35 @@ static_assert(offsetof(DynamicSlp, frameCount) == 0x18);
 static_assert(sizeof(DynamicSlp) == 0x1c);
 
 struct RenderSupportObject;
-struct TerrainLayer;
+// Layout verified from the constructor at 0x00422EF0 and the destructor at
+// 0x00422FC0. The field names for the still-packed middle region remain
+// positional until those routines are reconstructed.
+struct TerrainLayer {
+    void **primaryArray;
+    void **secondaryArray;
+    std::int32_t elementCount;
+    std::int32_t elementCapacity;
+    std::uint8_t padding010[0x58 - 0x10];
+
+    void **auxiliaryArray058;
+    void **auxiliaryArray05C;
+    void **auxiliaryArray060;
+    std::uint8_t padding064[0x6C - 0x64];
+    void **auxiliaryArray06C;
+    std::uint8_t padding070[0x7C - 0x70];
+
+    void Destroy();
+};
+
+static_assert(offsetof(TerrainLayer, primaryArray) == 0x00);
+static_assert(offsetof(TerrainLayer, secondaryArray) == 0x04);
+static_assert(offsetof(TerrainLayer, elementCount) == 0x08);
+static_assert(offsetof(TerrainLayer, elementCapacity) == 0x0C);
+static_assert(offsetof(TerrainLayer, auxiliaryArray058) == 0x58);
+static_assert(offsetof(TerrainLayer, auxiliaryArray05C) == 0x5C);
+static_assert(offsetof(TerrainLayer, auxiliaryArray060) == 0x60);
+static_assert(offsetof(TerrainLayer, auxiliaryArray06C) == 0x6C);
+static_assert(sizeof(TerrainLayer) == 0x7C);
 
 // Layout verified from 0x00418F30, 0x00419400, and 0x00419610.
 // The original group teardown frees +0x04 and thirty-one pointers from +0x08.
@@ -265,7 +293,6 @@ static_assert(offsetof(RenderManager, blendMaskTable) == 0xbe8);
 static_assert(offsetof(RenderManager, blendCombinationTable) == 0xbec);
 static_assert(offsetof(RenderManager, renderAssetObject) == 0xbf0);
 static_assert(sizeof(RenderManager) >= 0xbf4);
-
 
 } // namespace aoe2::pc
 
