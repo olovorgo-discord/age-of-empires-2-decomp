@@ -6,7 +6,7 @@
 #include "render.h"
 
 #include <cstdint>
-#include <cstring>
+#include <string>
 #include <cstdlib>
 #include <iostream>
 #include <vector>
@@ -261,7 +261,7 @@ int main() {
     aoe2::pc::RenderManagerLinkedNode thirdNode{};
     std::uint8_t renderDataTableStorage = 0;
     std::uint8_t release378Storage = 0;
-    char sharedBaseNameStorage[] = "shared-base-name";
+    const std::u16string sharedBaseNameStorage = u"shared-base-name";
 
     alignas(aoe2::pc::GraphicSurface) std::uint8_t terrainSurfaceStorage[sizeof(aoe2::pc::GraphicSurface)] = {};
     alignas(aoe2::pc::GraphicSurface) std::uint8_t fullMapSurfaceStorage[sizeof(aoe2::pc::GraphicSurface)] = {};
@@ -282,7 +282,7 @@ int main() {
     manager.stockGdiObject = &stockGdiObjectStorage;
     manager.createdPen = &createdPenStorage;
     manager.resource0164 = &resource0164Storage;
-    manager.sharedBaseName = sharedBaseNameStorage;
+    manager.sharedBaseName = sharedBaseNameStorage.c_str();
     manager.waterAnimationSlp = &waterAnimationSlp;
     manager.ownedObject018c = &ownedObject018c;
     manager.ownedObject0190 = &ownedObject0190;
@@ -329,7 +329,7 @@ int main() {
     release378OrderProbe = &release378Storage;
 
     events.clear();
-    Check(std::strcmp(manager.GetSharedBaseName(), "shared-base-name") == 0, "getter at 0x00438F30 returns the shared-base name at +0x1C");
+    Check(std::u16string(manager.GetSharedBaseName()) == sharedBaseNameStorage, "getter at 0x00438F30 returns the shared-base name at +0x1C");
     pointerReleaseProbe.ReleasePointerList();
     manager.Destroy();
 
@@ -342,7 +342,7 @@ int main() {
     Check(manager.renderAssetObject == nullptr, "render-data SLP pointer is cleared");
 
     CheckSamePointer(manager.stockGdiObject, &stockGdiObjectStorage, "stock GDI object is retained");
-    CheckSamePointer(manager.sharedBaseName, sharedBaseNameStorage, "shared-base name at +0x1C is retained");
+    CheckSamePointer(manager.sharedBaseName, sharedBaseNameStorage.c_str(), "shared-base name at +0x1C is retained");
     CheckSamePointer(manager.resource0164, &resource0164Storage, "helper result at +0x164 is retained");
     CheckSamePointer(manager.release034c, &release034cStorage, "release pointer at +0x34C is retained");
     CheckSamePointer(manager.ownedObject018c, &ownedObject018c, "owned object at +0x18C is retained");

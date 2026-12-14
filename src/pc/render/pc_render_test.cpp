@@ -207,8 +207,8 @@ int main() {
     if (manager.GetActiveRenderTarget() != fullMapStorage)
         return kMismatch;
 
-    manager.terrainWidth = 0;
-    manager.terrainHeight = 0;
+    manager.width = 0;
+    manager.height = 0;
     if (!manager.EnsureTerrainBuffer())
         return kMismatch;
     if (tracking.allocationSizes.size() != 1)
@@ -216,8 +216,8 @@ int main() {
     if (!tracking.layerInitializations.empty())
         return kUnexpectedCall;
 
-    manager.terrainWidth = 0x80;
-    manager.terrainHeight = 0x50;
+    manager.width = 0x80;
+    manager.height = 0x50;
     manager.terrainField2E4 = 0x111;
     manager.terrainField2E8 = 0x222;
     if (!manager.EnsureTerrainBuffer())

@@ -1,4 +1,4 @@
-# Shared-base name getter
+# Shared-base object and name getter
 
 ## Scope
 
@@ -6,6 +6,37 @@ The readable local 1.0c image has the following identity.
 
 - File `orig/AGE2_X1_1_0C_EN/age2_x1.unwrapped.exe`
 - SHA-256 `DC237D160E4F556B2202C483CA88ED598A212159984E8FA8AB59A624B674C05E`
+
+The type name `SharedBaseObject` is a reconstruction-level name. No original
+RTTI type descriptor was recovered. The address names, 41 direct callers of
+`0x00438F30`, shared `0x00560F60` cleanup calls, and common constructor
+geometry establish the family.
+
+## Common object layout
+
+The constructor at `0x005611E0` and its caller `0x0041A2B0` establish a common
+32-bit object prefix shared by render and UI objects.
+
+| Field | Offset | Evidence |
+|---|---:|---|
+| Vtable pointer | `+0x00` | `0x00560F60` writes `0x00642A90` |
+| Left | `+0x0C` | `0x005611E0` stores constructor argument 1 |
+| Top | `+0x10` | `0x005611E0` stores constructor argument 3 |
+| Width or horizontal extent | `+0x14` | Stores argument 2; argument 1 plus this value minus one forms the opposite edge |
+| Height or vertical extent | `+0x18` | Stores argument 4; argument 3 plus this value minus one forms the opposite edge |
+| 16-bit name pointer | `+0x1C` | Returned by `0x00438F30`; compared in two-byte units |
+| Prefix size | `0x20` | `0x0041A2B0` and other derived objects add fields after it |
+
+The exact original field names are not known. `left`, `top`, `width`, and
+`height` describe the argument pairing verified in `0x005611E0`; the derived
+bounds are formed as `left + width - 1` and `top + height - 1`.
+`0x0041A470` independently consumes the values at `+0x14` and `+0x18` as the
+terrain width and height.
+
+The name at `+0x1C` is not an eight-bit C string. Registry search `0x00560600`
+compares the value returned by `0x00438F30` two bytes at a time and treats any
+non-zero 16-bit code unit as a continuation. The reconstruction therefore uses
+`const char16_t *`.
 
 ### Getter at 0x00438F30
 
@@ -24,64 +55,83 @@ The exact grouping listing is preserved in
 The promoted source slice is
 [`src/pc/render/shared_base_name_438f30.cpp`](../src/pc/render/shared_base_name_438f30.cpp).
 
-## Recovered behavior
-
-`0x00438F30` is a 32-bit x86 const `thiscall` getter with no stack arguments.
-`ECX` holds a shared-base object. The two callable instructions load `EAX`
-from `[ECX + 0x1C]` and return. The getter performs no null check and clears
-nothing.
-
-The field at `+0x1C` is a pointer to a null-terminated lookup key. The
-registry search at `0x00560600` passes each candidate object to this getter
-and compares the returned key bytewise until it reaches a null terminator.
-This establishes the pointer type more strongly than the three getter bytes
-alone.
-
-## Relationship to 0x00560F60
+## Supporting cleanup cluster
 
 The complete shared-base cleanup method at `0x00560F60` has grouping
 `0x00560F60` through `0x00561010`. Its callable code runs through
 `0x00561004`, followed by eleven NOP bytes through `0x0056100F`. Earlier
 inspection stopped at `0x00560FA0` and therefore missed the registry removal,
-node release, GDI-object deletion, virtual notification, and key release after
-the first three calls.
+reference clearing, GDI-object deletion, virtual notification, and name
+release after the first three calls.
 
 The complete grouping has 176 bytes and 69 instructions. Its callable code has
-165 bytes and 58 instructions. A later promotion should preserve these full
-boundaries and reconstruct the supporting methods before replacing the current
-`0x00560F60` test seam.
+165 bytes and 58 instructions.
+
+The immediate prerequisites are:
+
+- `0x00560290` through `0x005602D7`: find a linked node by object name,
+  decrement the count, unlink it, and release it through `0x006139B4`.
+- `0x005602E0` through `0x00560314`: clear five references in the global owner
+  at `0x007861B8` when they equal the object being destroyed.
+- `0x00560570` through `0x00560598`: reject a null object, obtain its
+  `+0x1C` name through `0x00438F30`, and look it up through `0x00560600`.
+- `0x00560600` through `0x005606A1`: walk a circular doubly linked node list
+  starting after the sentinel at owner `+0x14`, compare each referenced
+  object's `+0x1C` name two bytes at a time, and return the matching node.
+- `0x00561180` through `0x005611D6`: remove a node from the list and repair
+  its neighbors.
+- `0x00562850` through `0x00562882`: release captured input only when the
+  object at `+0x68` is the active capture target.
+
+These method intervals are analysis targets, not yet promoted source slices.
 
 ## Verification
 
 The first Python red run exposed an incorrect grouping expectation of 16
 instructions. The 16-byte grouping contains 14 instructions, with two callable
-instructions and twelve NOP bytes. After that correction, the focused Python
-gate failed because `src/pc/render/shared_base_name_438f30.cpp` was missing.
+instructions and twelve NOP bytes. The next Python red failed because
+`shared_base_name_438f30.cpp` was missing.
 
 The native harness then declared the getter and failed to link with this
 unresolved symbol.
 
 - `?GetSharedBaseName@RenderManager@pc@aoe2@@QBEPBDXZ`
 
-The implementation returns `sharedBaseName`. The native test checks that the
-returned C string equals `shared-base-name`, and after `RenderManager::Destroy`
-it checks that the pointer at `+0x1C` is retained.
+Later evidence from `0x00560600` showed that the name is 16 bits per unit. The
+getter moved to `SharedBaseObject`, the return type became
+`const char16_t *`, and the final symbol is:
 
-The final clean MSVC build produced a four-byte COFF `.text$mn` callable with
-exactly these bytes.
+- `?GetSharedBaseName@SharedBaseObject@pc@aoe2@@QBEPB_SXZ`
+
+The native test checks equality against `u"shared-base-name"`, verifies that
+the pointer at `+0x1C` survives `RenderManager::Destroy`, and verifies the
+layout of the complete common prefix.
+
+The final MSVC COFF callable contains exactly these four bytes.
 
 ```text
 8B 41 1C C3
 ```
 
-Its public symbol is
-`?GetSharedBaseName@RenderManager@pc@aoe2@@QBEPBDXZ`, confirming a const
-32-bit x86 `thiscall` method with no stack arguments.
+Moving the getter from `RenderManager` to `SharedBaseObject` did not change
+those bytes or its const `thiscall` ABI. The corrected public symbol is:
+
+```text
+?GetSharedBaseName@SharedBaseObject@pc@aoe2@@QBEPB_SXZ
+```
+
+The first compile attempt after widening the name type rejected a mechanically
+split `u "shared-base-name"` literal. The valid `u"shared-base-name"` spelling
+was restored. The subsequent clean MSVC x86 build completed with 1,264 Ninja
+edges, 24 promoted PC-native units, 1,194 production reconstruction units, all
+eight PC-native CTest executables, both retail-data checks, and all three
+pinned reference-binary digests.
 
 ## Limits
 
 Final linked-image placement and target-linker verification remain pending.
-`0x00560F60` and its registry, linked-node, capture, and notification helpers
-remain future reconstruction targets. The `RenderManager::GetSharedBaseName`
-name is a reconstruction-level method name supported by the shared-base call
-path, while the original image has no recovered RTTI type name.
+`0x00560F60` and the supporting registry, linked-node, capture, and
+notification methods remain future reconstruction targets. The
+`SharedBaseObject` name and field names are reconstruction-level names derived
+from machine code and call-site behavior, while the original image has no
+recovered RTTI type name.

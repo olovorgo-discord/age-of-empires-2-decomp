@@ -27,23 +27,12 @@ namespace aoe2::pc {
 
 extern "C" void *AllocateMemory_006137B0(std::uint32_t size);
 extern "C" void FreeMemory_006137BE(void *pointer);
-extern "C" void InitializeTerrainLayer_00422EF0(
-    TerrainLayer *self,
-    std::uint32_t twice_extent,
-    std::uint32_t extent,
-    std::uint32_t stride,
-    std::int32_t left,
-    std::int32_t right,
-    std::uint32_t maximum_cells);
-extern "C" void SetTerrainLayerBounds_004231A0(
-    TerrainLayer *self,
-    std::int32_t left,
-    std::int32_t top,
-    std::int32_t right,
-    std::int32_t bottom);
+extern "C" void InitializeTerrainLayer_00422EF0(TerrainLayer *self, std::uint32_t twice_extent, std::uint32_t extent, std::uint32_t stride,
+                                                std::int32_t left, std::int32_t right, std::uint32_t maximum_cells);
+extern "C" void SetTerrainLayerBounds_004231A0(TerrainLayer *self, std::int32_t left, std::int32_t top, std::int32_t right, std::int32_t bottom);
 
 bool RenderManager::EnsureTerrainBuffer() {
-    if (terrainWidth == 0 && terrainHeight == 0) {
+    if (width == 0 && height == 0) {
         return true;
     }
 
@@ -57,21 +46,17 @@ bool RenderManager::EnsureTerrainBuffer() {
         auto *surface = static_cast<GraphicSurface *>(storage);
         surface = new (surface) GraphicSurface("Terrain Buffer", 0);
         terrainSurface = surface;
-        surface->Initialize(primaryRenderTarget,
-                            terrainWidth,
-                            terrainHeight,
-                            1,
-                            0);
+        surface->Initialize(primaryRenderTarget, width, height, 1, 0);
     }
 
     if (terrainSurface == nullptr) {
         return false;
     }
-    if (terrainHeight == 0) {
+    if (height == 0) {
         return true;
     }
 
-    terrainSurface->Resize(terrainWidth, terrainHeight, 1);
+    terrainSurface->Resize(width, height, 1);
     terrainField2E4 = 0;
     terrainField2E8 = 0;
     terrainSurface->UpdateOffsets(0, 0);
@@ -95,15 +80,8 @@ bool RenderManager::EnsureTerrainBuffer() {
         }
 
         auto *layer = static_cast<TerrainLayer *>(storage);
-        const std::uint32_t extent = terrainHeight + 0x1c2;
-        InitializeTerrainLayer_00422EF0(
-            layer,
-            extent * 2,
-            extent,
-            0x50,
-            -200,
-            static_cast<std::int32_t>(terrainHeight + 0xf9),
-            0x28);
+        const std::uint32_t extent = height + 0x1c2;
+        InitializeTerrainLayer_00422EF0(layer, extent * 2, extent, 0x50, -200, static_cast<std::int32_t>(height + 0xf9), 0x28);
         *layer_slot = layer;
     }
 
@@ -111,15 +89,10 @@ bool RenderManager::EnsureTerrainBuffer() {
         if (*layer_slot == nullptr) {
             continue;
         }
-        SetTerrainLayerBounds_004231A0(
-            *layer_slot,
-            0,
-            0,
-            static_cast<std::int32_t>(terrainWidth - 1),
-            static_cast<std::int32_t>(terrainHeight - 1));
+        SetTerrainLayerBounds_004231A0(*layer_slot, 0, 0, static_cast<std::int32_t>(width - 1), static_cast<std::int32_t>(height - 1));
     }
 
     return terrainSurface != nullptr;
 }
 
-}  // namespace aoe2::pc
+} // namespace aoe2::pc

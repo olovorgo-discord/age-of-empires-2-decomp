@@ -180,15 +180,35 @@ static_assert(offsetof(RenderOwnedObject, elementCount) == 0x08);
 static_assert(offsetof(RenderOwnedObject, allocatedArrays03C) == 0x3C);
 static_assert(sizeof(RenderOwnedObject) == 0x68);
 
+// Common base shared by the objects that call 0x00438F30 and receive
+// 0x00560F60. The geometry fields are verified by 0x005611E0: +0x0C is left,
+// +0x10 is top, +0x14 is width, and +0x18 is height. 0x00560600 compares the
+// +0x1C value in two-byte steps, so it is a 16-bit-code-unit name pointer.
+struct SharedBaseObject {
+    void *vtablePointer;
+    std::uint8_t padding004[0x0c - 0x04];
+
+    std::int32_t left;
+    std::int32_t top;
+    std::int32_t width;
+    std::int32_t height;
+    const char16_t *sharedBaseName;
+
+    const char16_t *GetSharedBaseName() const;
+};
+
+static_assert(offsetof(SharedBaseObject, vtablePointer) == 0x00);
+static_assert(offsetof(SharedBaseObject, left) == 0x0C);
+static_assert(offsetof(SharedBaseObject, top) == 0x10);
+static_assert(offsetof(SharedBaseObject, width) == 0x14);
+static_assert(offsetof(SharedBaseObject, height) == 0x18);
+static_assert(offsetof(SharedBaseObject, sharedBaseName) == 0x1C);
+static_assert(sizeof(SharedBaseObject) == 0x20);
+
 // Layout verified from 0x004187F0 and 0x00418810. The vtable slot is
 // restored explicitly because the target scalar destructor writes 0x00635F84
 // before running the destruction sequence.
-struct RenderManager {
-    void *vtablePointer;
-    std::uint8_t padding004[0x14 - 0x04];
-    std::uint32_t terrainWidth;
-    std::uint32_t terrainHeight;
-    const char *sharedBaseName;
+struct RenderManager : SharedBaseObject {
     const void *primaryRenderTarget;
 
     std::uint8_t padding024[0x110 - 0x24];
@@ -263,7 +283,6 @@ struct RenderManager {
     void Destroy();
     RenderManager *DeletingDestroy(std::uint32_t flags);
     void DrainAndClearNodeChain();
-    const char *GetSharedBaseName() const;
 
     void SetFullMapMode(std::uint32_t mode);
     const void *GetActiveRenderTarget() const;
@@ -279,8 +298,12 @@ struct RenderManager {
 };
 
 static_assert(offsetof(RenderManager, vtablePointer) == 0x000);
-static_assert(offsetof(RenderManager, terrainWidth) == 0x014);
+static_assert(offsetof(RenderManager, left) == 0x0C);
+static_assert(offsetof(RenderManager, top) == 0x10);
+static_assert(offsetof(RenderManager, width) == 0x14);
+static_assert(offsetof(RenderManager, height) == 0x18);
 static_assert(offsetof(RenderManager, sharedBaseName) == 0x1C);
+static_assert(offsetof(RenderManager, primaryRenderTarget) == 0x20);
 static_assert(offsetof(RenderManager, renderSupportObject) == 0x110);
 static_assert(offsetof(RenderManager, stockGdiObject) == 0x15c);
 static_assert(offsetof(RenderManager, createdPen) == 0x160);
