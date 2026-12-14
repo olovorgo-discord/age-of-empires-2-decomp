@@ -270,6 +270,7 @@ struct SharedBaseRegistry {
     std::int32_t ContainsObject(const SharedBaseObject *object) const;
     std::int32_t RemoveNodeByName(const char16_t *name);
     SharedBaseRegistryNode *FindNodeByName(const char16_t *name) const;
+    SharedBaseObject *FindObjectByName(const char16_t *name) const;
 };
 
 static_assert(offsetof(SharedBaseRegistry, reference004) == 0x04);

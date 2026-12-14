@@ -1,0 +1,31 @@
+0043E320 8b81e0010000       mov      eax, dword ptr [ecx + 0x1e0]
+0043E326 83f804             cmp      eax, 4
+0043E329 740a               je       0x43e335
+0043E32B 83f806             cmp      eax, 6
+0043E32E 7405               je       0x43e335
+0043E330 83f805             cmp      eax, 5
+0043E333 7511               jne      0x43e346
+0043E335 8b8920180000       mov      ecx, dword ptr [ecx + 0x1820]
+0043E33B 85c9               test     ecx, ecx
+0043E33D 7407               je       0x43e346
+0043E33F 8b8170100000       mov      eax, dword ptr [ecx + 0x1070]
+0043E345 c3                 ret      
+0043E346 83f807             cmp      eax, 7
+0043E349 751a               jne      0x43e365
+0043E34B 6850f06600         push     0x66f050
+0043E350 b9b8617800         mov      ecx, 0x7861b8
+0043E355 e8861e1200         call     0x5601e0
+0043E35A 85c0               test     eax, eax
+0043E35C 7407               je       0x43e365
+0043E35E 8b800c090000       mov      eax, dword ptr [eax + 0x90c]
+0043E364 c3                 ret      
+0043E365 33c0               xor      eax, eax
+0043E367 c3                 ret      
+0043E368 90                 nop      
+0043E369 90                 nop      
+0043E36A 90                 nop      
+0043E36B 90                 nop      
+0043E36C 90                 nop      
+0043E36D 90                 nop      
+0043E36E 90                 nop      
+0043E36F 90                 nop      

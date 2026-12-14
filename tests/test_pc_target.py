@@ -219,6 +219,34 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             9,
         ),
         (
+            "shared_base_registry_find_object_5601e0_disassembly.txt",
+            0x005601E0,
+            0x00560200,
+            "B940EE39276662906BB78AB996530EF46F7821D96FC89501B3FCA71B282AB5C1",
+            17,
+        ),
+        (
+            "game_world_accessor_a_43e320_disassembly.txt",
+            0x0043E320,
+            0x0043E370,
+            "CC01BA6A0BEEBC0D10AAB5BD5326703100BD4C23C55E9B437ED940A07D054BFF",
+            31,
+        ),
+        (
+            "game_world_accessor_b_43e370_disassembly.txt",
+            0x0043E370,
+            0x0043E3D0,
+            "7535E0DE6622736CF596416F61BABBA0336FCA26D11BFC900B0D376CE5296574",
+            42,
+        ),
+        (
+            "game_world_subobject_43e3c0_disassembly.txt",
+            0x0043E3C0,
+            0x0043E3D0,
+            "F625D6F144073CA12ED037CCDEC5E36B2A67608D6DA6CB813EE2E6B5D203537C",
+            11,
+        ),
+        (
             "shared_base_name_438f30_disassembly.txt",
             0x00438F30,
             0x00438F40,
@@ -314,16 +342,17 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,203 production reconstruction translation units" in normalized_analysis
-    assert "1,226" in normalized_analysis
-    assert "23 test units comprise" in normalized_analysis
-    assert "All thirty-three promoted source units" in normalized_analysis
+    assert "1,205 production reconstruction translation units" in normalized_analysis
+    assert "1,229" in normalized_analysis
+    assert "24 test units comprise" in normalized_analysis
+    assert "All thirty-five promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
 def test_pc_native_render_and_memory_translations_exist() -> None:
     render_root = PROJECT_ROOT / "src" / "pc" / "render"
     memory_root = PROJECT_ROOT / "src" / "pc" / "memory"
+    core_root = PROJECT_ROOT / "src" / "pc" / "core"
     expected_sources = {
         "blend_tables_419400.cpp": (
             "0x00419400",
@@ -647,6 +676,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "return nullptr;",
             "Byte-equivalence verification is still pending.",
         ),
+        "shared_base_registry_find_object_5601e0.cpp": (
+            "0x005601E0",
+            "0x005601F5",
+            "0x005601F8",
+            "0x00560200",
+            "0x00560600",
+            "SharedBaseRegistry::FindObjectByName",
+            "FindNodeByName(name)",
+            "node->object",
+            "return nullptr;",
+            "Byte-equivalence verification is still pending.",
+        ),
         "render_owned_object_pointer_release_4d6e30.cpp": (
             "0x004D6E30",
             "0x004D6E79",
@@ -882,9 +923,32 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         ),
     }
 
+    expected_core_sources = {
+        "game_world_accessors_43e320.cpp": (
+            "0x0043E320",
+            "0x0043E367",
+            "0x0043E370",
+            "0x0043E3B7",
+            "0x0043E3C0",
+            "0x0043E3C6",
+            "0x007861B8",
+            "0x0066F050",
+            "mode == 4 || mode == 6 || mode == 5",
+            "reference1820->field1070",
+            "reference1820->field1074",
+            "FindObjectByName(ScenarioEditorScreen_0066F050)",
+            "->field90c",
+            "->field910",
+            "subStructure1b34",
+            "Byte-equivalence",
+            "verification is still pending.",
+        ),
+    }
+
     source_groups = {
         "render": (render_root, expected_sources),
         "memory": (memory_root, expected_memory_sources),
+        "core": (core_root, expected_core_sources),
     }
     for group_name, (source_root, grouped_sources) in source_groups.items():
         for filename, required_tokens in grouped_sources.items():
@@ -923,7 +987,10 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
 
     header_path = render_root / "render.h"
     assert header_path.is_file()
+    core_header_path = core_root / "game_world.h"
+    assert core_header_path.is_file()
     header = header_path.read_text(encoding="utf-8")
+    core_header = core_header_path.read_text(encoding="utf-8")
     for token in (
         "storage[0x208]",
         "sizeof(GraphicSurface) == 0x208",
@@ -1068,6 +1135,24 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "LoadRenderData",
     ):
         assert token in header, token
+
+    for token in (
+        "GameWorldReferenceObject",
+        "GameWorldNamedScreenObject",
+        "GameWorld",
+        "offsetof(GameWorldReferenceObject, field1070) == 0x1070)",
+        "offsetof(GameWorldReferenceObject, field1074) == 0x1074)",
+        "offsetof(GameWorldNamedScreenObject, sharedBase) == 0x0000)",
+        "offsetof(GameWorldNamedScreenObject, field90c) == 0x090C)",
+        "offsetof(GameWorldNamedScreenObject, field910) == 0x0910)",
+        "offsetof(GameWorld, mode1e0) == 0x1e0)",
+        "offsetof(GameWorld, reference1820) == 0x1820)",
+        "offsetof(GameWorld, subStructure1b34) == 0x1b34)",
+        "Accessor0043E320()",
+        "Accessor0043E370()",
+        "SubObject0043E3C0()",
+    ):
+        assert token in core_header, token
 
     behavior_test_path = render_root / "pc_render_test.cpp"
     assert behavior_test_path.is_file()
@@ -1312,10 +1397,36 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "reinterpret_cast<void *>(0x00642a90)",
         "DeletingDestroy(0)",
         "flagsOneManager.sharedBaseName = sharedBaseNameStorage.c_str();",
-            "DeletingDestroy(1)",
+        "DeletingDestroy(1)",
         "is retained",
     ):
         assert token in render_manager_destroy_test, token
+
+    game_world_test_path = core_root / "pc_game_world_accessors_test.cpp"
+    assert game_world_test_path.is_file()
+    game_world_test = game_world_test_path.read_text(encoding="utf-8")
+    for token in (
+        "0x005601E0",
+        "0x0043E320",
+        "0x0043E370",
+        "0x0043E3C0",
+        "registry.FindObjectByName",
+        "GameWorldNamedScreenObject",
+        "GameWorldReferenceObject",
+        "SharedBaseRegistry_007861B8",
+        "ScenarioEditorScreen_0066F050",
+        "namedScreenObject.sharedBase.sharedBaseName",
+        "LinkRegistry(",
+        "for (std::uint32_t mode = 0; mode <= 9; ++mode)",
+        "world.Accessor0043E320() == &referenceField1070Storage",
+        "world.Accessor0043E370() == &referenceField1074Storage",
+        "world.Accessor0043E320() == &namedField90cStorage",
+        "world.Accessor0043E370() == &namedField910Storage",
+        "world.reference1820 = nullptr",
+        "LinkRegistry(SharedBaseRegistry_007861B8, emptySentinel, emptyNode, nullptr)",
+        "world.SubObject0043E3C0() == world.subStructure1b34",
+    ):
+        assert token in game_world_test, token
 
     cleanup_test_path = render_root / "pc_cleanup_test.cpp"
     assert cleanup_test_path.is_file()
@@ -1472,6 +1583,19 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "add_test(NAME aoe2_pc_render_manager_destroy_tests COMMAND "
         "aoe2_pc_render_manager_destroy_test)"
     ) in cmake
+    assert "add_executable(aoe2_pc_game_world_accessors_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_game_world_accessors_test)"
+        in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_game_world_accessors_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_game_world_accessors_tests COMMAND "
+        "aoe2_pc_game_world_accessors_test)"
+    ) in cmake
     assert "add_executable(aoe2_pc_memory_helper_test" in cmake
     assert "configure_reconstruction_target(aoe2_pc_memory_helper_test)" in cmake
     assert (
@@ -1502,7 +1626,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_dynamic_slp_destructor_test'",
         "'aoe2_pc_memory_helper_test'",
         "'aoe2_pc_render_manager_destroy_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests)$",
+        "'aoe2_pc_game_world_accessors_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):
