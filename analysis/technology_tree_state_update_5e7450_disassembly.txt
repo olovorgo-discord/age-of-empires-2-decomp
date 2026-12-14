@@ -1,0 +1,33 @@
+005E7450 56                 push     esi
+005E7451 8bf1               mov      esi, ecx
+005E7453 6a01               push     1
+005E7455 e826ffffff         call     0x5e7380
+005E745A 8b4c2408           mov      ecx, dword ptr [esp + 8]
+005E745E 8986440b0000       mov      dword ptr [esi + 0xb44], eax
+005E7464 3bc8               cmp      ecx, eax
+005E7466 742a               je       0x5e7492
+005E7468 85c9               test     ecx, ecx
+005E746A 7415               je       0x5e7481
+005E746C 8b44240c           mov      eax, dword ptr [esp + 0xc]
+005E7470 8b16               mov      edx, dword ptr [esi]
+005E7472 8bce               mov      ecx, esi
+005E7474 8986480b0000       mov      dword ptr [esi + 0xb48], eax
+005E747A ff5218             call     dword ptr [edx + 0x18]
+005E747D 5e                 pop      esi
+005E747E c20800             ret      8
+005E7481 8b16               mov      edx, dword ptr [esi]
+005E7483 8bce               mov      ecx, esi
+005E7485 c786480b000000000000 mov      dword ptr [esi + 0xb48], 0
+005E748F ff5218             call     dword ptr [edx + 0x18]
+005E7492 5e                 pop      esi
+005E7493 c20800             ret      8
+005E7496 90                 nop
+005E7497 90                 nop
+005E7498 90                 nop
+005E7499 90                 nop
+005E749A 90                 nop
+005E749B 90                 nop
+005E749C 90                 nop
+005E749D 90                 nop
+005E749E 90                 nop
+005E749F 90                 nop

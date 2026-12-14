@@ -324,6 +324,62 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             13,
         ),
         (
+            "technology_tree_catalog_getter_447950_disassembly.txt",
+            0x00447950,
+            0x00447960,
+            "43EA52D207C5EC97A756C1402649F9EB450B9B39C6F1A908CAB2477FED9F35F3",
+            11,
+        ),
+        (
+            "technology_tree_catalog_find_58f550_disassembly.txt",
+            0x0058F550,
+            0x0058F5B0,
+            "402ABB24673DE5D643E2BE250A44FA2050E4ED1D652C9643338201441AE4616B",
+            46,
+        ),
+        (
+            "technology_tree_query_state4_5d92e0_disassembly.txt",
+            0x005D92E0,
+            0x005D92F0,
+            "9D2E29F7816A49B27176BCB6FCA075ECC4346B4E53399694D1A06A6BCBD288BB",
+            6,
+        ),
+        (
+            "technology_tree_state_get_field9b1_5eae80_disassembly.txt",
+            0x005EAE80,
+            0x005EAE90,
+            "3489A3047998895153F73E5305649EFC0F4B83DE819C7890A856F4F9B01A723C",
+            10,
+        ),
+        (
+            "technology_tree_state_get_field9b2_5eae90_disassembly.txt",
+            0x005EAE90,
+            0x005EAEA0,
+            "8B86C4450E9590BDBB71B60BDA08D9983AB0A58CCCC622AE16FB29633F26544E",
+            10,
+        ),
+        (
+            "technology_tree_state_refresh_gate_5e7380_disassembly.txt",
+            0x005E7380,
+            0x005E73C0,
+            "74F73D23EDDADEBBBFEDFDFE23D99BBE05DCF296202595D73864294C5230BAD3",
+            28,
+        ),
+        (
+            "technology_tree_state_update_5e7450_disassembly.txt",
+            0x005E7450,
+            0x005E74A0,
+            "EF2DCD10EB57DA45C59CC2879A4411CA482E2821ED5FB67EB948E824C06A76C2",
+            33,
+        ),
+        (
+            "one_button_tech_tree_state_command_5b1960_disassembly.txt",
+            0x005B1960,
+            0x005B1A50,
+            "35A1788DA1391F0431F7E539E08049DA9A299105B6A9B3288E1338F972A0064C",
+            79,
+        ),
+        (
             "shared_base_object_set_field008_4392d0_disassembly.txt",
             0x004392D0,
             0x004392E0,
@@ -391,10 +447,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,209 production reconstruction translation units" in normalized_analysis
-    assert "1,235" in normalized_analysis
-    assert "26 test units comprise" in normalized_analysis
-    assert "All thirty-nine promoted source units" in normalized_analysis
+    assert "1,210 production reconstruction translation units" in normalized_analysis
+    assert "1,237" in normalized_analysis
+    assert "27 test units comprise" in normalized_analysis
+    assert "All forty promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -1006,6 +1062,37 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         ),
     }
     expected_ui_sources = {
+        "technology_tree_state_447950_5b1960.cpp": (
+            "0x00447950",
+            "0x0058F550",
+            "0x005D92E0",
+            "0x005EAE80",
+            "0x005EAE90",
+            "0x005E7380",
+            "0x005E7450",
+            "0x005B1960",
+            "0x007912A0",
+            "TechnologyTreeStatePointer_007912A0",
+            "state->catalog12AC",
+            "TechnologyTreeCatalog::FindEntry",
+            "TechnologyTreeQueryObject::IsState4",
+            "TechnologyTreeStateObject::GetField9B1",
+            "TechnologyTreeStateObject::GetField9B2",
+            "TechnologyTreeStateObject::RefreshIfAllowed",
+            "TechnologyTreeStateObject::UpdateFieldB44",
+            "TechnologyTreeStateObject::InvokeCallbackSlot18",
+            "category == 0x2B",
+            "argument004 == 0x1B",
+            "FindEntry(\n        1,",
+            "static_cast<std::uint8_t>(match010)",
+            "static_cast<std::uint8_t>(match00C)",
+            "static_cast<std::uint8_t>(match014)",
+            "UpdateFieldB44(0, 0)",
+            "SelectObjectByName(screenName, nullptr)",
+            "DeleteObjectByName(",
+            "OneButtonTechTreeScreenName_0066F310",
+            "Byte-equivalence verification is still pending.",
+        ),
         "one_button_tech_tree_command_5af0c0.cpp": (
             "0x005AF0C0",
             "0x005AF11D",
@@ -1312,6 +1399,38 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     for token in (
         "OneButtonTechTreeScreenObject",
         "OneButtonTechTreeScreen",
+        "TechnologyTreeEntry",
+        "TechnologyTreeCatalog",
+        "TechnologyTreeQueryObject",
+        "TechnologyTreeStateObject",
+        "offsetof(TechnologyTreeEntry, match000) == 0x00)",
+        "offsetof(TechnologyTreeEntry, match008) == 0x08)",
+        "offsetof(TechnologyTreeEntry, match009) == 0x09)",
+        "offsetof(TechnologyTreeEntry, match00A) == 0x0A)",
+        "sizeof(TechnologyTreeEntry) == 0x0C)",
+        "offsetof(TechnologyTreeCatalog, groupCount) == 0x08)",
+        "offsetof(TechnologyTreeCatalog, groups00C) == 0x0C)",
+        "offsetof(TechnologyTreeCatalog, groupCounts010) == 0x10)",
+        "sizeof(TechnologyTreeCatalog) == 0x14)",
+        "offsetof(TechnologyTreeQueryObject, state1E3C) == 0x1E3C)",
+        "sizeof(TechnologyTreeQueryObject) == 0x1E40)",
+        "offsetof(TechnologyTreeStateObject, vtablePointer) == 0x00)",
+        "offsetof(TechnologyTreeStateObject, query1B8) == 0x1B8)",
+        "offsetof(TechnologyTreeStateObject, field9B1) == 0x9B1)",
+        "offsetof(TechnologyTreeStateObject, field9B2) == 0x9B2)",
+        "offsetof(TechnologyTreeStateObject, fieldB44) == 0xB44)",
+        "offsetof(TechnologyTreeStateObject, fieldB48) == 0xB48)",
+        "offsetof(TechnologyTreeStateObject, catalog12AC) == 0x12AC)",
+        "offsetof(TechnologyTreeStateObject, mode1E0) == 0x1E0)",
+        "FindEntry(",
+        "IsState4()",
+        "GetField9B1()",
+        "GetField9B2()",
+        "RefreshIfAllowed(std::uint8_t force)",
+        "UpdateFieldB44(std::int32_t previousValue, std::int32_t value)",
+        "InvokeCallbackSlot18()",
+        "StateCallback()",
+        "HandleCommand(",
         "offsetof(OneButtonTechTreeScreen, screenObject) == 0x80C)",
         "CommandCallback(std::uint32_t command, std::uint32_t argument) const",
         "DispatchCommand(std::uint32_t command, std::uint32_t argument)",
@@ -1708,6 +1827,96 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in one_button_tech_tree_test, token
 
+    one_button_tech_tree_state_test_path = (
+        ui_root / "pc_one_button_tech_tree_state_test.cpp"
+    )
+    assert one_button_tech_tree_state_test_path.is_file()
+    one_button_tech_tree_state_test = (
+        one_button_tech_tree_state_test_path.read_text(encoding="utf-8")
+    )
+    for token in (
+        "0x00447950",
+        "0x0058F550",
+        "0x005D92E0",
+        "0x005EAE80",
+        "0x005EAE90",
+        "0x005E7380",
+        "0x005E7450",
+        "0x005B1960",
+        "using aoe2::pc::TechnologyTreeCatalog;",
+        "using aoe2::pc::TechnologyTreeEntry;",
+        "using aoe2::pc::TechnologyTreeQueryObject;",
+        "using aoe2::pc::TechnologyTreeStateObject;",
+        "EventKind::StateCallback",
+        "EventKind::Capture",
+        "EventKind::Activation",
+        "EventKind::Notification",
+        "EventKind::UpdateWindow",
+        "EventKind::DeletingDestroy",
+        "EventKind::ReleaseNode",
+        "TechnologyTreeStateObject::StateCallback",
+        "StoreCallback",
+        "static_assert(sizeof(Callback) >= sizeof(void *));",
+        "alignas(Callback) unsigned char callbackStorage[sizeof(Callback)] = {};",
+        "FindEntry(-1, 0, 0, 0, 0) == -1",
+        "FindEntry(2, 0, 0, 0, 0) == -1",
+        "FindEntry(1, 0, 0, 0, 0) == -1",
+        "FindEntry(0, 0x22222222, 0x23, 0x34, 0x45) == 1",
+        "FindEntry(0, 0x11111111, 0x21, 0x33, 0x44) == -1",
+        "IsState4() == 1",
+        "IsState4() == 0",
+        "GetField9B1() == 0xA1",
+        "GetField9B2() == 0xA2",
+        "RefreshIfAllowed(1) == 0",
+        "RefreshIfAllowed(0) == 0",
+        "RefreshIfAllowed(0) == 1",
+        "UpdateFieldB44(1, 0x999)",
+        "UpdateFieldB44(0, 0xAAA)",
+        "UpdateFieldB44(0x123, 0xBBB)",
+        "state.fieldB44 == 1",
+        "state.fieldB48 == 0x888",
+        "state.fieldB48 == 0",
+        "state.fieldB48 == 0xBBB",
+        "EventKind::StateCallback, &state",
+        "constexpr std::uint32_t kMatchingCommand = 0x001C;",
+        "constexpr std::uint32_t kUnusedArgument = 0xDEADBEEF;",
+        "constexpr std::uint32_t kMatch00C = 0xAA;",
+        "constexpr std::uint32_t kMatch010 = 0xBB;",
+        "constexpr std::uint32_t kMatch014 = 0xCC;",
+        "constexpr std::int32_t kCategory = 0x2B;",
+        "TechnologyTreeEntry entries[0x2C]",
+        "state.mode1E0 = 0",
+        "state.field9B1 = 1",
+        "state.field9B2 = 1",
+        "state.fieldB44 = 0",
+        "owner.HandleCommand(",
+        "result == 0",
+        "state.fieldB44 == 1",
+        "state.fieldB48 == 0",
+        "oldCurrent.capturedInput068 == nullptr",
+        "releaseCaptureCallCount == 1",
+        "screen.field004 == &oldCurrent",
+        "SharedBaseRegistry_007861B8.reference010 == &screen",
+        "SharedBaseRegistry_007861B8.nodeCount018 == 1",
+        "events.size() == 8",
+        "CheckEvent(0, EventKind::StateCallback, &state",
+        "CheckEvent(1, EventKind::Capture",
+        "CheckEvent(2, EventKind::Activation, &oldCurrent, 0",
+        "CheckEvent(3, EventKind::Activation, &screen, 1",
+        "CheckEvent(4, EventKind::Notification, &screen, 2",
+        "CheckEvent(5, EventKind::UpdateWindow,",
+        "CheckEvent(6, EventKind::DeletingDestroy, &technologyTree, 1",
+        "CheckEvent(7, EventKind::ReleaseNode, &technologyTreeNode",
+        "commandBranchResult == 0",
+        "state.fieldB44 == 1",
+        "entries[kCategory].match000 == static_cast<std::int32_t>(kMatchingCommand)",
+        "noOpResult == 0",
+        "state.fieldB44 == 0x1357",
+        "state.fieldB48 == 0x2468",
+        "events.empty()",
+    ):
+        assert token in one_button_tech_tree_state_test, token
+
     cleanup_test_path = render_root / "pc_cleanup_test.cpp"
     assert cleanup_test_path.is_file()
     cleanup_test = cleanup_test_path.read_text(encoding="utf-8")
@@ -1903,6 +2112,19 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "add_test(NAME aoe2_pc_one_button_tech_tree_command_tests COMMAND "
         "aoe2_pc_one_button_tech_tree_command_test)"
     ) in cmake
+    assert "add_executable(aoe2_pc_one_button_tech_tree_state_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_one_button_tech_tree_state_test)"
+        in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_one_button_tech_tree_state_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_one_button_tech_tree_state_tests COMMAND "
+        "aoe2_pc_one_button_tech_tree_state_test)"
+    ) in cmake
     assert "add_executable(aoe2_pc_memory_helper_test" in cmake
     assert "configure_reconstruction_target(aoe2_pc_memory_helper_test)" in cmake
     assert (
@@ -1936,7 +2158,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_game_world_accessors_test'",
         "'aoe2_pc_shared_base_registry_transition_test'",
         "'aoe2_pc_one_button_tech_tree_command_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests)$",
+        "'aoe2_pc_one_button_tech_tree_state_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

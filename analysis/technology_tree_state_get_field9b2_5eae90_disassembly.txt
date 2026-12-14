@@ -1,0 +1,10 @@
+005EAE90 33c0               xor      eax, eax
+005EAE92 8a81b2090000       mov      al, byte ptr [ecx + 0x9b2]
+005EAE98 c3                 ret
+005EAE99 90                 nop
+005EAE9A 90                 nop
+005EAE9B 90                 nop
+005EAE9C 90                 nop
+005EAE9D 90                 nop
+005EAE9E 90                 nop
+005EAE9F 90                 nop

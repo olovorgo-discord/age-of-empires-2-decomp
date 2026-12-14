@@ -1,0 +1,46 @@
+0058F550 8b542404           mov      edx, dword ptr [esp + 4]
+0058F554 53                 push     ebx
+0058F555 56                 push     esi
+0058F556 57                 push     edi
+0058F557 85d2               test     edx, edx
+0058F559 7c42               jl       0x58f59d
+0058F55B 3b5108             cmp      edx, dword ptr [ecx + 8]
+0058F55E 7d3d               jge      0x58f59d
+0058F560 8b7110             mov      esi, dword ptr [ecx + 0x10]
+0058F563 33c0               xor      eax, eax
+0058F565 8b3496             mov      esi, dword ptr [esi + edx*4]
+0058F568 85f6               test     esi, esi
+0058F56A 7e31               jle      0x58f59d
+0058F56C 8b490c             mov      ecx, dword ptr [ecx + 0xc]
+0058F56F 8b7c2414           mov      edi, dword ptr [esp + 0x14]
+0058F573 8b0c91             mov      ecx, dword ptr [ecx + edx*4]
+0058F576 8a542420           mov      dl, byte ptr [esp + 0x20]
+0058F57A 3939               cmp      dword ptr [ecx], edi
+0058F57C 7517               jne      0x58f595
+0058F57E 8a5908             mov      bl, byte ptr [ecx + 8]
+0058F581 3a5c2418           cmp      bl, byte ptr [esp + 0x18]
+0058F585 750e               jne      0x58f595
+0058F587 8a5c241c           mov      bl, byte ptr [esp + 0x1c]
+0058F58B 385909             cmp      byte ptr [ecx + 9], bl
+0058F58E 7505               jne      0x58f595
+0058F590 38510a             cmp      byte ptr [ecx + 0xa], dl
+0058F593 740b               je       0x58f5a0
+0058F595 40                 inc      eax
+0058F596 83c10c             add      ecx, 0xc
+0058F599 3bc6               cmp      eax, esi
+0058F59B 7cdd               jl       0x58f57a
+0058F59D 83c8ff             or       eax, 0xffffffff
+0058F5A0 5f                 pop      edi
+0058F5A1 5e                 pop      esi
+0058F5A2 5b                 pop      ebx
+0058F5A3 c21400             ret      0x14
+0058F5A6 90                 nop
+0058F5A7 90                 nop
+0058F5A8 90                 nop
+0058F5A9 90                 nop
+0058F5AA 90                 nop
+0058F5AB 90                 nop
+0058F5AC 90                 nop
+0058F5AD 90                 nop
+0058F5AE 90                 nop
+0058F5AF 90                 nop

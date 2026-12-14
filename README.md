@@ -1,6 +1,6 @@
 # Age of Empires II The Conquerors reversal
 
-## Local PC status on December 13 2026
+## Local PC status on December 14 2026
 
 The local PC target now uses three verified 1.0c files under
 `orig/AGE2_X1_1_0C_EN`. The expansion-folder `age2_x1.exe` is the 344 KB
@@ -19,11 +19,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,303 Ninja build edges, compiled 1,209 production reconstruction translation
-units, and compiled 26 test translation units. The 26 test units comprise 14
-recovered native tests and twelve modern PC-native behavior tests. The build
+1,308 Ninja build edges, compiled 1,210 production reconstruction translation
+units, and compiled 27 test translation units. The 27 test units comprise 14
+recovered native tests and thirteen modern PC-native behavior tests. The build
 promotes thirty-five PC-native render-path sources, including two global-state
-setters, one PC-native game-world source, one PC-native UI source, and two
+setters, one PC-native game-world source, two PC-native UI sources, and two
 PC-native memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -36,10 +36,12 @@ The shared-base registry active-object accessors are at `0x004370B0` and
 selection refresh is at `0x00560490`, deleting registration is at
 `0x00560510`, direct object activation is at `0x005606B0`, registry name
 membership is at `0x00560570`, the one-button technology-tree command is at
-`0x005AF0C0`, and its zero-return fallback is at `0x0051DCB0`. Registry
-reference clearing is at
-`0x005602E0`, registry name lookup is at `0x00560600`, and registry object
-lookup is at `0x005601E0`. The paired game-world accessors are at
+`0x005AF0C0`, and its zero-return fallback is at `0x0051DCB0`. The extended
+technology-tree state command is at `0x005B1960`, with catalog lookup at
+`0x0058F550`, query at `0x005D92E0`, and state refresh at `0x005E7380` and
+`0x005E7450`. Registry reference clearing is at `0x005602E0`, registry name
+lookup is at `0x00560600`, and registry object lookup is at `0x005601E0`.
+The paired game-world accessors are at
 `0x0043E320` and `0x0043E370`, their `+0x1B34` accessor is at `0x0043E3C0`,
 doubly linked object detachment is at `0x00561180`, and shared-base cleanup is
 at `0x00560F60`. They first install the `0x00635F84` vtable, tear down the
@@ -85,10 +87,11 @@ construction at `0x0041A470`. CTest registers `aoe2_pc_render_tests`,
 `aoe2_pc_dynamic_slp_tests`, `aoe2_pc_dynamic_slp_destructor_tests`,
 `aoe2_pc_memory_helper_tests`, `aoe2_pc_render_manager_destroy_tests`,
 `aoe2_pc_game_world_accessors_tests`,
-`aoe2_pc_shared_base_registry_transition_tests`, and
-`aoe2_pc_one_button_tech_tree_command_tests`. The
-build script also runs `aoe2_pc_loader_retail_test` and
-`aoe2_pc_edge_loader_test` against the local retail game data.
+`aoe2_pc_shared_base_registry_transition_tests`,
+`aoe2_pc_one_button_tech_tree_command_tests`, and
+`aoe2_pc_one_button_tech_tree_state_tests`. The build script also runs
+`aoe2_pc_loader_retail_test` and `aoe2_pc_edge_loader_test` against the local
+retail game data.
 
 The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`. The production
@@ -140,6 +143,8 @@ the registry selection and deleting-registration notes are in
 [`analysis/shared_base_registry_transition_560320_560510.md`](analysis/shared_base_registry_transition_560320_560510.md),
 the one-button technology-tree command notes are in
 [`analysis/one_button_tech_tree_command_5af0c0.md`](analysis/one_button_tech_tree_command_5af0c0.md),
+the extended technology-tree state notes are in
+[`analysis/technology_tree_state_447950_5b1960.md`](analysis/technology_tree_state_447950_5b1960.md),
 the doubly linked object detachment notes are in
 [`analysis/doubly_linked_object_detach_561180.md`](analysis/doubly_linked_object_detach_561180.md),
 the shared-base cleanup notes are in

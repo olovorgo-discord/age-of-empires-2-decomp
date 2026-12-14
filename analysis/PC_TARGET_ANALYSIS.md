@@ -70,15 +70,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. The clean Ninja graph executed 1,303 build edges. It
-compiled 1,209 production reconstruction translation units and 26 recovered
-and PC-native test translation units. The 26 test units comprise 14 recovered
-native tests and twelve modern PC-native behavior tests. The main output is
+for x86 and CMake 4.2.3. The clean Ninja graph executed 1,308 build edges. It
+compiled 1,210 production reconstruction translation units and 27 recovered
+and PC-native test translation units. The 27 test units comprise 14 recovered
+native tests and thirteen modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All thirty-nine promoted source units are 32-bit x86 reconstruction slices.
+All forty promoted source units are 32-bit x86 reconstruction slices.
 Thirty-five render-path sources use `thiscall`, including the two global-state
 setters. Nineteen of those thirty-five use plain `RET` with no stack argument. The reconstructed `GraphicSurface` type is
 modeled as `0x208` bytes. The fourteen `RET 4` render methods are `0x004187F0`,
@@ -120,6 +120,14 @@ remains pending.
 | `0x0043E3C0` to `0x0043E3C6` | 16 bytes including eight trailing NOP bytes through `0x0043E3D0` | Return the inline game-world storage at `+0x1B34` | `src/pc/core/game_world_accessors_43e320.cpp` |
 | `0x004D6E30` to `0x004D6E79` | 80 bytes including seven trailing NOP bytes through `0x004D6E80` | Release every non-null primary element, then release the primary and secondary arrays when non-null | `src/pc/render/render_owned_object_pointer_release_4d6e30.cpp` |
 | `0x004D70F0` to `0x004D714B` | 96 bytes including four trailing NOP bytes through `0x004D7150` | Release five owned arrays, then invoke the pointer-list release method | `src/pc/render/render_owned_object_destructor_4d70f0.cpp` |
+| `0x00447950` to `0x00447956` | 16 bytes including six trailing NOP bytes through `0x00447960` | Return the technology-tree catalog pointer at state +0x12AC | `src/pc/ui/technology_tree_state_447950_5b1960.cpp` |
+| `0x0058F550` to `0x0058F5A3` | 96 bytes including the following callable and trailing NOP bytes through `0x0058F5B0` | Bound a signed group, scan 0x0C-byte entries, compare one dword and three bytes, and return the index or -1 | `src/pc/ui/technology_tree_state_447950_5b1960.cpp` |
+| `0x005D92E0` to `0x005D92EE` | 16 bytes including seven trailing NOP bytes through `0x005D92F0` | Return one only when query object +0x1E3C equals four | `src/pc/ui/technology_tree_state_447950_5b1960.cpp` |
+| `0x005EAE80` to `0x005EAE88` | 16 bytes including eight trailing NOP bytes through `0x005EAE90` | Return the technology-tree state byte at +0x9B1 | `src/pc/ui/technology_tree_state_447950_5b1960.cpp` |
+| `0x005EAE90` to `0x005EAE98` | 16 bytes including eight trailing NOP bytes through `0x005EAEA0` | Return the technology-tree state byte at +0x9B2 | `src/pc/ui/technology_tree_state_447950_5b1960.cpp` |
+| `0x005E7380` to `0x005E73B5` | 64 bytes including five trailing NOP bytes through `0x005E73C0` | Suppress refresh for mode seven, honor the force flag and +0x9B2, then query +0x1B8 for state four | `src/pc/ui/technology_tree_state_447950_5b1960.cpp` |
+| `0x005E7450` to `0x005E7493` | 80 bytes including seven trailing NOP bytes through `0x005E74A0` | Refresh +0xB44, update +0xB48 on a change, and invoke vtable slot +0x18 | `src/pc/ui/technology_tree_state_447950_5b1960.cpp` |
+| `0x005B1960` to `0x005B1A43` | 240 bytes including six trailing NOP bytes through `0x005B1A50` | Search the catalog with fixed group one, take category 0x2B or command 0x1B, refresh state, select the screen, delete the technology-tree entry, and return zero | `src/pc/ui/technology_tree_state_447950_5b1960.cpp` |
 | `0x0051DCB0` to `0x0051DCB2` | 16 bytes including eleven trailing NOP bytes through `0x0051DCC0` | Return zero for the technology-tree command fallback | `src/pc/ui/one_button_tech_tree_command_5af0c0.cpp` |
 | `0x00560290` to `0x005602D9` | 80 bytes including six trailing NOP bytes through `0x005602E0` | Find the first matching 16-bit name, decrement the count, unlink and release that node | `src/pc/render/shared_base_registry_remove_560290.cpp` |
 | `0x005602E0` to `0x00560314` | 64 bytes including nine trailing NOP bytes through `0x00560320` | Clear matching references at five offsets while retaining the registry sentinel and count | `src/pc/render/shared_base_registry_forget_5602e0.cpp` |
@@ -526,15 +534,23 @@ registry deletion, vtable slot `+0x64`, a zero callback result, a null screen
 object, and the zero-return fallback. CTest registers this executable as
 `aoe2_pc_one_button_tech_tree_command_tests`.
 
+`src/pc/ui/pc_one_button_tech_tree_state_test.cpp` records the catalog
+bounds, matching records, query state, state bytes, refresh gate, state
+update, command category `0x2B`, command `0x1B`, and no-op path. It checks
+captured-input release, state callback, old and new activation, screen
+notification, `UpdateWindow`, technology-tree deletion, node release, event
+order, and every command return value. CTest registers this executable as
+`aoe2_pc_one_button_tech_tree_state_tests`.
+
 ## Source corpus scope
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,235 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,209 |
+| Selected high-level C++ sources | 1,237 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,210 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 39 |
-| Modern PC-native behavior test units | 12 |
+| Promoted PC-native production source units | 40 |
+| Modern PC-native behavior test units | 13 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |
@@ -550,7 +566,7 @@ byte-identical replacement game executable is still pending. The broader
 native-Windows pytest corpus is not a green baseline because one agy wrapper
 imports Unix-only `fcntl` and because several historical matcher suites assume
 a different compiler, Docker, or symlink-capable environment. The clean MSVC
-x86 build and its eleven PC-native CTest executables remain the primary modern
+x86 build and its twelve PC-native CTest executables remain the primary modern
 gate. Many
 target-specific symbols remain unresolved and several reconstructed translation
 units still overlap at source boundaries. A trusted PC function-name map is

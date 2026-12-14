@@ -1,0 +1,28 @@
+005E7380 56                 push     esi
+005E7381 8bf1               mov      esi, ecx
+005E7383 83bee001000007     cmp      dword ptr [esi + 0x1e0], 7
+005E738A 7506               jne      0x5e7392
+005E738C 33c0               xor      eax, eax
+005E738E 5e                 pop      esi
+005E738F c20400             ret      4
+005E7392 8a442408           mov      al, byte ptr [esp + 8]
+005E7396 84c0               test     al, al
+005E7398 750f               jne      0x5e73a9
+005E739A 8bce               mov      ecx, esi
+005E739C e8ef3a0000         call     0x5eae90
+005E73A1 85c0               test     eax, eax
+005E73A3 7504               jne      0x5e73a9
+005E73A5 5e                 pop      esi
+005E73A6 c20400             ret      4
+005E73A9 8b8eb8010000       mov      ecx, dword ptr [esi + 0x1b8]
+005E73AF e82c1fffff         call     0x5d92e0
+005E73B4 5e                 pop      esi
+005E73B5 c20400             ret      4
+005E73B8 90                 nop
+005E73B9 90                 nop
+005E73BA 90                 nop
+005E73BB 90                 nop
+005E73BC 90                 nop
+005E73BD 90                 nop
+005E73BE 90                 nop
+005E73BF 90                 nop

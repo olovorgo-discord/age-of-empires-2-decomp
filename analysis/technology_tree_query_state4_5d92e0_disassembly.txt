@@ -1,0 +1,6 @@
+005D92E0 8b913c1e0000       mov      edx, dword ptr [ecx + 0x1e3c]
+005D92E6 33c0               xor      eax, eax
+005D92E8 83fa04             cmp      edx, 4
+005D92EB 0f94c0             sete     al
+005D92EE c3                 ret
+005D92EF 90                 nop

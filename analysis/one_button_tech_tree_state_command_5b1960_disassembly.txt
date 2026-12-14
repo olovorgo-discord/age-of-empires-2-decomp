@@ -1,0 +1,79 @@
+005B1960 8b442414           mov      eax, dword ptr [esp + 0x14]
+005B1964 8b542410           mov      edx, dword ptr [esp + 0x10]
+005B1968 53                 push     ebx
+005B1969 8b5c2408           mov      ebx, dword ptr [esp + 8]
+005B196D 56                 push     esi
+005B196E 57                 push     edi
+005B196F 8bf9               mov      edi, ecx
+005B1971 50                 push     eax
+005B1972 8b4c241c           mov      ecx, dword ptr [esp + 0x1c]
+005B1976 51                 push     ecx
+005B1977 8b0da0127900       mov      ecx, dword ptr [0x7912a0]
+005B197D 52                 push     edx
+005B197E 53                 push     ebx
+005B197F 6a01               push     1
+005B1981 e8ca5fe9ff         call     0x447950
+005B1986 8bc8               mov      ecx, eax
+005B1988 e8c3dbfdff         call     0x58f550
+005B198D 8bf0               mov      esi, eax
+005B198F 83fe2b             cmp      esi, 0x2b
+005B1992 7550               jne      0x5b19e4
+005B1994 8b0da0127900       mov      ecx, dword ptr [0x7912a0]
+005B199A e8e1940300         call     0x5eae80
+005B199F 83f801             cmp      eax, 1
+005B19A2 7519               jne      0x5b19bd
+005B19A4 8b0da0127900       mov      ecx, dword ptr [0x7912a0]
+005B19AA 8b81440b0000       mov      eax, dword ptr [ecx + 0xb44]
+005B19B0 85c0               test     eax, eax
+005B19B2 7509               jne      0x5b19bd
+005B19B4 6a00               push     0
+005B19B6 6a00               push     0
+005B19B8 e8935a0300         call     0x5e7450
+005B19BD 8b8f0c080000       mov      ecx, dword ptr [edi + 0x80c]
+005B19C3 6a00               push     0
+005B19C5 e86675e8ff         call     0x438f30
+005B19CA 50                 push     eax
+005B19CB b9b8617800         mov      ecx, 0x7861b8
+005B19D0 e84be9faff         call     0x560320
+005B19D5 6810f36600         push     0x66f310
+005B19DA b9b8617800         mov      ecx, 0x7861b8
+005B19DF e82cebfaff         call     0x560510
+005B19E4 83fb1b             cmp      ebx, 0x1b
+005B19E7 7555               jne      0x5b1a3e
+005B19E9 83fe2b             cmp      esi, 0x2b
+005B19EC 7450               je       0x5b1a3e
+005B19EE 8b0da0127900       mov      ecx, dword ptr [0x7912a0]
+005B19F4 e887940300         call     0x5eae80
+005B19F9 83f801             cmp      eax, 1
+005B19FC 7519               jne      0x5b1a17
+005B19FE 8b0da0127900       mov      ecx, dword ptr [0x7912a0]
+005B1A04 8b81440b0000       mov      eax, dword ptr [ecx + 0xb44]
+005B1A0A 85c0               test     eax, eax
+005B1A0C 7509               jne      0x5b1a17
+005B1A0E 6a00               push     0
+005B1A10 6a00               push     0
+005B1A12 e8395a0300         call     0x5e7450
+005B1A17 8b8f0c080000       mov      ecx, dword ptr [edi + 0x80c]
+005B1A1D 6a00               push     0
+005B1A1F e80c75e8ff         call     0x438f30
+005B1A24 50                 push     eax
+005B1A25 b9b8617800         mov      ecx, 0x7861b8
+005B1A2A e8f1e8faff         call     0x560320
+005B1A2F 6810f36600         push     0x66f310
+005B1A34 b9b8617800         mov      ecx, 0x7861b8
+005B1A39 e8d2eafaff         call     0x560510
+005B1A3E 5f                 pop      edi
+005B1A3F 5e                 pop      esi
+005B1A40 33c0               xor      eax, eax
+005B1A42 5b                 pop      ebx
+005B1A43 c21400             ret      0x14
+005B1A46 90                 nop
+005B1A47 90                 nop
+005B1A48 90                 nop
+005B1A49 90                 nop
+005B1A4A 90                 nop
+005B1A4B 90                 nop
+005B1A4C 90                 nop
+005B1A4D 90                 nop
+005B1A4E 90                 nop
+005B1A4F 90                 nop
