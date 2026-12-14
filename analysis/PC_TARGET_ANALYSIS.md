@@ -70,16 +70,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. The clean Ninja graph executed 1,258 build edges. It
-compiled 1,191 production reconstruction translation units and 23 recovered
+for x86 and CMake 4.2.3. The clean Ninja graph executed 1,262 build edges. It
+compiled 1,193 production reconstruction translation units and 23 recovered
 and PC-native test translation units. The 23 test units comprise 14 recovered
 native tests and nine modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All twenty-one promoted source units are 32-bit x86 reconstruction slices.
-Seventeen render routines use `thiscall`, and fourteen of those have no stack
+All twenty-three promoted source units are 32-bit x86 reconstruction slices.
+Nineteen render routines use `thiscall`, and sixteen of those have no stack
 arguments. The reconstructed `GraphicSurface` type is modeled as `0x208`
 bytes. The three one-stack-argument render methods are `0x004187F0`,
 `0x00419E40`, and `0x004DC160`. The two global-state setters at `0x00576B60`
@@ -109,6 +109,8 @@ remains pending.
 | `0x0041A470` to `0x0041A67B` | 524 bytes | Construct, resize, and rebuild the terrain buffer and its two layers | `src/pc/render/terrain_buffer_41a470.cpp` |
 | `0x00421D00` to `0x00421D33` | 128 bytes including the symbol grouping through `0x00421D80` | Drain and clear the singly linked node chain at `RenderManager +0x374` | `src/pc/render/node_chain_cleanup_421d00.cpp` |
 | `0x00422FC0` to `0x00423048` | 144 bytes including seven trailing NOP bytes through `0x00423050` | Release every non-null primary element, then release each non-null element and auxiliary array | `src/pc/render/terrain_layer_destructor_422fc0.cpp` |
+| `0x004D6E30` to `0x004D6E79` | 80 bytes including seven trailing NOP bytes through `0x004D6E80` | Release every non-null primary element, then release the primary and secondary arrays when non-null | `src/pc/render/render_owned_object_pointer_release_4d6e30.cpp` |
+| `0x004D70F0` to `0x004D714B` | 96 bytes including four trailing NOP bytes through `0x004D7150` | Release five owned arrays, then invoke the pointer-list release method | `src/pc/render/render_owned_object_destructor_4d70f0.cpp` |
 | `0x00543950` to `0x00543970` | 304 bytes including the inventory grouping through `0x00543A00` | Validate an address and signed size, then call `VirtualFree` with `MEM_DECOMMIT` | `src/pc/memory/virtual_memory_decommit_543950.cpp` |
 | `0x00576B60` to `0x00576B6C` | 16 bytes including three trailing NOP bytes through `0x00576B70` | Store one argument in the positional global-state field at `+0x144` | `src/pc/render/global_state_setter_576b60.cpp` |
 | `0x00576B70` to `0x00576B7C` | 16 bytes including three trailing NOP bytes through `0x00576B80` | Store one argument in the positional global-state field at `+0x148` | `src/pc/render/global_state_setter_576b70.cpp` |
@@ -335,9 +337,12 @@ behavior, and verification evidence in
 [`node_chain_cleanup_421d00.md`](node_chain_cleanup_421d00.md). The promoted
 terrain-layer destructor has complete grouping identity, layout, release
 behavior, and verification evidence in
-[`terrain_layer_destructor_422fc0.md`](terrain_layer_destructor_422fc0.md). The two
-positional global-state setters have grouping identity, field layout, exact
-callable bytes, COFF symbols, and verification evidence in
+[`terrain_layer_destructor_422fc0.md`](terrain_layer_destructor_422fc0.md). The
+owned-object pointer-list release and destructor have grouping identity,
+layout, release behavior, and verification evidence in
+[`render_owned_object_teardown_4d6e30_4d70f0.md`](render_owned_object_teardown_4d6e30_4d70f0.md).
+The two positional global-state setters have grouping identity, field layout,
+exact callable bytes, COFF symbols, and verification evidence in
 [`global_state_setters_576b60_576b70.md`](global_state_setters_576b60_576b70.md).
 
 The render-data cleanup routine at `0x00419610` releases the buffers loaded by
@@ -469,10 +474,10 @@ CTest registers this executable as `aoe2_pc_render_manager_destroy_tests`.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,214 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,191 |
+| Selected high-level C++ sources | 1,216 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,193 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 21 |
+| Promoted PC-native production source units | 23 |
 | Modern PC-native behavior test units | 9 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |

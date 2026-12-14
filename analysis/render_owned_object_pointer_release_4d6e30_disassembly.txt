@@ -1,0 +1,40 @@
+004D6E30 56               push esi
+004D6E31 8bf1             mov esi, ecx
+004D6E33 57               push edi
+004D6E34 33ff             xor edi, edi
+004D6E36 8b4608           mov eax, dword ptr [esi + 8]
+004D6E39 85c0             test eax, eax
+004D6E3B 7e1a             jle 0x4d6e57
+004D6E3D 8b06             mov eax, dword ptr [esi]
+004D6E3F 8b04b8           mov eax, dword ptr [eax + edi*4]
+004D6E42 85c0             test eax, eax
+004D6E44 7409             je 0x4d6e4f
+004D6E46 50               push eax
+004D6E47 e868cb1300       call 0x6139b4
+004D6E4C 83c404           add esp, 4
+004D6E4F 8b4608           mov eax, dword ptr [esi + 8]
+004D6E52 47               inc edi
+004D6E53 3bf8             cmp edi, eax
+004D6E55 7ce6             jl 0x4d6e3d
+004D6E57 8b06             mov eax, dword ptr [esi]
+004D6E59 85c0             test eax, eax
+004D6E5B 7409             je 0x4d6e66
+004D6E5D 50               push eax
+004D6E5E e851cb1300       call 0x6139b4
+004D6E63 83c404           add esp, 4
+004D6E66 8b7604           mov esi, dword ptr [esi + 4]
+004D6E69 85f6             test esi, esi
+004D6E6B 7409             je 0x4d6e76
+004D6E6D 56               push esi
+004D6E6E e841cb1300       call 0x6139b4
+004D6E73 83c404           add esp, 4
+004D6E76 5f               pop edi
+004D6E77 5e               pop esi
+004D6E78 c3               ret
+004D6E79 90               nop
+004D6E7A 90               nop
+004D6E7B 90               nop
+004D6E7C 90               nop
+004D6E7D 90               nop
+004D6E7E 90               nop
+004D6E7F 90               nop

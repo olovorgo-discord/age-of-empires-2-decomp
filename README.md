@@ -19,15 +19,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,258 Ninja build edges, compiled 1,191 production reconstruction translation
+1,262 Ninja build edges, compiled 1,193 production reconstruction translation
 units, and compiled 23 test translation units. The 23 test units comprise 14
 recovered native tests and nine modern PC-native behavior tests. The build
-promotes seventeen PC-native render routines, two global-state setters, and two
+promotes nineteen PC-native render routines, two global-state setters, and two
 PC-native memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
 `0x004187F0`, its scalar destructor at `0x00418810`, its node-chain cleanup
-method at `0x00421D00`, and its terrain-layer destructor at `0x00422FC0`. They
+method at `0x00421D00`, its terrain-layer destructor at `0x00422FC0`, and the
+owned-object teardown pair at `0x004D6E30` and `0x004D70F0`. They
 restore the `0x00635F84` vtable, tear down the `g_wtr.slp` dynamic SLP, release terrain
 and render data, drain owned objects and arrays, call both global-state setters,
 and invoke the shared base cleanup twice. The deleting destructor honors bit
@@ -92,6 +93,8 @@ the node-chain cleanup notes are in
 [`analysis/node_chain_cleanup_421d00.md`](analysis/node_chain_cleanup_421d00.md),
 the terrain-layer destructor notes are in
 [`analysis/terrain_layer_destructor_422fc0.md`](analysis/terrain_layer_destructor_422fc0.md),
+the owned-object teardown notes are in
+[`analysis/render_owned_object_teardown_4d6e30_4d70f0.md`](analysis/render_owned_object_teardown_4d6e30_4d70f0.md),
 and the global-state setter notes are in
 [`analysis/global_state_setters_576b60_576b70.md`](analysis/global_state_setters_576b60_576b70.md).
 

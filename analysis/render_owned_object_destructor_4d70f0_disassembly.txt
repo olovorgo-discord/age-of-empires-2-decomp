@@ -1,0 +1,40 @@
+004D70F0 56               push esi
+004D70F1 8bf1             mov esi, ecx
+004D70F3 8b463c           mov eax, dword ptr [esi + 0x3c]
+004D70F6 85c0             test eax, eax
+004D70F8 7409             je 0x4d7103
+004D70FA 50               push eax
+004D70FB e8b4c81300       call 0x6139b4
+004D7100 83c404           add esp, 4
+004D7103 8b4640           mov eax, dword ptr [esi + 0x40]
+004D7106 85c0             test eax, eax
+004D7108 7409             je 0x4d7113
+004D710A 50               push eax
+004D710B e8a4c81300       call 0x6139b4
+004D7110 83c404           add esp, 4
+004D7113 8b4644           mov eax, dword ptr [esi + 0x44]
+004D7116 85c0             test eax, eax
+004D7118 7409             je 0x4d7123
+004D711A 50               push eax
+004D711B e894c81300       call 0x6139b4
+004D7120 83c404           add esp, 4
+004D7123 8b4648           mov eax, dword ptr [esi + 0x48]
+004D7126 85c0             test eax, eax
+004D7128 7409             je 0x4d7133
+004D712A 50               push eax
+004D712B e884c81300       call 0x6139b4
+004D7130 83c404           add esp, 4
+004D7133 8b464c           mov eax, dword ptr [esi + 0x4c]
+004D7136 85c0             test eax, eax
+004D7138 7409             je 0x4d7143
+004D713A 50               push eax
+004D713B e874c81300       call 0x6139b4
+004D7140 83c404           add esp, 4
+004D7143 8bce             mov ecx, esi
+004D7145 e8e6fcffff       call 0x4d6e30
+004D714A 5e               pop esi
+004D714B c3               ret
+004D714C 90               nop
+004D714D 90               nop
+004D714E 90               nop
+004D714F 90               nop

@@ -184,6 +184,20 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             64,
         ),
         (
+            "render_owned_object_pointer_release_4d6e30_disassembly.txt",
+            0x004D6E30,
+            0x004D6E80,
+            "A7E5A7B141383772A2CBC17DAA0992D769795FC52278D8312C5192A822B728C0",
+            40,
+        ),
+        (
+            "render_owned_object_destructor_4d70f0_disassembly.txt",
+            0x004D70F0,
+            0x004D7150,
+            "05D3A1EBDA80E90EEE937024833E5E95C02D2516EA5B6864278AD17DF49074B9",
+            40,
+        ),
+        (
             "global_state_setter_576b60_disassembly.txt",
             0x00576B60,
             0x00576B70,
@@ -230,10 +244,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,191 production reconstruction translation units" in normalized_analysis
-    assert "1,214" in normalized_analysis
+    assert "1,193 production reconstruction translation units" in normalized_analysis
+    assert "1,216" in normalized_analysis
     assert "23 test units comprise" in normalized_analysis
-    assert "All twenty-one promoted source units" in normalized_analysis
+    assert "All twenty-three promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -313,6 +327,9 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "0x00418B92",
             "0x00418B9F",
             "waterAnimationSlp->Destroy()",
+            "ownedObject018c->Destroy()",
+            "ownedObject0190->Destroy()",
+            "ownedObject0194->Destroy()",
             "InvokeSharedBaseCleanup_00560F60(this)",
             "Byte-equivalence verification is still pending.",
         ),
@@ -374,6 +391,39 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "auxiliaryArray060",
             "auxiliaryArray06C",
             "ReleaseMemory_006139B4(primaryArray[index])",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "render_owned_object_pointer_release_4d6e30.cpp": (
+            "0x004D6E30",
+            "0x004D6E79",
+            "0x004D6E7F",
+            "0x004D6E80",
+            "0x006139B4",
+            "RenderOwnedObject::ReleasePointerList()",
+            "primaryArray",
+            "secondaryArray",
+            "elementCount",
+            "index < elementCount",
+            "primaryArray[index] != nullptr",
+            "primaryArray != nullptr",
+            "secondaryArray != nullptr",
+            "ReleaseMemory_006139B4(primaryArray[index])",
+            "No field is cleared.",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "render_owned_object_destructor_4d70f0.cpp": (
+            "0x004D70F0",
+            "0x004D714B",
+            "0x004D714C",
+            "0x004D714F",
+            "0x004D7150",
+            "0x006139B4",
+            "RenderOwnedObject::Destroy()",
+            "allocatedArrays03C",
+            "allocation != nullptr",
+            "ReleaseMemory_006139B4(allocation)",
+            "ReleasePointerList()",
+            "No field is cleared.",
             "Byte-equivalence verification is still pending.",
         ),
         "dynamic_slp_destructor_4db110.cpp": (
@@ -649,6 +699,11 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "offsetof(RenderManager, createdPen) == 0x160)",
         "offsetof(RenderManager, resource0164) == 0x164)",
         "offsetof(RenderManager, waterAnimationSlp) == 0x168)",
+        "offsetof(RenderOwnedObject, primaryArray) == 0x00)",
+        "offsetof(RenderOwnedObject, secondaryArray) == 0x04)",
+        "offsetof(RenderOwnedObject, elementCount) == 0x08)",
+        "offsetof(RenderOwnedObject, allocatedArrays03C) == 0x3C)",
+        "sizeof(RenderOwnedObject) == 0x68)",
         "offsetof(RenderManager, ownedObject018c) == 0x18c)",
         "offsetof(RenderManager, ownedObject0190) == 0x190)",
         "offsetof(RenderManager, ownedObject0194) == 0x194)",
@@ -865,11 +920,9 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "EventKind::DeleteObject",
         "EventKind::SurfaceDestroy",
         "EventKind::CleanupRenderSupport",
-        "EventKind::DestroyOwnedObject",
         "EventKind::SharedBaseCleanup",
         "Import_DeleteObject_00635034",
         "Import_VirtualFree_006350E8",
-        "DestroyOwnedObject_004D70F0",
         "GlobalStateObject",
         "kDirectSetter144Value",
         "kDirectSetter148Value",
@@ -879,8 +932,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "release378OrderProbe",
         "pre-setter value at +0x34C release",
         "cleared before +0x378 release",
+        "RenderOwnedObject pointerReleaseProbe{}",
+        "pointerReleaseProbe.ReleasePointerList()",
+        "aoe2::pc::RenderOwnedObject ownedObject018c{}",
+        "aoe2::pc::RenderOwnedObject ownedObject0190{}",
+        "aoe2::pc::RenderOwnedObject ownedObject0194{}",
         "aoe2::pc::TerrainLayer terrainLayerPrimary{}",
         "aoe2::pc::TerrainLayer terrainLayerSecondary{}",
+        "pointerReleasePrimary",
+        "pointerReleaseSecondary",
+        "ownedObject018cAllocations",
+        "ownedObject0190Allocations",
+        "ownedObject0194Allocations",
         "primaryElements",
         "primarySecondaryElements",
         "primaryAuxiliary058",

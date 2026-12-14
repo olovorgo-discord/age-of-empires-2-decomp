@@ -214,19 +214,19 @@ PC-native CTest executables and both retail-data checks.
 
 The initial scalar-destructor clean run completed with exit code 0 and executed
 1,250 Ninja build edges. Promoting `0x00421D00` increased that graph to 1,252
-edges, promoting both global-state setters increased it to 1,256 edges, and
-promoting the terrain-layer destructor increased it to 1,258 edges. Each clean
+edges, promoting both global-state setters increased it to 1,256 edges,
+promoting the terrain-layer destructor increased it to 1,258 edges, and
+promoting the owned-object teardown pair increased it to 1,262 edges. Each clean
 run passed all eight PC-native CTest cases, verified all three pinned reference
 binaries, and passed both retail-data checks.
 
 Machine-code equivalence is still pending. The promoted `Destroy` and
 `DeletingDestroy` methods use the recovered x86 `thiscall` shapes, and
-`Import_DeleteObject_00635034@4` preserves the GDI import stack. The remaining
-calls to `0x004D70F0` and `0x00560F60` are represented by address-named test
-seams with pointer arguments. They preserve behavior and call order for this
+`Import_DeleteObject_00635034@4` preserves the GDI import stack. The remaining call to `0x00560F60` is represented by an address-named test
+seam with a pointer argument. They preserve behavior and call order for this
 slice, but they do not yet reproduce the original register-passed `thiscall`
-machine code at each helper call. The methods at `0x00421D00`,
-`0x00422FC0`, `0x00576B60`, and `0x00576B70` are now reconstructed directly
-and no longer use pointer-argument seams.
+machine code at each helper call. The methods at `0x00421D00`, `0x00422FC0`, `0x004D6E30`, `0x004D70F0`,
+`0x00576B60`, and `0x00576B70` are now reconstructed directly and no longer use
+pointer-argument seams.
 Reconstructing the remaining helpers and eliminating their seams is the next
 cleanup step.

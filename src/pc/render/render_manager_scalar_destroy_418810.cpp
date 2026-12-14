@@ -32,10 +32,8 @@ extern "C" void ReleaseMemory_006139B4(void *pointer);
 // KERNEL32.DeleteObject import slot at 0x00635034.
 extern "C" std::int32_t PC_WINAPI Import_DeleteObject_00635034(void *object);
 
-// Unresolved helper targets at 0x004D70F0 and 0x00560F60. The terrain-layer
-// destructor at 0x00422FC0 is reconstructed as TerrainLayer::Destroy().
-extern "C" void DestroyOwnedObject_004D70F0(void *self);
-
+// The owned-object teardown at 0x004D70F0 and the terrain-layer destructor at
+// 0x00422FC0 are reconstructed directly. 0x00560F60 remains unresolved.
 extern "C" void InvokeSharedBaseCleanup_00560F60(RenderManager *self);
 
 // Render-data globals at 0x00683CC0 and 0x00683C80.
@@ -69,15 +67,15 @@ void RenderManager::Destroy() {
     }
 
     if (ownedObject018c != nullptr) {
-        DestroyOwnedObject_004D70F0(ownedObject018c);
+        ownedObject018c->Destroy();
         FreeMemory_006137BE(ownedObject018c);
     }
     if (ownedObject0190 != nullptr) {
-        DestroyOwnedObject_004D70F0(ownedObject0190);
+        ownedObject0190->Destroy();
         FreeMemory_006137BE(ownedObject0190);
     }
     if (ownedObject0194 != nullptr) {
-        DestroyOwnedObject_004D70F0(ownedObject0194);
+        ownedObject0194->Destroy();
         FreeMemory_006137BE(ownedObject0194);
     }
 

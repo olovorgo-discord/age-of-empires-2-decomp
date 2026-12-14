@@ -19,7 +19,6 @@ enum class EventKind : std::uint8_t {
     DeleteObject,
     SurfaceDestroy,
     CleanupRenderSupport,
-    DestroyOwnedObject,
     SharedBaseCleanup,
 };
 
@@ -131,10 +130,6 @@ extern "C" void CleanupRenderSupport_00586640(aoe2::pc::RenderSupportObject *sel
     Record(EventKind::CleanupRenderSupport, self);
 }
 
-extern "C" void DestroyOwnedObject_004D70F0(void *self) {
-    Record(EventKind::DestroyOwnedObject, self);
-}
-
 extern "C" void InvokeSharedBaseCleanup_00560F60(aoe2::pc::RenderManager *self) {
     Record(EventKind::SharedBaseCleanup, self);
 }
@@ -150,9 +145,73 @@ int main() {
     std::uint8_t renderAssetAllocationStorage = 0;
     std::uint8_t renderSupportStorage = 0;
     std::uint8_t release034cStorage = 0;
-    std::uint8_t ownedObject018cStorage = 0;
-    std::uint8_t ownedObject0190Storage = 0;
-    std::uint8_t ownedObject0194Storage = 0;
+    std::uint8_t pointerReleaseElementStorage = 0;
+    void *pointerReleasePrimary[2] = {&pointerReleaseElementStorage, nullptr};
+    void *pointerReleaseSecondary[2] = {&pointerReleaseElementStorage, nullptr};
+    aoe2::pc::RenderOwnedObject pointerReleaseProbe{};
+    pointerReleaseProbe.primaryArray = pointerReleasePrimary;
+    pointerReleaseProbe.secondaryArray = pointerReleaseSecondary;
+    pointerReleaseProbe.elementCount = 2;
+    pointerReleaseProbe.elementCapacity = 2;
+
+    std::uint8_t ownedObject018cElementStorage = 0;
+    void *ownedObject018cPrimary[2] = {&ownedObject018cElementStorage, nullptr};
+    void *ownedObject018cSecondary[2] = {&ownedObject018cElementStorage, nullptr};
+    std::uint8_t ownedObject018cAllocation0Storage = 0;
+    std::uint8_t ownedObject018cAllocation1Storage = 0;
+    std::uint8_t ownedObject018cAllocation2Storage = 0;
+    std::uint8_t ownedObject018cAllocation3Storage = 0;
+    std::uint8_t ownedObject018cAllocation4Storage = 0;
+    void *ownedObject018cAllocations[5] = {
+        &ownedObject018cAllocation0Storage, &ownedObject018cAllocation1Storage, &ownedObject018cAllocation2Storage,
+        &ownedObject018cAllocation3Storage, &ownedObject018cAllocation4Storage,
+    };
+    aoe2::pc::RenderOwnedObject ownedObject018c{};
+    ownedObject018c.primaryArray = ownedObject018cPrimary;
+    ownedObject018c.secondaryArray = ownedObject018cSecondary;
+    ownedObject018c.elementCount = 2;
+    ownedObject018c.elementCapacity = 2;
+    for (std::size_t index = 0; index < 5; ++index) {
+        ownedObject018c.allocatedArrays03C[index] = ownedObject018cAllocations[index];
+    }
+
+    std::uint8_t ownedObject0190ElementStorage = 0;
+    void *ownedObject0190Primary[2] = {&ownedObject0190ElementStorage, nullptr};
+    void *ownedObject0190Secondary[2] = {&ownedObject0190ElementStorage, nullptr};
+    std::uint8_t ownedObject0190Allocation0Storage = 0;
+    std::uint8_t ownedObject0190Allocation2Storage = 0;
+    std::uint8_t ownedObject0190Allocation4Storage = 0;
+    void *ownedObject0190Allocations[5] = {
+        &ownedObject0190Allocation0Storage, nullptr, &ownedObject0190Allocation2Storage, nullptr, &ownedObject0190Allocation4Storage,
+    };
+    aoe2::pc::RenderOwnedObject ownedObject0190{};
+    ownedObject0190.primaryArray = ownedObject0190Primary;
+    ownedObject0190.secondaryArray = ownedObject0190Secondary;
+    ownedObject0190.elementCount = -1;
+    ownedObject0190.elementCapacity = 2;
+    for (std::size_t index = 0; index < 5; ++index) {
+        ownedObject0190.allocatedArrays03C[index] = ownedObject0190Allocations[index];
+    }
+
+    std::uint8_t ownedObject0194ElementStorage = 0;
+    void *ownedObject0194Secondary[2] = {&ownedObject0194ElementStorage, nullptr};
+    std::uint8_t ownedObject0194Allocation0Storage = 0;
+    std::uint8_t ownedObject0194Allocation1Storage = 0;
+    std::uint8_t ownedObject0194Allocation2Storage = 0;
+    std::uint8_t ownedObject0194Allocation3Storage = 0;
+    std::uint8_t ownedObject0194Allocation4Storage = 0;
+    void *ownedObject0194Allocations[5] = {
+        &ownedObject0194Allocation0Storage, &ownedObject0194Allocation1Storage, &ownedObject0194Allocation2Storage,
+        &ownedObject0194Allocation3Storage, &ownedObject0194Allocation4Storage,
+    };
+    aoe2::pc::RenderOwnedObject ownedObject0194{};
+    ownedObject0194.primaryArray = nullptr;
+    ownedObject0194.secondaryArray = ownedObject0194Secondary;
+    ownedObject0194.elementCount = 0;
+    ownedObject0194.elementCapacity = 2;
+    for (std::size_t index = 0; index < 5; ++index) {
+        ownedObject0194.allocatedArrays03C[index] = ownedObject0194Allocations[index];
+    }
     std::uint8_t tileEdgeDataStorage = 0;
     std::uint8_t blockEdgeDataStorage = 0;
     std::uint8_t release02dcStorage = 0;
@@ -222,9 +281,9 @@ int main() {
     manager.createdPen = &createdPenStorage;
     manager.resource0164 = &resource0164Storage;
     manager.waterAnimationSlp = &waterAnimationSlp;
-    manager.ownedObject018c = &ownedObject018cStorage;
-    manager.ownedObject0190 = &ownedObject0190Storage;
-    manager.ownedObject0194 = &ownedObject0194Storage;
+    manager.ownedObject018c = &ownedObject018c;
+    manager.ownedObject0190 = &ownedObject0190;
+    manager.ownedObject0194 = &ownedObject0194;
     manager.tileEdgeData = &tileEdgeDataStorage;
     manager.blockEdgeData = &blockEdgeDataStorage;
     manager.edgeTransitionTable[0] = 0xAB;
@@ -267,6 +326,7 @@ int main() {
     release378OrderProbe = &release378Storage;
 
     events.clear();
+    pointerReleaseProbe.ReleasePointerList();
     manager.Destroy();
 
     Check(manager.vtablePointer == reinterpret_cast<void *>(0x00635f84), "scalar destructor restores the vtable pointer");
@@ -280,9 +340,23 @@ int main() {
     CheckSamePointer(manager.stockGdiObject, &stockGdiObjectStorage, "stock GDI object is retained");
     CheckSamePointer(manager.resource0164, &resource0164Storage, "helper result at +0x164 is retained");
     CheckSamePointer(manager.release034c, &release034cStorage, "release pointer at +0x34C is retained");
-    CheckSamePointer(manager.ownedObject018c, &ownedObject018cStorage, "owned object at +0x18C is retained");
-    CheckSamePointer(manager.ownedObject0190, &ownedObject0190Storage, "owned object at +0x190 is retained");
-    CheckSamePointer(manager.ownedObject0194, &ownedObject0194Storage, "owned object at +0x194 is retained");
+    CheckSamePointer(manager.ownedObject018c, &ownedObject018c, "owned object at +0x18C is retained");
+    CheckSamePointer(manager.ownedObject0190, &ownedObject0190, "owned object at +0x190 is retained");
+    CheckSamePointer(manager.ownedObject0194, &ownedObject0194, "owned object at +0x194 is retained");
+    CheckSamePointer(pointerReleaseProbe.primaryArray, pointerReleasePrimary, "pointer-release probe primary array at +0x00 is retained");
+    CheckSamePointer(pointerReleaseProbe.secondaryArray, pointerReleaseSecondary, "pointer-release probe secondary array at +0x04 is retained");
+    Check(pointerReleaseProbe.elementCount == 2, "pointer-release probe element count is retained");
+    CheckSamePointer(ownedObject018c.primaryArray, ownedObject018cPrimary, "owned object at +0x18C retains its primary array");
+    CheckSamePointer(ownedObject018c.secondaryArray, ownedObject018cSecondary, "owned object at +0x18C retains its secondary array");
+    Check(ownedObject018c.elementCount == 2, "owned object at +0x18C retains its positive element count");
+    CheckSamePointer(ownedObject0190.primaryArray, ownedObject0190Primary, "owned object at +0x190 retains its primary array");
+    CheckSamePointer(ownedObject0190.secondaryArray, ownedObject0190Secondary, "owned object at +0x190 retains its secondary array");
+    Check(ownedObject0190.elementCount == -1, "owned object at +0x190 retains its negative element count");
+    Check(ownedObject0190.allocatedArrays03C[1] == nullptr, "owned object at +0x190 retains its null allocation at +0x40");
+    Check(ownedObject0190.allocatedArrays03C[3] == nullptr, "owned object at +0x190 retains its null allocation at +0x48");
+    CheckSamePointer(ownedObject0194.primaryArray, nullptr, "owned object at +0x194 retains its null primary array");
+    CheckSamePointer(ownedObject0194.secondaryArray, ownedObject0194Secondary, "owned object at +0x194 retains its secondary array");
+    Check(ownedObject0194.elementCount == 0, "owned object at +0x194 retains its zero element count");
     CheckSamePointer(manager.tileEdgeData, &tileEdgeDataStorage, "tile-edge data pointer is retained");
     CheckSamePointer(manager.blockEdgeData, &blockEdgeDataStorage, "block-edge data pointer is retained");
     Check(manager.terrainField2E4 == 0x11223344, "terrain field +0x2E4 is retained");
@@ -319,6 +393,9 @@ int main() {
     Check(globalState.stateField148 == 0, "global-state field +0x148 is cleared");
 
     CheckEvents({
+        {EventKind::Release, &pointerReleaseElementStorage},
+        {EventKind::Release, pointerReleasePrimary},
+        {EventKind::Release, pointerReleaseSecondary},
         {EventKind::Release, &waterAllocationStorage},
         {EventKind::Free, &waterAnimationSlp},
         {EventKind::SurfaceDestroy, terrainSurfaceStorage},
@@ -328,12 +405,28 @@ int main() {
         {EventKind::Release, &renderAssetAllocationStorage},
         {EventKind::Free, &renderAssetSlp},
         {EventKind::Release, &release034cStorage},
-        {EventKind::DestroyOwnedObject, &ownedObject018cStorage},
-        {EventKind::Free, &ownedObject018cStorage},
-        {EventKind::DestroyOwnedObject, &ownedObject0190Storage},
-        {EventKind::Free, &ownedObject0190Storage},
-        {EventKind::DestroyOwnedObject, &ownedObject0194Storage},
-        {EventKind::Free, &ownedObject0194Storage},
+        {EventKind::Release, ownedObject018cAllocations[0]},
+        {EventKind::Release, ownedObject018cAllocations[1]},
+        {EventKind::Release, ownedObject018cAllocations[2]},
+        {EventKind::Release, ownedObject018cAllocations[3]},
+        {EventKind::Release, ownedObject018cAllocations[4]},
+        {EventKind::Release, &ownedObject018cElementStorage},
+        {EventKind::Release, ownedObject018cPrimary},
+        {EventKind::Release, ownedObject018cSecondary},
+        {EventKind::Free, &ownedObject018c},
+        {EventKind::Release, ownedObject0190Allocations[0]},
+        {EventKind::Release, ownedObject0190Allocations[2]},
+        {EventKind::Release, ownedObject0190Allocations[4]},
+        {EventKind::Release, ownedObject0190Primary},
+        {EventKind::Release, ownedObject0190Secondary},
+        {EventKind::Free, &ownedObject0190},
+        {EventKind::Release, ownedObject0194Allocations[0]},
+        {EventKind::Release, ownedObject0194Allocations[1]},
+        {EventKind::Release, ownedObject0194Allocations[2]},
+        {EventKind::Release, ownedObject0194Allocations[3]},
+        {EventKind::Release, ownedObject0194Allocations[4]},
+        {EventKind::Release, ownedObject0194Secondary},
+        {EventKind::Free, &ownedObject0194},
         {EventKind::Free, &tileEdgeDataStorage},
         {EventKind::Free, &blockEdgeDataStorage},
         {EventKind::Release, &release02dcStorage},

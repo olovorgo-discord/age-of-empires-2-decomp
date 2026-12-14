@@ -157,6 +157,29 @@ static_assert(offsetof(BlendGroup, layerRows) == 0x08);
 static_assert(offsetof(BlendGroup, activeLayers) == 0x84);
 static_assert(sizeof(BlendGroup) == 0xa4);
 
+// Layout verified from the 0x68-byte allocations in 0x0041A2B0, the constructor
+// at 0x004D7010, the pointer-list release method at 0x004D6E30, and the
+// destructor at 0x004D70F0. The middle regions remain positional.
+struct RenderOwnedObject {
+    void **primaryArray;
+    void **secondaryArray;
+    std::int32_t elementCount;
+    std::int32_t elementCapacity;
+    std::uint8_t padding010[0x3c - 0x10];
+
+    void *allocatedArrays03C[5];
+    std::uint8_t padding050[0x68 - 0x50];
+
+    void ReleasePointerList();
+    void Destroy();
+};
+
+static_assert(offsetof(RenderOwnedObject, primaryArray) == 0x00);
+static_assert(offsetof(RenderOwnedObject, secondaryArray) == 0x04);
+static_assert(offsetof(RenderOwnedObject, elementCount) == 0x08);
+static_assert(offsetof(RenderOwnedObject, allocatedArrays03C) == 0x3C);
+static_assert(sizeof(RenderOwnedObject) == 0x68);
+
 // Layout verified from 0x004187F0 and 0x00418810. The vtable slot is
 // restored explicitly because the target scalar destructor writes 0x00635F84
 // before running the destruction sequence.
@@ -180,11 +203,11 @@ struct RenderManager {
     DynamicSlp *waterAnimationSlp;
     std::uint8_t padding16c[0x18c - 0x16c];
 
-    // 0x00418810 destroys these three objects through 0x004D70F0 and then
-    // releases their storage through 0x006137BE.
-    void *ownedObject018c;
-    void *ownedObject0190;
-    void *ownedObject0194;
+    // 0x00418810 destroys these three 0x68-byte objects through 0x004D70F0
+    // and then releases their storage through 0x006137BE.
+    RenderOwnedObject *ownedObject018c;
+    RenderOwnedObject *ownedObject0190;
+    RenderOwnedObject *ownedObject0194;
     void *tileEdgeData;
     void *blockEdgeData;
     std::uint8_t padding1a0[0x1b4 - 0x1a0];
