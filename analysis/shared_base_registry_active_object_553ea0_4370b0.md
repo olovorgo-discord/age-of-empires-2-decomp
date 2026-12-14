@@ -127,16 +127,16 @@ reference004 = object;
 
 The setter now accepts `SharedBaseObject *` directly.
 
-The first native compile after deriving `InputCaptureTarget` from
-`SharedBaseObject` failed because the subtype was declared before its complete
-base class:
+The first native compile while widening the receiver type introduced an
+`InputCaptureTarget` subtype before its complete `SharedBaseObject` base:
 
 ```text
 error C2504: 'SharedBaseObject': base class undefined
 ```
 
-The subtype was moved after the complete `SharedBaseObject` definition. No
-behavior was changed by this declaration-order correction.
+The temporary subtype was then removed. The `+0x68` field is now modeled
+directly inside the complete `SharedBaseObject`, whose recovered size is
+`0xF8`. No behavior was changed by this declaration-order correction.
 
 The final focused and native gates passed:
 
@@ -165,7 +165,12 @@ Result:
 | Original callable bytes | `8B 41 04 C3` | `8B 44 24 04 89 41 04 C2 04 00` |
 
 The MSVC object bytes reproduce the two original callable sequences exactly.
-Final linked-image placement remains pending.
+A later evidence-driven widening of `SharedBaseObject` to `0xF8` bytes did not
+change those objects. The clean MSVC x86 build after that widening completed
+with 1,280 Ninja edges, 32 promoted PC-native units, 1,202 production
+reconstruction units, all eight PC-native CTest executables, all three pinned
+reference binaries, and both retail-data checks. Final linked-image placement
+remains pending.
 
 ## Relationship to reconstructed 0x00562850
 

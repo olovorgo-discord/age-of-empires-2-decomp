@@ -40,7 +40,7 @@ argument.
 The provisional public symbol is:
 
 ```text
-?ReleaseCapturedInput@InputCaptureTarget@pc@aoe2@@QAEXXZ
+?ReleaseCapturedInput@SharedBaseObject@pc@aoe2@@QAEXXZ
 ```
 
 ## Recovered dependencies and object layout
@@ -53,7 +53,7 @@ The method uses the shared-base registry object at fixed address `0x007861B8`.
 | `0x004370B0` | Replace the registry active object at `+0x04` |
 | `0x0063539C` | `USER32.ReleaseCapture` import slot |
 
-The receiver uses the provisional layout established here:
+The receiver uses the recovered `SharedBaseObject` layout:
 
 | Receiver field | Offset |
 |---|---:|
@@ -104,7 +104,7 @@ AssertionError: ('render', 'input_capture_release_562850.cpp')
 An inert translation-unit scaffold then produced the intended native link red:
 
 ```text
-?ReleaseCapturedInput@InputCaptureTarget@pc@aoe2@@QAEXXZ
+?ReleaseCapturedInput@SharedBaseObject@pc@aoe2@@QAEXXZ
 ```
 
 The first implemented source failed one source-scope token because its comment
@@ -145,7 +145,7 @@ The final MSVC COFF object contains one public `.text$mn` section.
 
 | Property | Value |
 |---|---:|
-| Public symbol | `?ReleaseCapturedInput@InputCaptureTarget@pc@aoe2@@QAEXXZ` |
+| Public symbol | `?ReleaseCapturedInput@SharedBaseObject@pc@aoe2@@QAEXXZ` |
 | `.text$mn` size | `0x31` bytes |
 | Instructions | 15 |
 | Relocations in `.text$mn` | 5 |
@@ -173,16 +173,17 @@ receiver offset `+0x68`, fixed-registry dependency, getter-before-comparison
 order, setter-before-import order, import-before-local-clear order, and the
 distinction between matching and non-matching registry objects.
 
-The latest clean MSVC x86 build after adding `0x00562850` completed with exit
-code 0. It reported 32 promoted PC-native source units, 1,202 production
+The latest clean MSVC x86 build, after widening `SharedBaseObject` to
+`0xF8` bytes and moving this method to that recovered type, completed with
+exit code 0. It reported 32 promoted PC-native source units, 1,202 production
 reconstruction translation units, and 23 recovered and PC-native test
 translation units. The graph executed 1,280 Ninja edges, passed all eight
 PC-native CTest executables, verified all three pinned reference binaries, and
-passed both retail-data checks.
+passed both retail-data checks. Moving the method did not change its `0x31`
+byte object size, five relocations, or observable behavior.
 
 ## Limits
 
-`InputCaptureTarget`, `capturedInput068`, and
-`reference004` are provisional names. The original type and member names are
+`capturedInput068` and `reference004` are provisional names. The original type and member names are
 not yet recovered. `0x00560F60` still needs promotion before this cleanup is
 integrated into the complete shared-base teardown sequence.

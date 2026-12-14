@@ -405,13 +405,13 @@ The full-map mode routine stores its argument at `RenderManager +0x338`
 and calls the full-map construction routine only when the value is nonzero.
 The active render-target getter returns the full-map surface only when the
 mode is exactly `1` and the surface is non-null. Otherwise it returns the
-primary render target at `RenderManager +0x20`.
+primary render target at `SharedBaseObject +0x20`.
 
 The full-map construction routine allocates a `0x208`-byte graphic-surface
 object through `0x006137B0`, constructs it through `0x005A2250`, stores it at
 `RenderManager + 0x33C`, and initializes it through `0x005A24D0` using the
-render target at `+0x20` and dimension fields `+0x18` and `+0x1C` of the object
-referenced from `+0x340`.
+render target at `SharedBaseObject +0x20` and dimension fields `+0x18` and
+`+0x1C` of the object referenced from `+0x340`.
 
 The two release routines destroy a `GraphicSurface` through `0x005A2390`, free
 its storage through `0x006137BE`, and null their owning fields. The full-map

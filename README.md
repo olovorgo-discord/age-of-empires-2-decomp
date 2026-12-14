@@ -45,9 +45,11 @@ indexed frame cleanup, and `0x004DC160` releases one indexed frame and its two
 resources.
 
 The shared-base getter at `0x00438F30` reproduces its four-byte callable
-exactly. Its caller family also establishes a common `SharedBaseObject`
-prefix with geometry at `+0x0C`, `+0x10`, `+0x14`, and `+0x18`, plus a
-16-bit name pointer at `+0x1C`. The global-state setters are `0x00576B60` and
+exactly. Its caller family also establishes a `0xF8`-byte `SharedBaseObject`
+prefix with geometry at `+0x0C`, `+0x10`, `+0x14`, and `+0x18`, a 16-bit
+name pointer at `+0x1C`, a primary render target at `+0x20`, a linked-object
+owner at `+0x40`, captured-input state at `+0x68`, and a GDI object at
+`+0x8C`. The global-state setters are `0x00576B60` and
 `0x00576B70`. Their
 COFF objects reproduce the original 13-byte callable sequences exactly, and
 final linked-image placement remains pending.

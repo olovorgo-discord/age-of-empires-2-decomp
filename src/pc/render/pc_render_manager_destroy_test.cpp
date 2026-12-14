@@ -57,7 +57,7 @@ constexpr std::uint32_t kInitialGlobalState148 = 0xD4C3B2A1;
 
 void *release034cOrderProbe = nullptr;
 void *release378OrderProbe = nullptr;
-aoe2::pc::InputCaptureTarget *releaseCaptureTargetProbe = nullptr;
+aoe2::pc::SharedBaseObject *releaseCaptureTargetProbe = nullptr;
 aoe2::pc::SharedBaseRegistry *releaseCaptureManagerProbe = nullptr;
 std::uint32_t releaseCaptureCallCount = 0;
 aoe2::pc::SharedBaseRegistry *removeReleaseRegistry = nullptr;
@@ -187,8 +187,8 @@ int main() {
 
     std::uint8_t capturedInputAStorage = 0;
     std::uint8_t capturedInputBStorage = 0;
-    aoe2::pc::InputCaptureTarget inputCaptureTarget{};
-    aoe2::pc::InputCaptureTarget otherInputCaptureTarget{};
+    aoe2::pc::SharedBaseObject inputCaptureTarget{};
+    aoe2::pc::SharedBaseObject otherInputCaptureTarget{};
     releaseCaptureTargetProbe = &inputCaptureTarget;
     releaseCaptureManagerProbe = &SharedBaseRegistry_007861B8;
     inputCaptureTarget.ReleaseCapturedInput();

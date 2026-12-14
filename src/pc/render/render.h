@@ -180,6 +180,9 @@ static_assert(offsetof(RenderOwnedObject, elementCount) == 0x08);
 static_assert(offsetof(RenderOwnedObject, allocatedArrays03C) == 0x3C);
 static_assert(sizeof(RenderOwnedObject) == 0x68);
 
+struct DoublyLinkedObjectList;
+struct DoublyLinkedObjectNode;
+
 // Common base shared by the objects that call 0x00438F30 and receive
 // 0x00560F60. The geometry fields are verified by 0x005611E0: +0x0C is left,
 // +0x10 is top, +0x14 is width, and +0x18 is height. 0x00560600 compares the
@@ -193,8 +196,27 @@ struct SharedBaseObject {
     std::int32_t width;
     std::int32_t height;
     const char16_t *sharedBaseName;
+    const void *primaryRenderTarget;
+    std::uint8_t padding024[0x34 - 0x24];
+
+    void *field034;
+    std::uint32_t field038;
+    void *field03C;
+    DoublyLinkedObjectList *linkedObjectList040;
+    std::uint8_t padding044[0x54 - 0x44];
+
+    DoublyLinkedObjectNode *linkedObjectNode054;
+    void *field058;
+    std::uint8_t padding05c[0x68 - 0x5c];
+
+    void *capturedInput068;
+    std::uint8_t padding06c[0x8c - 0x6c];
+
+    void *gdiObject08C;
+    std::uint8_t padding090[0xf8 - 0x90];
 
     const char16_t *GetSharedBaseName() const;
+    void ReleaseCapturedInput();
 };
 
 static_assert(offsetof(SharedBaseObject, vtablePointer) == 0x00);
@@ -203,19 +225,16 @@ static_assert(offsetof(SharedBaseObject, top) == 0x10);
 static_assert(offsetof(SharedBaseObject, width) == 0x14);
 static_assert(offsetof(SharedBaseObject, height) == 0x18);
 static_assert(offsetof(SharedBaseObject, sharedBaseName) == 0x1C);
-static_assert(sizeof(SharedBaseObject) == 0x20);
-
-// Receiver layout used by 0x00562850. The field at +0x68 is non-null while
-// the shared-base object participates in captured input.
-struct InputCaptureTarget : SharedBaseObject {
-    std::uint8_t padding020[0x68 - sizeof(SharedBaseObject)];
-    void *capturedInput068;
-
-    void ReleaseCapturedInput();
-};
-
-static_assert(offsetof(InputCaptureTarget, capturedInput068) == 0x68);
-static_assert(sizeof(InputCaptureTarget) == 0x6C);
+static_assert(offsetof(SharedBaseObject, primaryRenderTarget) == 0x20);
+static_assert(offsetof(SharedBaseObject, field034) == 0x34);
+static_assert(offsetof(SharedBaseObject, field038) == 0x38);
+static_assert(offsetof(SharedBaseObject, field03C) == 0x3C);
+static_assert(offsetof(SharedBaseObject, linkedObjectList040) == 0x40);
+static_assert(offsetof(SharedBaseObject, linkedObjectNode054) == 0x54);
+static_assert(offsetof(SharedBaseObject, field058) == 0x58);
+static_assert(offsetof(SharedBaseObject, capturedInput068) == 0x68);
+static_assert(offsetof(SharedBaseObject, gdiObject08C) == 0x8C);
+static_assert(sizeof(SharedBaseObject) == 0xF8);
 
 // Circular list node used by the shared-base registry searches. 0x00560600
 // reads the referenced object from +0x00 and walks +0x04 and +0x08.
@@ -277,7 +296,8 @@ static_assert(sizeof(DoublyLinkedObjectNode) == 0x0C);
 // Owner layout used by 0x00561180. It keeps an object reference at +0x3C, a
 // first-node pointer at +0x58, and a last-node pointer at +0x5C.
 struct DoublyLinkedObjectList {
-    std::uint8_t prefix000[0x3C];
+    void **vtablePointer;
+    std::uint8_t padding004[0x3C - 0x04];
     void *objectReference03C;
     std::uint8_t padding040[0x58 - 0x40];
     DoublyLinkedObjectNode *first058;
@@ -286,6 +306,7 @@ struct DoublyLinkedObjectList {
     void DetachNode(DoublyLinkedObjectNode *node);
 };
 
+static_assert(offsetof(DoublyLinkedObjectList, vtablePointer) == 0x00);
 static_assert(offsetof(DoublyLinkedObjectList, objectReference03C) == 0x3C);
 static_assert(offsetof(DoublyLinkedObjectList, first058) == 0x58);
 static_assert(offsetof(DoublyLinkedObjectList, last05C) == 0x5C);
@@ -295,9 +316,7 @@ static_assert(sizeof(DoublyLinkedObjectList) == 0x60);
 // restored explicitly because the target scalar destructor writes 0x00635F84
 // before running the destruction sequence.
 struct RenderManager : SharedBaseObject {
-    const void *primaryRenderTarget;
-
-    std::uint8_t padding024[0x110 - 0x24];
+    std::uint8_t padding0F8[0x110 - sizeof(SharedBaseObject)];
     RenderSupportObject *renderSupportObject;
     std::uint8_t padding114[0x15c - 0x114];
 

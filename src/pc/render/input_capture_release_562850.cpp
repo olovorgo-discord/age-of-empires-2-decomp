@@ -22,7 +22,7 @@ extern "C" SharedBaseRegistry SharedBaseRegistry_007861B8;
 
 extern "C" std::int32_t PC_WINAPI Import_ReleaseCapture_0063539C();
 
-void InputCaptureTarget::ReleaseCapturedInput() {
+void SharedBaseObject::ReleaseCapturedInput() {
     if (capturedInput068 == nullptr) {
         return;
     }

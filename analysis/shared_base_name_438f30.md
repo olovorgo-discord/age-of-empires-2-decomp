@@ -25,13 +25,30 @@ The constructor at `0x005611E0` and its caller `0x0041A2B0` establish a common
 | Width or horizontal extent | `+0x14` | Stores argument 2; argument 1 plus this value minus one forms the opposite edge |
 | Height or vertical extent | `+0x18` | Stores argument 4; argument 3 plus this value minus one forms the opposite edge |
 | 16-bit name pointer | `+0x1C` | Returned by `0x00438F30`; compared in two-byte units |
-| Prefix size | `0x20` | `0x0041A2B0` and other derived objects add fields after it |
+| Primary render target | `+0x20` | Consumed by the full-map and terrain-buffer construction routines |
+| Unknown field | `+0x34` | Zero-initialized by `0x00560E20` |
+| Mode or enum field | `+0x38` | `0x00560E20` stores `2` |
+| Unknown field | `+0x3C` | Zero-initialized by `0x00560E20` |
+| Linked-object owner | `+0x40` | `0x00560F60` loads it into `ECX` before calling `0x00561180` and its vtable slot `+0x20` |
+| Linked-object node | `+0x54` | `0x00560F60` loads it into `EAX` before detachment and release |
+| Unknown field | `+0x58` | `0x00560F60` unconditionally clears this field |
+| Captured-input participation field | `+0x68` | Tested and cleared by `0x00562850` |
+| GDI object | `+0x8C` | Passed to the `USER32.DeleteObject` import at `0x0063539C` only when non-null |
+| Prefix size | `0xF8` | `0x00560E20` initializes through byte `+0xF6`, and four-byte alignment pads the object to `0xF8` |
 
 The exact original field names are not known. `left`, `top`, `width`, and
 `height` describe the argument pairing verified in `0x005611E0`; the derived
 bounds are formed as `left + width - 1` and `top + height - 1`.
 `0x0041A470` independently consumes the values at `+0x14` and `+0x18` as the
 terrain width and height.
+
+The default-construction block at `0x00560E20` initializes fields from `+0x04`
+through `+0xF6`, writes the vtable at `+0x00`, stores `2` at `+0x38`, stores
+one at `+0x6C`, `+0x7C`, `+0x80`, and `+0x88`, stores `0xFA` at `+0xC0`, and
+stores `-1` at `+0xE8` and `+0xEC`. The highest initialized byte is `+0xF6`;
+natural four-byte object alignment therefore produces a `0xF8`-byte prefix.
+`RenderManager` inherits this prefix and begins its derived fields after it,
+while the recovered `renderSupportObject` remains at `+0x110`.
 
 The name at `+0x1C` is not an eight-bit C string. Registry search `0x00560600`
 compares the value returned by `0x00438F30` two bytes at a time and treats any
@@ -132,16 +149,19 @@ those bytes or its const `thiscall` ABI. The corrected public symbol is:
 
 The first compile attempt after widening the name type rejected a mechanically
 split `u "shared-base-name"` literal. The valid `u"shared-base-name"` spelling
-was restored. The subsequent clean MSVC x86 build completed with 1,264 Ninja
-edges, 24 promoted PC-native units, 1,194 production reconstruction units, all
-eight PC-native CTest executables, both retail-data checks, and all three
-pinned reference-binary digests.
+was restored.
+
+The latest clean MSVC x86 build, after widening the recovered prefix to
+`0xF8` bytes, completed with 1,280 Ninja edges, 32 promoted PC-native units,
+1,202 production reconstruction units, all eight PC-native CTest executables,
+both retail-data checks, and all three pinned reference-binary digests.
 
 ## Limits
 
 Final linked-image placement and target-linker verification remain pending.
-`0x00560F60` and the supporting registry, linked-node, capture, and
-notification methods remain future reconstruction targets. The
+`0x00560F60` itself remains a future reconstruction target. The supporting
+registry, linked-node, capture, and notification methods are promoted source
+slices. The
 `SharedBaseObject` name and field names are reconstruction-level names derived
 from machine code and call-site behavior, while the original image has no
 recovered RTTI type name.
