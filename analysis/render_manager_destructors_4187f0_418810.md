@@ -216,7 +216,8 @@ The initial scalar-destructor clean run completed with exit code 0 and executed
 1,250 Ninja build edges. Promoting `0x00421D00` increased that graph to 1,252
 edges, promoting both global-state setters increased it to 1,256 edges,
 promoting the terrain-layer destructor increased it to 1,258 edges, and
-promoting the owned-object teardown pair increased it to 1,262 edges. Each clean
+promoting the owned-object teardown pair increased it to 1,262 edges, and
+promoting the shared-base name getter increased it to 1,264 edges. Each clean
 run passed all eight PC-native CTest cases, verified all three pinned reference
 binaries, and passed both retail-data checks.
 

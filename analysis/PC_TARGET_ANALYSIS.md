@@ -70,16 +70,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. The clean Ninja graph executed 1,262 build edges. It
-compiled 1,193 production reconstruction translation units and 23 recovered
+for x86 and CMake 4.2.3. The clean Ninja graph executed 1,264 build edges. It
+compiled 1,194 production reconstruction translation units and 23 recovered
 and PC-native test translation units. The 23 test units comprise 14 recovered
 native tests and nine modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All twenty-three promoted source units are 32-bit x86 reconstruction slices.
-Nineteen render routines use `thiscall`, and sixteen of those have no stack
+All twenty-four promoted source units are 32-bit x86 reconstruction slices.
+Twenty render routines use `thiscall`, and seventeen of those have no stack
 arguments. The reconstructed `GraphicSurface` type is modeled as `0x208`
 bytes. The three one-stack-argument render methods are `0x004187F0`,
 `0x00419E40`, and `0x004DC160`. The two global-state setters at `0x00576B60`
@@ -109,6 +109,7 @@ remains pending.
 | `0x0041A470` to `0x0041A67B` | 524 bytes | Construct, resize, and rebuild the terrain buffer and its two layers | `src/pc/render/terrain_buffer_41a470.cpp` |
 | `0x00421D00` to `0x00421D33` | 128 bytes including the symbol grouping through `0x00421D80` | Drain and clear the singly linked node chain at `RenderManager +0x374` | `src/pc/render/node_chain_cleanup_421d00.cpp` |
 | `0x00422FC0` to `0x00423048` | 144 bytes including seven trailing NOP bytes through `0x00423050` | Release every non-null primary element, then release each non-null element and auxiliary array | `src/pc/render/terrain_layer_destructor_422fc0.cpp` |
+| `0x00438F30` to `0x00438F33` | 16 bytes including twelve trailing NOP bytes through `0x00438F40` | Return the shared-base lookup key at `+0x1C` | `src/pc/render/shared_base_name_438f30.cpp` |
 | `0x004D6E30` to `0x004D6E79` | 80 bytes including seven trailing NOP bytes through `0x004D6E80` | Release every non-null primary element, then release the primary and secondary arrays when non-null | `src/pc/render/render_owned_object_pointer_release_4d6e30.cpp` |
 | `0x004D70F0` to `0x004D714B` | 96 bytes including four trailing NOP bytes through `0x004D7150` | Release five owned arrays, then invoke the pointer-list release method | `src/pc/render/render_owned_object_destructor_4d70f0.cpp` |
 | `0x00543950` to `0x00543970` | 304 bytes including the inventory grouping through `0x00543A00` | Validate an address and signed size, then call `VirtualFree` with `MEM_DECOMMIT` | `src/pc/memory/virtual_memory_decommit_543950.cpp` |
@@ -474,10 +475,10 @@ CTest registers this executable as `aoe2_pc_render_manager_destroy_tests`.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,216 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,193 |
+| Selected high-level C++ sources | 1,218 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,194 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 23 |
+| Promoted PC-native production source units | 24 |
 | Modern PC-native behavior test units | 9 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |

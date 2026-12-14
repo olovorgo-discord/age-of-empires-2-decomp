@@ -1,0 +1,14 @@
+00438F30 8b411c           mov eax, dword ptr [ecx + 0x1c]
+00438F33 c3               ret
+00438F34 90               nop
+00438F35 90               nop
+00438F36 90               nop
+00438F37 90               nop
+00438F38 90               nop
+00438F39 90               nop
+00438F3A 90               nop
+00438F3B 90               nop
+00438F3C 90               nop
+00438F3D 90               nop
+00438F3E 90               nop
+00438F3F 90               nop

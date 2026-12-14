@@ -198,6 +198,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             40,
         ),
         (
+            "shared_base_name_438f30_disassembly.txt",
+            0x00438F30,
+            0x00438F40,
+            "73A9D9F6200E41975C4A518EDED1B1A7B3B3E14046665B5C8C32FC13E2A14A6B",
+            14,
+        ),
+        (
             "global_state_setter_576b60_disassembly.txt",
             0x00576B60,
             0x00576B70,
@@ -244,10 +251,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,193 production reconstruction translation units" in normalized_analysis
-    assert "1,216" in normalized_analysis
+    assert "1,194 production reconstruction translation units" in normalized_analysis
+    assert "1,218" in normalized_analysis
     assert "23 test units comprise" in normalized_analysis
-    assert "All twenty-three promoted source units" in normalized_analysis
+    assert "All twenty-four promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -392,6 +399,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "auxiliaryArray06C",
             "ReleaseMemory_006139B4(primaryArray[index])",
             "Byte-equivalence verification is still pending.",
+        ),
+        "shared_base_name_438f30.cpp": (
+            "0x00438F30",
+            "0x00438F33",
+            "0x00438F34",
+            "0x00438F3F",
+            "0x00438F40",
+            "RenderManager::GetSharedBaseName()",
+            "sharedBaseName",
+            "return sharedBaseName;",
+            "8B 41 1C C3",
+            "Final linked-image placement remains pending.",
         ),
         "render_owned_object_pointer_release_4d6e30.cpp": (
             "0x004D6E30",
@@ -641,9 +660,16 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             normalized_source = " ".join(source.split())
             for token in required_tokens:
                 assert token in source, (group_name, filename, token)
-            assert (
-                "Byte-equivalence verification is still pending" in normalized_source
-            ), (group_name, filename)
+            if "8B 41 1C C3" in normalized_source:
+                assert (
+                    "Final linked-image placement remains pending."
+                    in normalized_source
+                ), (group_name, filename)
+            else:
+                assert (
+                    "Byte-equivalence verification is still pending"
+                    in normalized_source
+                ), (group_name, filename)
 
     abi_header_path = memory_root / "win32_abi.h"
     assert abi_header_path.is_file()
@@ -699,6 +725,8 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "offsetof(RenderManager, createdPen) == 0x160)",
         "offsetof(RenderManager, resource0164) == 0x164)",
         "offsetof(RenderManager, waterAnimationSlp) == 0x168)",
+        "offsetof(RenderManager, sharedBaseName) == 0x1C)",
+        "GetSharedBaseName() const",
         "offsetof(RenderOwnedObject, primaryArray) == 0x00)",
         "offsetof(RenderOwnedObject, secondaryArray) == 0x04)",
         "offsetof(RenderOwnedObject, elementCount) == 0x08)",
@@ -932,6 +960,9 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "release378OrderProbe",
         "pre-setter value at +0x34C release",
         "cleared before +0x378 release",
+        "sharedBaseNameStorage",
+        "\"shared-base-name\"",
+        "GetSharedBaseName()",
         "RenderOwnedObject pointerReleaseProbe{}",
         "pointerReleaseProbe.ReleasePointerList()",
         "aoe2::pc::RenderOwnedObject ownedObject018c{}",

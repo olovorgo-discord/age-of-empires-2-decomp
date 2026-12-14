@@ -188,7 +188,7 @@ struct RenderManager {
     std::uint8_t padding004[0x14 - 0x04];
     std::uint32_t terrainWidth;
     std::uint32_t terrainHeight;
-    std::uint8_t padding1c[0x20 - 0x1c];
+    const char *sharedBaseName;
     const void *primaryRenderTarget;
 
     std::uint8_t padding024[0x110 - 0x24];
@@ -263,6 +263,7 @@ struct RenderManager {
     void Destroy();
     RenderManager *DeletingDestroy(std::uint32_t flags);
     void DrainAndClearNodeChain();
+    const char *GetSharedBaseName() const;
 
     void SetFullMapMode(std::uint32_t mode);
     const void *GetActiveRenderTarget() const;
@@ -279,6 +280,7 @@ struct RenderManager {
 
 static_assert(offsetof(RenderManager, vtablePointer) == 0x000);
 static_assert(offsetof(RenderManager, terrainWidth) == 0x014);
+static_assert(offsetof(RenderManager, sharedBaseName) == 0x1C);
 static_assert(offsetof(RenderManager, renderSupportObject) == 0x110);
 static_assert(offsetof(RenderManager, stockGdiObject) == 0x15c);
 static_assert(offsetof(RenderManager, createdPen) == 0x160);
