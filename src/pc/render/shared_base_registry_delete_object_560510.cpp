@@ -30,7 +30,7 @@ namespace {
 using DeletingDestroyCallback =
     void (SharedBaseObject::*)(std::uint32_t) const;
 
-static_assert(sizeof(DeletingDestroyCallback) == sizeof(void *));
+static_assert(sizeof(DeletingDestroyCallback) >= sizeof(void *));
 
 } // namespace
 
@@ -52,10 +52,13 @@ std::int32_t SharedBaseRegistry::DeleteObjectByName(const char16_t *name) {
         void *const *vtable = static_cast<void *const *>(node->object->vtablePointer);
         void *vtableEntry = vtable[0];
 
-        DeletingDestroyCallback deletingDestroy = nullptr;
-        std::memcpy(&deletingDestroy,
-                    &vtableEntry,
-                    sizeof(deletingDestroy));
+        alignas(DeletingDestroyCallback) unsigned char callbackStorage[
+            sizeof(DeletingDestroyCallback)
+        ] = {};
+        std::memcpy(callbackStorage, &vtableEntry, sizeof(vtableEntry));
+
+        DeletingDestroyCallback deletingDestroy;
+        std::memcpy(&deletingDestroy, callbackStorage, sizeof(deletingDestroy));
         (node->object->*deletingDestroy)(1);
     }
 

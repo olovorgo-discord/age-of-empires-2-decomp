@@ -19,10 +19,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,296 Ninja build edges, compiled 1,207 production reconstruction translation
+1,298 Ninja build edges, compiled 1,208 production reconstruction translation
 units, and compiled 25 test translation units. The 25 test units comprise 14
 recovered native tests and eleven modern PC-native behavior tests. The build
-promotes thirty-four PC-native render-path sources, including two global-state
+promotes thirty-five PC-native render-path sources, including two global-state
 setters, one PC-native game-world source, and two PC-native memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -31,13 +31,14 @@ method at `0x00421D00`, and its terrain-layer destructor at `0x00422FC0`.
 The shared-base registry active-object accessors are at `0x004370B0` and
 `0x00553EA0`, and input-capture cleanup is at `0x00562850`. The owned-object teardown pair is at `0x004D6E30` and
 `0x004D70F0`, the shared-base name getter is at `0x00438F30`, registry node removal is at
-`0x00560290`, registry object selection is at `0x00560320`, deleting
-registration is at `0x00560510`, registry name membership is at `0x00560570`,
-registry reference clearing is at `0x005602E0`, registry name lookup is at
-`0x00560600`, registry object lookup
-is at `0x005601E0`, the paired game-world accessors are at `0x0043E320` and
-`0x0043E370`, their `+0x1B34` accessor is at `0x0043E3C0`, doubly linked object
-detachment is at `0x00561180`, and shared-base cleanup is
+`0x00560290`. Registry object selection is at `0x00560320`, secondary
+selection refresh is at `0x00560490`, deleting registration is at
+`0x00560510`, direct object activation is at `0x005606B0`, registry name
+membership is at `0x00560570`, registry reference clearing is at
+`0x005602E0`, registry name lookup is at `0x00560600`, and registry object
+lookup is at `0x005601E0`. The paired game-world accessors are at
+`0x0043E320` and `0x0043E370`, their `+0x1B34` accessor is at `0x0043E3C0`,
+doubly linked object detachment is at `0x00561180`, and shared-base cleanup is
 at `0x00560F60`. They first install the `0x00635F84` vtable, tear down the
 `g_wtr.slp` dynamic SLP, release terrain and render data, drain owned objects
 and arrays, call both global-state setters, and invoke the shared base cleanup

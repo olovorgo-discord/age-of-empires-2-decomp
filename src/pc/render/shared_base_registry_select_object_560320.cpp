@@ -11,18 +11,13 @@
 // object-selection method at 0x005606B0, and returns one. The node count and
 // sentinel are retained.
 //
-// 0x005606B0 remains an address-named dependency. Reconstructing it requires
-// its two vtable calls, the USER32 UpdateWindow import, and the trailing
-// selector-update branch at 0x00560490.
+// 0x005606B0 is reconstructed as SelectObject. Its two vtable calls, the
+// USER32 UpdateWindow import, and the trailing selector-refresh branch at
+// 0x00560490 are handled by that method.
 //
 // Byte-equivalence verification is still pending.
 
 #include "render.h"
-
-extern "C" void SelectSharedBaseObject_005606B0(
-    aoe2::pc::SharedBaseRegistry *self,
-    aoe2::pc::SharedBaseObject *object,
-    void *postSelection);
 
 namespace aoe2::pc {
 
@@ -42,7 +37,7 @@ std::int32_t SharedBaseRegistry::SelectObjectByName(
     reference00C = nullptr;
     reference008 = nullptr;
 
-    SelectSharedBaseObject_005606B0(this, node->object, postSelection);
+    SelectObject(node->object, postSelection);
     return 1;
 }
 

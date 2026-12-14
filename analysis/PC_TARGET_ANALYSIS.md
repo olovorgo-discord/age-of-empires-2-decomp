@@ -70,17 +70,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026 MSVC 14.50
-for x86 and CMake 4.2.3. The clean Ninja graph executed 1,296 build edges. It
-compiled 1,207 production reconstruction translation units and 25 recovered
+for x86 and CMake 4.2.3. The clean Ninja graph executed 1,298 build edges. It
+compiled 1,208 production reconstruction translation units and 25 recovered
 and PC-native test translation units. The 25 test units comprise 14 recovered
 native tests and eleven modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All thirty-seven promoted source units are 32-bit x86 reconstruction slices.
-Thirty-four render-path sources use `thiscall`, including the two global-state
-setters. Nineteen of those thirty-four use plain `RET` with no stack argument. The reconstructed `GraphicSurface` type is
+All thirty-eight promoted source units are 32-bit x86 reconstruction slices.
+Thirty-five render-path sources use `thiscall`, including the two global-state
+setters. Nineteen of those thirty-five use plain `RET` with no stack argument. The reconstructed `GraphicSurface` type is
 modeled as `0x208` bytes. The fourteen `RET 4` render methods are `0x004187F0`,
 `0x00419E40`, `0x004370B0`, `0x004DB010`, `0x004DC160`, `0x00560290`,
 `0x005602E0`, `0x00560510`, `0x00560570`, `0x00560600`, `0x005601E0`,
@@ -123,8 +123,10 @@ remains pending.
 | `0x00560290` to `0x005602D9` | 80 bytes including six trailing NOP bytes through `0x005602E0` | Find the first matching 16-bit name, decrement the count, unlink and release that node | `src/pc/render/shared_base_registry_remove_560290.cpp` |
 | `0x005602E0` to `0x00560314` | 64 bytes including nine trailing NOP bytes through `0x00560320` | Clear matching references at five offsets while retaining the registry sentinel and count | `src/pc/render/shared_base_registry_forget_5602e0.cpp` |
 | `0x00560320` to `0x00560364` | 80 bytes including two trailing NOP bytes through `0x00560370` | Release the old captured input, clear two registry references, and forward a named object and transition value to the selection method | `src/pc/render/shared_base_registry_select_object_560320.cpp` |
+| `0x00560490` to `0x005604BB` | 48 bytes including four trailing NOP bytes through `0x005604C0` | Copy the selected object to +0x0C while retaining the prior object at selected object +0x08 | `src/pc/render/shared_base_registry_select_object_5606b0.cpp` |
 | `0x00560510` to `0x00560569` | 96 bytes including four trailing NOP bytes through `0x00560570` | Decrement, unlink, invoke the referenced object's deleting destructor with flags one, and release the node | `src/pc/render/shared_base_registry_delete_object_560510.cpp` |
 | `0x00560570` to `0x0056059A` | 48 bytes including five trailing NOP bytes through `0x005605A0` | Query an object by its 16-bit name and return one when the registry contains a matching node | `src/pc/render/shared_base_registry_contains_560570.cpp` |
+| `0x005606B0` to `0x0056070A` | 96 bytes including three trailing NOP bytes through `0x00560710` | Store the old selected object at new object +0x04, deactivate and activate vtable slot +0xD0, notify slot +0x20, call USER32 UpdateWindow, and optionally refresh the secondary selection | `src/pc/render/shared_base_registry_select_object_5606b0.cpp` |
 | `0x00560600` to `0x005606A3` | 176 bytes including the 9-byte internal null-result branch and three trailing NOP bytes through `0x005606B0` | Walk the circular shared-base registry and return the first node whose 16-bit name matches | `src/pc/render/shared_base_registry_find_560600.cpp` |
 | `0x00561180` to `0x005611D8` | 96 bytes including seven trailing NOP bytes through `0x005611E0` | Detach a nullable-terminator doubly linked node and repair the owner head, tail, neighbors, and object reference | `src/pc/render/doubly_linked_object_detach_561180.cpp` |
 | `0x00560F60` to `0x00561004` | 176 bytes including eleven trailing NOP bytes through `0x00561010` | Install the shared-base vtable, release captured input, remove and clear registry membership, detach a linked node, delete a GDI object, notify the owner, and release the name | `src/pc/render/shared_base_object_destroy_560f60.cpp` |
@@ -507,20 +509,22 @@ accessor. CTest registers this executable as
 `aoe2_pc_game_world_accessors_tests`.
 
 `src/pc/render/pc_shared_base_registry_transition_test.cpp` records the
-selection and deletion contracts. It checks misses, captured-input cleanup,
-both cleared references, forwarded receiver/object/argument values, null old
-objects, count retention, count decrement, bidirectional unlinking,
-vtable-slot-zero flags value `1`, node release, and event order. CTest
-registers this executable as `aoe2_pc_shared_base_registry_transition_tests`.
+direct selection, refresh, and deletion contracts. It checks misses,
+captured-input cleanup, cleared references, new-object and selected-registry
+fields, old and new activation state, notification argument, `UpdateWindow`
+argument, null transition behavior, the three `0x00560490` prior-object cases,
+count retention and decrement, bidirectional unlinking, vtable-slot-zero flags
+value `1`, node release, and event order. CTest registers this executable as
+`aoe2_pc_shared_base_registry_transition_tests`.
 
 ## Source corpus scope
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,232 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,207 |
+| Selected high-level C++ sources | 1,233 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,208 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 37 |
+| Promoted PC-native production source units | 38 |
 | Modern PC-native behavior test units | 11 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |

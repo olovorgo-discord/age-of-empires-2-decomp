@@ -1,6 +1,5 @@
-// Behavior test for PC shared-base registry methods 0x00560320 and
-// 0x00560510. The object-selection call at 0x005606B0 remains an explicit
-// address-named dependency until that method is reconstructed.
+// Behavior test for PC shared-base selection and deletion methods
+// 0x00560320, 0x00560490, 0x00560510, and 0x005606B0.
 
 #include "render.h"
 
@@ -17,26 +16,29 @@ using aoe2::pc::SharedBaseRegistry;
 using aoe2::pc::SharedBaseRegistryNode;
 
 enum class EventKind : std::uint8_t {
-    Select,
+    Activation,
+    Notification,
+    UpdateWindow,
     DeletingDestroy,
     ReleaseNode,
-    ReleaseCapture,
 };
 
 struct Event {
     EventKind kind;
     void *receiver;
-    SharedBaseObject *object;
-    void *postSelection;
+    void *argument;
     std::uint32_t flags;
 };
 
 std::vector<Event> events;
 std::uint32_t releaseCaptureCallCount;
 
-void Record(EventKind kind, void *receiver, SharedBaseObject *object = nullptr,
-            void *postSelection = nullptr, std::uint32_t flags = 0) {
-    events.push_back({kind, receiver, object, postSelection, flags});
+void Record(
+    EventKind kind,
+    void *receiver,
+    void *argument = nullptr,
+    std::uint32_t flags = 0) {
+    events.push_back({kind, receiver, argument, flags});
 }
 
 void Check(bool condition, const char *what) {
@@ -46,10 +48,24 @@ void Check(bool condition, const char *what) {
     }
 }
 
-void LinkCircular(SharedBaseRegistry &registry,
-                  SharedBaseRegistryNode &sentinel,
-                  std::initializer_list<SharedBaseRegistryNode *> nodes,
-                  std::initializer_list<SharedBaseObject *> objects) {
+void CheckEvent(
+    const Event &event,
+    EventKind kind,
+    void *receiver,
+    void *argument,
+    std::uint32_t flags,
+    const char *what) {
+    Check(event.kind == kind, what);
+    Check(event.receiver == receiver, what);
+    Check(event.argument == argument, what);
+    Check(event.flags == flags, what);
+}
+
+void LinkCircular(
+    SharedBaseRegistry &registry,
+    SharedBaseRegistryNode &sentinel,
+    std::initializer_list<SharedBaseRegistryNode *> nodes,
+    std::initializer_list<SharedBaseObject *> objects) {
     const auto *node = nodes.begin();
     const auto *object = objects.begin();
     registry = {};
@@ -70,34 +86,57 @@ void LinkCircular(SharedBaseRegistry &registry,
     registry.nodeCount018 = count;
 }
 
-void ResetGlobals(SharedBaseRegistry &globalRegistry) {
-    events.clear();
-    releaseCaptureCallCount = 0;
-    globalRegistry = {};
+template <typename Callback>
+void StoreCallback(void **vtable, std::size_t slotOffset, Callback callback) {
+    static_assert(sizeof(Callback) >= sizeof(void *));
+    alignas(Callback) unsigned char callbackStorage[sizeof(Callback)] = {};
+    std::memcpy(callbackStorage, &callback, sizeof(callback));
+
+    void *vtableEntry = nullptr;
+    std::memcpy(&vtableEntry, callbackStorage, sizeof(vtableEntry));
+    vtable[slotOffset / sizeof(void *)] = vtableEntry;
 }
 
 } // namespace
 
-void aoe2::pc::SharedBaseObject::SharedBaseDeletingDestroyCallback(
+void SharedBaseObject::SharedBaseDeletingDestroyCallback(
     std::uint32_t flags) const {
-    Record(EventKind::DeletingDestroy,
-           const_cast<SharedBaseObject *>(this),
-           nullptr,
-           nullptr,
-           flags);
+    Record(
+        EventKind::DeletingDestroy,
+        const_cast<SharedBaseObject *>(this),
+        nullptr,
+        flags);
 }
 
-extern "C" aoe2::pc::SharedBaseRegistry SharedBaseRegistry_007861B8 = {};
-
-extern "C" void SelectSharedBaseObject_005606B0(
-    aoe2::pc::SharedBaseRegistry *self,
-    aoe2::pc::SharedBaseObject *object,
-    void *postSelection) {
-    Record(EventKind::Select, self, object, postSelection);
+void SharedBaseObject::SharedBaseActivationCallback(
+    std::uint32_t state) const {
+    Record(
+        EventKind::Activation,
+        const_cast<SharedBaseObject *>(this),
+        nullptr,
+        state);
 }
+
+void SharedBaseObject::SharedBaseNotificationCallback(
+    std::uint32_t argument) const {
+    Record(
+        EventKind::Notification,
+        const_cast<SharedBaseObject *>(this),
+        nullptr,
+        argument);
+}
+
+extern "C" SharedBaseRegistry SharedBaseRegistry_007861B8 = {};
+extern "C" void *WindowHandle_007911D8 = nullptr;
+void *const kTestWindowHandle = reinterpret_cast<void *>(0x12345678);
 
 extern "C" void ReleaseMemory_006139B4(void *pointer) {
     Record(EventKind::ReleaseNode, pointer);
+}
+
+extern "C" std::int32_t PC_WINAPI Import_UpdateWindow_006352B4(void *window) {
+    Record(EventKind::UpdateWindow, window);
+    return 1;
 }
 
 extern "C" std::int32_t PC_WINAPI Import_ReleaseCapture_0063539C() {
@@ -106,29 +145,36 @@ extern "C" std::int32_t PC_WINAPI Import_ReleaseCapture_0063539C() {
 }
 
 int main() {
-    static_assert(offsetof(aoe2::pc::SharedBaseObject, capturedInput068) == 0x68);
-    static_assert(offsetof(aoe2::pc::SharedBaseRegistry, reference004) == 0x04);
-    static_assert(offsetof(aoe2::pc::SharedBaseRegistry, reference008) == 0x08);
-    static_assert(offsetof(aoe2::pc::SharedBaseRegistry, reference00C) == 0x0C);
-    static_assert(offsetof(aoe2::pc::SharedBaseRegistry, sentinel014) == 0x14);
-    static_assert(offsetof(aoe2::pc::SharedBaseRegistry, nodeCount018) == 0x18);
+    WindowHandle_007911D8 = kTestWindowHandle;
+    static_assert(offsetof(SharedBaseObject, vtablePointer) == 0x00);
+    static_assert(offsetof(SharedBaseObject, field004) == 0x04);
+    static_assert(offsetof(SharedBaseObject, field008) == 0x08);
+    static_assert(offsetof(SharedBaseObject, capturedInput068) == 0x68);
+    static_assert(offsetof(SharedBaseRegistry, reference004) == 0x04);
+    static_assert(offsetof(SharedBaseRegistry, reference008) == 0x08);
+    static_assert(offsetof(SharedBaseRegistry, reference00C) == 0x0C);
+    static_assert(offsetof(SharedBaseRegistry, reference010) == 0x10);
+    static_assert(offsetof(SharedBaseRegistry, sentinel014) == 0x14);
+    static_assert(offsetof(SharedBaseRegistry, nodeCount018) == 0x18);
 
-    std::initializer_list<SharedBaseRegistryNode *> noNodes{};
-    std::initializer_list<aoe2::pc::SharedBaseObject *> noObjects{};
-    aoe2::pc::SharedBaseRegistry registry{};
-    aoe2::pc::SharedBaseRegistryNode sentinel{};
-    LinkCircular(registry, sentinel, noNodes, noObjects);
+    constexpr std::size_t kSharedBaseVTableEntries = 0xD4 / sizeof(void *);
+
+    SharedBaseRegistry registry{};
+    SharedBaseRegistryNode sentinel{};
+    SharedBaseRegistryNode noNode{};
+    SharedBaseObject noObject{};
+    noObject.sharedBaseName = u"valid-miss-name";
+    LinkCircular(registry, sentinel, {&noNode}, {&noObject});
     void *postSelectionStorage = &registry;
 
-    // 0x00560320, miss case: no selected-object dependency call and no state
-    // change is made.
-    aoe2::pc::SharedBaseObject retainedCurrent{};
+    // 0x00560320, miss case: no selection event or state change occurs.
+    SharedBaseObject retainedCurrent{};
     registry.reference004 = &retainedCurrent;
     registry.reference008 = &retainedCurrent;
     registry.reference00C = &retainedCurrent;
     Check(registry.SelectObjectByName(u"missing", postSelectionStorage) == 0,
           "0x00560320 returns zero for a missing name");
-    Check(events.empty(), "0x00560320 makes no dependency call for a miss");
+    Check(events.empty(), "0x00560320 makes no calls for a miss");
     Check(registry.reference004 == &retainedCurrent,
           "0x00560320 retains +0x04 for a miss");
     Check(registry.reference008 == &retainedCurrent,
@@ -136,87 +182,177 @@ int main() {
     Check(registry.reference00C == &retainedCurrent,
           "0x00560320 retains +0x0C for a miss");
 
-    // Hit case: the existing +0x04 object releases captured input, +0x0C and
-    // +0x08 are cleared, and the looked-up object reaches 0x005606B0.
-    aoe2::pc::SharedBaseObject candidate{};
-    aoe2::pc::SharedBaseObject deletionObject{};
-    aoe2::pc::SharedBaseRegistryNode candidateNode{};
-    aoe2::pc::SharedBaseRegistryNode deletionNode{};
+    // 0x00560320 and 0x005606B0, hit case with an old object.
+    SharedBaseObject oldObject{};
+    SharedBaseObject candidate{};
+    SharedBaseObject deletionObject{};
+    SharedBaseRegistryNode candidateNode{};
+    SharedBaseRegistryNode deletionNode{};
     candidate.sharedBaseName = u"candidate-screen";
     deletionObject.sharedBaseName = u"deletion-screen";
-    LinkCircular(registry, sentinel, {&candidateNode, &deletionNode},
-                 {&candidate, &deletionObject});
+    LinkCircular(
+        registry,
+        sentinel,
+        {&candidateNode, &deletionNode},
+        {&candidate, &deletionObject});
+
+    void *oldVtable[kSharedBaseVTableEntries] = {};
+    void *candidateVtable[kSharedBaseVTableEntries] = {};
+    StoreCallback(
+        oldVtable,
+        0xD0,
+        &SharedBaseObject::SharedBaseActivationCallback);
+    StoreCallback(
+        candidateVtable,
+        0xD0,
+        &SharedBaseObject::SharedBaseActivationCallback);
+    StoreCallback(
+        candidateVtable,
+        0x20,
+        &SharedBaseObject::SharedBaseNotificationCallback);
+    oldObject.vtablePointer = oldVtable;
+    candidate.vtablePointer = candidateVtable;
 
     std::uint8_t capturedInputStorage = 0;
     retainedCurrent.capturedInput068 = &capturedInputStorage;
     SharedBaseRegistry_007861B8.reference004 = &retainedCurrent;
 
-    SharedBaseObject *reference008Value =
-        reinterpret_cast<SharedBaseObject *>(&candidateNode);
-    SharedBaseObject *reference00CValue =
-        reinterpret_cast<SharedBaseObject *>(&deletionNode);
     registry.reference004 = &retainedCurrent;
-    registry.reference008 = reference008Value;
-    registry.reference00C = reference00CValue;
+    registry.reference008 = &candidate;
+    registry.reference00C = &deletionObject;
+    registry.reference010 = &oldObject;
 
     Check(registry.SelectObjectByName(u"candidate-screen", postSelectionStorage) == 1,
           "0x00560320 returns one after selecting the named object");
     Check(retainedCurrent.capturedInput068 == nullptr,
           "0x00560320 releases captured input from the old +0x04 object");
     Check(releaseCaptureCallCount == 1,
-          "the global old object is the active object and calls ReleaseCapture");
+          "the old global active object calls ReleaseCapture once");
     Check(registry.reference008 == nullptr, "0x00560320 clears +0x08");
-    Check(registry.reference00C == nullptr, "0x00560320 clears +0x0C");
-    Check(registry.nodeCount018 == 2, "0x00560320 preserves the node count");
-    Check(events.size() == 1, "0x00560320 calls the selection dependency once");
-    if (!events.empty()) {
-        Check(events[0].kind == EventKind::Select,
-              "0x00560320 records a selection dependency event");
-        Check(events[0].receiver == &registry,
-              "0x00560320 passes the registry receiver to 0x005606B0");
-        Check(events[0].object == &candidate,
-              "0x00560320 passes the named node object to 0x005606B0");
-        Check(events[0].postSelection == postSelectionStorage,
-              "0x00560320 forwards its second argument to 0x005606B0");
+    // +0x0C is cleared before 0x00560490 copies the new object into it.
+    Check(candidate.field004 == &oldObject,
+          "0x005606B0 stores the old object at new object +0x04");
+    Check(candidate.field008 == nullptr,
+          "0x00560320 clears the prior +0x0C object before selection refresh");
+    Check(registry.reference010 == &candidate,
+          "0x005606B0 installs the new object at registry +0x10");
+    Check(registry.reference00C == &candidate,
+          "0x00560490 copies the new object to registry +0x0C");
+    Check(registry.nodeCount018 == 2,
+          "object selection preserves the registry node count");
+
+    Check(events.size() == 4,
+          "selection records old activation, new activation, notification, and update");
+    if (events.size() == 4) {
+        CheckEvent(
+            events[0],
+            EventKind::Activation,
+            &oldObject,
+            nullptr,
+            0,
+            "the old object is deactivated with state zero");
+        CheckEvent(
+            events[1],
+            EventKind::Activation,
+            &candidate,
+            nullptr,
+            1,
+            "the new object is activated with state one");
+        CheckEvent(
+            events[2],
+            EventKind::Notification,
+            &candidate,
+            nullptr,
+            2,
+            "the new object is notified with argument two");
+        CheckEvent(
+            events[3],
+            EventKind::UpdateWindow,
+            WindowHandle_007911D8,
+            nullptr,
+            0,
+            "selection calls UpdateWindow with the global window handle");
     }
 
-    // A null current object must not call into captured-input cleanup.
+    // Hit case with no old selected object and a null transition argument.
     events.clear();
-    registry.reference004 = nullptr;
-    registry.reference008 = reference008Value;
-    registry.reference00C = reference00CValue;
+    registry.reference008 = &candidate;
+    registry.reference00C = &deletionObject;
+    registry.reference010 = nullptr;
     Check(registry.SelectObjectByName(u"candidate-screen", nullptr) == 1,
-          "0x00560320 accepts a null current object");
-    Check(events.size() == 1 &&
-              events[0].kind == EventKind::Select &&
-              events[0].object == &candidate &&
-              events[0].postSelection == nullptr,
-          "0x00560320 forwards a null second argument");
+          "0x00560320 accepts a null old selected object");
+    Check(candidate.field004 == nullptr,
+          "0x005606B0 stores null at new object +0x04");
+    Check(registry.reference00C == nullptr,
+          "a null transition argument suppresses the selection refresh");
+    Check(events.size() == 3,
+          "null-old selection records new activation, notification, and update");
+    if (events.size() == 3) {
+        CheckEvent(
+            events[0],
+            EventKind::Activation,
+            &candidate,
+            nullptr,
+            1,
+            "no old object is deactivated in the null-old case");
+        CheckEvent(
+            events[1],
+            EventKind::Notification,
+            &candidate,
+            nullptr,
+            2,
+            "the null-old case notifies the new object");
+        CheckEvent(
+            events[2],
+            EventKind::UpdateWindow,
+            WindowHandle_007911D8,
+            nullptr,
+            0,
+            "the null-old case still updates the window");
+    }
+
+    // Direct coverage for 0x00560490.
+    events.clear();
+    registry.reference010 = &candidate;
+    registry.reference00C = nullptr;
+    registry.RefreshObjectSelection();
+    Check(registry.reference00C == &candidate,
+          "0x00560490 copies the selected object when +0x0C is null");
+    Check(events.empty(),
+          "0x00560490 makes no virtual or import calls for a null prior object");
+
+    registry.reference00C = &candidate;
+    registry.RefreshObjectSelection();
+    Check(registry.reference00C == &candidate,
+          "0x00560490 retains the selected object when it is already current");
+
+    registry.reference00C = &deletionObject;
+    registry.RefreshObjectSelection();
+    Check(candidate.field008 == &deletionObject,
+          "0x00560490 stores the prior object at current object +0x08");
+    Check(registry.reference00C == &candidate,
+          "0x00560490 replaces the prior object with the current object");
 
     // 0x00560510, miss cases.
+    events.clear();
     registry.nodeCount018 = 3;
     Check(registry.DeleteObjectByName(nullptr) == 0,
           "0x00560510 returns zero for a null name");
     Check(registry.nodeCount018 == 3,
           "0x00560510 does not change the count for a null name");
-    events.clear();
     Check(registry.DeleteObjectByName(u"missing") == 0,
           "0x00560510 returns zero for a missing name");
     Check(registry.nodeCount018 == 3,
           "0x00560510 does not change the count for a miss");
     Check(events.empty(), "0x00560510 makes no calls for a miss");
 
-    // Hit case: decrement first, unlink, invoke vtable slot zero with flags
-    // one, and release the node.
-    auto deletingDestroyCallback =
-        &SharedBaseObject::SharedBaseDeletingDestroyCallback;
-    static_assert(sizeof(deletingDestroyCallback) == sizeof(void *));
-    void *deletingDestroyCallbackStorage = nullptr;
-    std::memcpy(&deletingDestroyCallbackStorage,
-                &deletingDestroyCallback,
-                sizeof(deletingDestroyCallbackStorage));
-    void *vtableStorage[1] = {deletingDestroyCallbackStorage};
-    deletionObject.vtablePointer = vtableStorage;
+    // 0x00560510, hit case.
+    void *deletionVtable[1] = {};
+    StoreCallback(
+        deletionVtable,
+        0x00,
+        &SharedBaseObject::SharedBaseDeletingDestroyCallback);
+    deletionObject.vtablePointer = deletionVtable;
     events.clear();
     Check(registry.DeleteObjectByName(u"deletion-screen") == 1,
           "0x00560510 returns one after deleting the named object");
@@ -227,17 +363,26 @@ int main() {
     Check(candidateNode.previous == &sentinel,
           "0x00560510 repairs the preceding node's backward link");
     Check(events.size() == 2,
-          "0x00560510 invokes the deleting destructor and releases the node");
+          "0x00560510 invokes deleting destruction and releases the node");
     if (events.size() == 2) {
-        Check(events[0].kind == EventKind::DeletingDestroy &&
-                  events[0].receiver == &deletionObject &&
-                  events[0].flags == 1,
-              "0x00560510 invokes vtable slot zero with flags one");
-        Check(events[1].kind == EventKind::ReleaseNode &&
-                  events[1].receiver == &deletionNode,
-              "0x00560510 releases the unlinked node");
+        CheckEvent(
+            events[0],
+            EventKind::DeletingDestroy,
+            &deletionObject,
+            nullptr,
+            1,
+            "0x00560510 invokes vtable slot zero with flags one");
+        CheckEvent(
+            events[1],
+            EventKind::ReleaseNode,
+            &deletionNode,
+            nullptr,
+            0,
+            "0x00560510 releases the unlinked node");
     }
 
-    ResetGlobals(SharedBaseRegistry_007861B8);
+    events.clear();
+    releaseCaptureCallCount = 0;
+    SharedBaseRegistry_007861B8 = {};
     return 0;
 }

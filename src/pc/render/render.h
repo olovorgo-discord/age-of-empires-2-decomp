@@ -193,7 +193,8 @@ struct DoublyLinkedObjectNode;
 // +0x1C value in two-byte steps, so it is a 16-bit-code-unit name pointer.
 struct SharedBaseObject {
     void *vtablePointer;
-    std::uint8_t padding004[0x0c - 0x04];
+    SharedBaseObject *field004;
+    void *field008;
 
     std::int32_t left;
     std::int32_t top;
@@ -222,10 +223,14 @@ struct SharedBaseObject {
     const char16_t *GetSharedBaseName() const;
     void ReleaseCapturedInput();
     void SharedBaseDeletingDestroyCallback(std::uint32_t flags) const;
+    void SharedBaseActivationCallback(std::uint32_t state) const;
+    void SharedBaseNotificationCallback(std::uint32_t argument) const;
     void Destroy();
 };
 
 static_assert(offsetof(SharedBaseObject, vtablePointer) == 0x00);
+static_assert(offsetof(SharedBaseObject, field004) == 0x04);
+static_assert(offsetof(SharedBaseObject, field008) == 0x08);
 static_assert(offsetof(SharedBaseObject, left) == 0x0C);
 static_assert(offsetof(SharedBaseObject, top) == 0x10);
 static_assert(offsetof(SharedBaseObject, width) == 0x14);
@@ -275,6 +280,8 @@ struct SharedBaseRegistry {
     std::int32_t ContainsObject(const SharedBaseObject *object) const;
     std::int32_t RemoveNodeByName(const char16_t *name);
     std::int32_t SelectObjectByName(const char16_t *name, void *postSelection);
+    void SelectObject(SharedBaseObject *object, void *postSelection);
+    void RefreshObjectSelection();
     std::int32_t DeleteObjectByName(const char16_t *name);
     SharedBaseRegistryNode *FindNodeByName(const char16_t *name) const;
     SharedBaseObject *FindObjectByName(const char16_t *name) const;

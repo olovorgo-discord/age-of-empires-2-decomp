@@ -1,0 +1,25 @@
+00560490 56                 push     esi
+00560491 8bf1               mov      esi, ecx
+00560493 8b460c             mov      eax, dword ptr [esi + 0xc]
+00560496 8b4e10             mov      ecx, dword ptr [esi + 0x10]
+00560499 85c0               test     eax, eax
+0056049B 7412               je       0x5604af
+0056049D 3bc1               cmp      eax, ecx
+0056049F 7413               je       0x5604b4
+005604A1 50                 push     eax
+005604A2 e8298eedff         call     0x4392d0
+005604A7 8b4610             mov      eax, dword ptr [esi + 0x10]
+005604AA 89460c             mov      dword ptr [esi + 0xc], eax
+005604AD 5e                 pop      esi
+005604AE c3                 ret      
+005604AF 894e0c             mov      dword ptr [esi + 0xc], ecx
+005604B2 5e                 pop      esi
+005604B3 c3                 ret      
+005604B4 8b5610             mov      edx, dword ptr [esi + 0x10]
+005604B7 89560c             mov      dword ptr [esi + 0xc], edx
+005604BA 5e                 pop      esi
+005604BB c3                 ret      
+005604BC 90                 nop      
+005604BD 90                 nop      
+005604BE 90                 nop      
+005604BF 90                 nop      

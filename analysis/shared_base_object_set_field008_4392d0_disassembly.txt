@@ -1,0 +1,9 @@
+004392D0 8b442404           mov      eax, dword ptr [esp + 4]
+004392D4 894108             mov      dword ptr [ecx + 8], eax
+004392D7 c20400             ret      4
+004392DA 90                 nop      
+004392DB 90                 nop      
+004392DC 90                 nop      
+004392DD 90                 nop      
+004392DE 90                 nop      
+004392DF 90                 nop      
