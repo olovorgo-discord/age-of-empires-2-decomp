@@ -21,7 +21,7 @@ The grouping contains three distinct regions.
 | Region | Range | Size | Instructions | SHA-256 |
 |---|---|---:|---:|---|
 | Name lookup method | `0x00560600` through `0x005606A3` | 164 bytes | 72 | `4FE2EF608D1588AFE84655170A88600481FF0FDB0238748723C84C1EBD6ADF9C` |
-| Separate following method | `0x005606A4` through `0x005606AC` | 9 bytes | 6 | `B1769D93A4BD5627FCF0231E64E30FF9BED72231B4C509BDB0EE6D2C2D6DA42B` |
+| Internal null-result branch | `0x005606A4` through `0x005606AC` | 9 bytes | 6 | `B1769D93A4BD5627FCF0231E64E30FF9BED72231B4C509BDB0EE6D2C2D6DA42B` |
 | Alignment NOP bytes | `0x005606AD` through `0x005606AF` | 3 bytes | 3 | `E65CA7C06AE3E9BACD16F6D87026D2FD51447F87F8771676568AF93C6313D707` |
 
 The promoted source slice is
@@ -163,7 +163,8 @@ checks.
 
 ## Limits
 
-Machine-code equivalence is still pending. The separate method at `0x005606A4`
-has not yet been identified or reconstructed. The original registry type name and
-the meanings of the five reference slots cleared by `0x005602E0` remain future
-reconstruction targets.
+Machine-code equivalence is still pending. The region at `0x005606A4` is an
+internal null-result branch, reached only by jumps at `0x0056060C` and
+`0x0056065F`. Entering it directly would consume the return address with
+`POP EDI`. The original registry type name and the meanings of the five
+reference slots cleared by `0x005602E0` remain future reconstruction targets.

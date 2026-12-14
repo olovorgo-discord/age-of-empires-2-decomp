@@ -1,8 +1,8 @@
 // Readable 1.0c image target range 0x00560600 through 0x005606A3.
 //
-// The inventory grouping is 0x00560600 through 0x005606B0. A separate
-// 9-byte callable method occupies 0x005606A4 through 0x005606AC, and three NOP bytes at 0x005606AD
-// through 0x005606AF complete the grouping.
+// The inventory grouping is 0x00560600 through 0x005606B0. A 9-byte
+// internal null-result branch occupies 0x005606A4 through 0x005606AC,
+// and three NOP bytes at 0x005606AD through 0x005606AF complete it.
 //
 // This 32-bit const thiscall method receives one 16-bit-code-unit name pointer
 // on the stack. A null name returns a null node before walking the list. A
