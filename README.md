@@ -19,12 +19,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used MSVC 14.50 for x86 and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,313 Ninja build edges, compiled 1,211 production reconstruction translation
-units, and compiled 28 test translation units. The 28 test units comprise 14
-recovered native tests and fourteen modern PC-native behavior tests. The build
-promotes thirty-five PC-native render-path sources, including two global-state
-setters, one PC-native game-world source, two PC-native UI sources, one
-PC-native performance source, and two PC-native memory helpers.
+1,318 Ninja build edges, compiled 1,212 production reconstruction translation
+units, and compiled 29 test translation units. The 29 test units comprise 14
+recovered native tests and fifteen modern PC-native behavior tests. The build
+promotes forty-two PC-native source units, including thirty-five render-path
+sources, one AI identity source, one game-world source, two UI sources, one
+performance source, and two memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
 `0x004187F0`, its scalar destructor at `0x00418810`, its node-chain cleanup
@@ -71,6 +71,13 @@ owner at `+0x40`, captured-input state at `+0x68`, and a GDI object at
 COFF objects reproduce the original 13-byte callable sequences exactly, and
 final linked-image placement remains pending.
 
+The newest AI identity callables are `0x005F62A0`, `0x005F62B0`, and
+`0x005F6300`. The first getter returns the field at `+0x4C`. The setter stores
+that identifier, copies a `0x3F`-byte bounded name into the `+0x50` buffer, and
+falls back to the retail `"Unknown"` string for a null name. The second getter
+returns the positional field at `+0x98`. Nearby constructor, destructor, and
+logging evidence keeps the common-AI history flag distinct at `+0x9C`.
+
 The two newest memory helpers are `0x00543950` and `0x006139B4`. The first
 validates a signed size and calls `VirtualFree` with `MEM_DECOMMIT`. The second
 dispatches between the CRT small-block release path and `HeapFree`.
@@ -92,8 +99,9 @@ construction at `0x0041A470`. CTest registers `aoe2_pc_render_tests`,
 `aoe2_pc_game_world_accessors_tests`,
 `aoe2_pc_shared_base_registry_transition_tests`,
 `aoe2_pc_one_button_tech_tree_command_tests`,
-`aoe2_pc_one_button_tech_tree_state_tests`, and
-`aoe2_pc_game_session_performance_tests`. The build script also runs
+`aoe2_pc_one_button_tech_tree_state_tests`,
+`aoe2_pc_game_session_performance_tests`, and
+`aoe2_pc_ai_object_identity_tests`. The build script also runs
 `aoe2_pc_loader_retail_test` and `aoe2_pc_edge_loader_test` against the local
 retail game data.
 
@@ -151,6 +159,8 @@ the extended technology-tree state notes are in
 [`analysis/technology_tree_state_447950_5b1960.md`](analysis/technology_tree_state_447950_5b1960.md),
 the game-session performance and host-options notes are in
 [`analysis/game_session_performance_5dbbb0_5e9020.md`](analysis/game_session_performance_5dbbb0_5e9020.md),
+the AI object identity notes are in
+[`analysis/ai_object_identity_5f62a0_5f6300.md`](analysis/ai_object_identity_5f62a0_5f6300.md),
 the doubly linked object detachment notes are in
 [`analysis/doubly_linked_object_detach_561180.md`](analysis/doubly_linked_object_detach_561180.md),
 the shared-base cleanup notes are in

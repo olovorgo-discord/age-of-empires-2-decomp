@@ -135,6 +135,11 @@ configure_reconstruction_target(aoe2_generic_reconstruction)
 add_library(aoe2_pc_promoted STATIC ${PC_PROMOTED_SOURCES})
 configure_reconstruction_target(aoe2_pc_promoted)
 
+add_executable(aoe2_pc_ai_object_identity_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/ai/pc_ai_object_identity_test.cpp")
+configure_reconstruction_target(aoe2_pc_ai_object_identity_test)
+target_link_libraries(aoe2_pc_ai_object_identity_test PRIVATE aoe2_pc_promoted)
+add_test(NAME aoe2_pc_ai_object_identity_tests COMMAND aoe2_pc_ai_object_identity_test)
 add_executable(aoe2_pc_render_test
     "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/render/pc_render_test.cpp")
 configure_reconstruction_target(aoe2_pc_render_test)

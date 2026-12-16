@@ -449,6 +449,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             "1ECD422E20023130F3691B6E14D925C777F6C4431D58FA0CD0F438C80F81B03D",
             6,
         ),
+        (
+            "ai_object_identity_5f62a0_5f6300_disassembly.txt",
+            0x005F62A0,
+            0x005F6310,
+            "DC397FF1B3EA145CEAFC8381A6CBBA195FAFEF278B55BF727B3B0904EE88C9EC",
+            60,
+        ),
     )
 
     for filename, start, end, expected_hash, expected_count in cases:
@@ -482,10 +489,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,211 production reconstruction translation units" in normalized_analysis
-    assert "1,239" in normalized_analysis
-    assert "28 test units comprise" in normalized_analysis
-    assert "All forty-one promoted source units" in normalized_analysis
+    assert "1,212 production reconstruction translation units" in normalized_analysis
+    assert "1,241" in normalized_analysis
+    assert "29 test units comprise" in normalized_analysis
+    assert "All forty-two promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -495,6 +502,35 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     core_root = PROJECT_ROOT / "src" / "pc" / "core"
     ui_root = PROJECT_ROOT / "src" / "pc" / "ui"
     performance_root = PROJECT_ROOT / "src" / "pc" / "performance"
+    ai_root = PROJECT_ROOT / "src" / "pc" / "ai"
+    expected_ai_sources = {
+        "ai_object_identity_5f62a0_5f6300.cpp": (
+            "0x005F62A0",
+            "0x005F62A3",
+            "0x005F62B0",
+            "0x005F62FC",
+            "0x005F6300",
+            "0x005F6306",
+            "0x005F62A4",
+            "0x005F62AF",
+            "0x005F62FD",
+            "0x005F62FF",
+            "0x005F6307",
+            "0x005F630F",
+            "0x00614D60",
+            "0x00674424",
+            "0x4C",
+            "0x50",
+            "0x98",
+            "0x9C",
+            "0x3F",
+            "Unknown",
+            "kOwnerNameCopyLength = 0x3F",
+            "GetField98_005F6300",
+            "Byte-equivalence verification is still pending.",
+        ),
+    }
+
     expected_sources = {
         "blend_tables_419400.cpp": (
             "0x00419400",
@@ -1272,6 +1308,7 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "core": (core_root, expected_core_sources),
         "ui": (ui_root, expected_ui_sources),
         "performance": (performance_root, expected_performance_sources),
+        "ai": (ai_root, expected_ai_sources),
     }
     for group_name, (source_root, grouped_sources) in source_groups.items():
         for filename, required_tokens in grouped_sources.items():
@@ -1319,7 +1356,9 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     performance_header_path = (
         performance_root / "game_session.h"
     )
+    ai_header_path = ai_root / "ai_object_identity.h"
     assert performance_header_path.is_file()
+    assert ai_header_path.is_file()
     ui_header = ui_header_path.read_text(encoding="utf-8")
     performance_header = performance_header_path.read_text(
         encoding="utf-8"
@@ -2138,6 +2177,38 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in performance_test, token
 
+    ai_test_path = ai_root / "pc_ai_object_identity_test.cpp"
+    assert ai_test_path.is_file()
+    ai_test = ai_test_path.read_text(encoding="utf-8")
+    for token in (
+        "0x005F62A0",
+        "0x005F62B0",
+        "0x005F6300",
+        "offsetof(aoe2::pc::AIObjectIdentity, ownerId) == 0x4C",
+        "offsetof(aoe2::pc::AIObjectIdentity, ownerName) == 0x50",
+        "offsetof(aoe2::pc::AIObjectIdentity, field98) == 0x98",
+        "offsetof(aoe2::pc::AIObjectIdentity, historyLoggingEnabled) ==",
+        "0x9C",
+        "object.GetOwnerId005F62A0() == 0x12345678",
+        "object.GetField98_005F6300() == 0xABCD1234",
+        'object.SetOwnerIdAndName005F62B0(7, "Alice")',
+        "kCopiedNameBytes = 0x3F",
+        "object.ownerName[kCopiedNameBytes] == '#'",
+        "std::all_of(",
+        "object.ownerName + kCopiedNameBytes",
+        "CheckUncopiedNameTail",
+        "ownerName + (0x98 - 0x50)",
+        "leaves the complete uncopied name tail unchanged",
+        "leaves the complete tail unchanged after truncation",
+        "leaves the complete tail unchanged on the null path",
+        "object.SetOwnerIdAndName005F62B0(11, nullptr)",
+        '"Unknown"',
+        "object.ownerName[sizeof(\"Unknown\")] == 'N'",
+        "object.field98 == 0xABCD1234",
+        "object.historyLoggingEnabled == 0x0BADF00D",
+    ):
+        assert token in ai_test, token
+
     cleanup_test_path = render_root / "pc_cleanup_test.cpp"
     assert cleanup_test_path.is_file()
     cleanup_test = cleanup_test_path.read_text(encoding="utf-8")
@@ -2220,6 +2291,19 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     cmake = (PROJECT_ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
     assert re.search(r"^    pc$", cmake, re.MULTILINE) is not None
     assert "add_library(aoe2_pc_promoted STATIC ${PC_PROMOTED_SOURCES})" in cmake
+    assert "add_executable(aoe2_pc_ai_object_identity_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_ai_object_identity_test)"
+        in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_ai_object_identity_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_ai_object_identity_tests COMMAND "
+        "aoe2_pc_ai_object_identity_test)"
+    ) in cmake
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
     assert "add_test(NAME aoe2_pc_render_tests COMMAND aoe2_pc_render_test)" in cmake
@@ -2394,7 +2478,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_one_button_tech_tree_command_test'",
         "'aoe2_pc_one_button_tech_tree_state_test'",
         "'aoe2_pc_game_session_performance_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests)$",
+        "'aoe2_pc_ai_object_identity_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

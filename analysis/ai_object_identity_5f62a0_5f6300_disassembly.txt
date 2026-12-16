@@ -1,0 +1,60 @@
+005F62A0 8b414c             mov      eax, dword ptr [ecx + 0x4c]
+005F62A3 c3                 ret
+005F62A4 90                 nop
+005F62A5 90                 nop
+005F62A6 90                 nop
+005F62A7 90                 nop
+005F62A8 90                 nop
+005F62A9 90                 nop
+005F62AA 90                 nop
+005F62AB 90                 nop
+005F62AC 90                 nop
+005F62AD 90                 nop
+005F62AE 90                 nop
+005F62AF 90                 nop
+005F62B0 8b442404           mov      eax, dword ptr [esp + 4]
+005F62B4 89414c             mov      dword ptr [ecx + 0x4c], eax
+005F62B7 8b442408           mov      eax, dword ptr [esp + 8]
+005F62BB 85c0               test     eax, eax
+005F62BD 7412               je       0x5f62d1
+005F62BF 6a3f               push     0x3f
+005F62C1 83c150             add      ecx, 0x50
+005F62C4 50                 push     eax
+005F62C5 51                 push     ecx
+005F62C6 e895ea0100         call     0x614d60
+005F62CB 83c40c             add      esp, 0xc
+005F62CE c20800             ret      8
+005F62D1 56                 push     esi
+005F62D2 57                 push     edi
+005F62D3 8d5150             lea      edx, [ecx + 0x50]
+005F62D6 bf24446700         mov      edi, 0x674424
+005F62DB 83c9ff             or       ecx, 0xffffffff
+005F62DE 33c0               xor      eax, eax
+005F62E0 f2ae               repne scasb al, byte ptr es:[edi]
+005F62E2 f7d1               not      ecx
+005F62E4 2bf9               sub      edi, ecx
+005F62E6 8bc1               mov      eax, ecx
+005F62E8 8bf7               mov      esi, edi
+005F62EA 8bfa               mov      edi, edx
+005F62EC c1e902             shr      ecx, 2
+005F62EF f3a5               rep movsd dword ptr es:[edi], dword ptr [esi]
+005F62F1 8bc8               mov      ecx, eax
+005F62F3 83e103             and      ecx, 3
+005F62F6 f3a4               rep movsb byte ptr es:[edi], byte ptr [esi]
+005F62F8 5f                 pop      edi
+005F62F9 5e                 pop      esi
+005F62FA c20800             ret      8
+005F62FD 90                 nop
+005F62FE 90                 nop
+005F62FF 90                 nop
+005F6300 8b8198000000       mov      eax, dword ptr [ecx + 0x98]
+005F6306 c3                 ret
+005F6307 90                 nop
+005F6308 90                 nop
+005F6309 90                 nop
+005F630A 90                 nop
+005F630B 90                 nop
+005F630C 90                 nop
+005F630D 90                 nop
+005F630E 90                 nop
+005F630F 90                 nop
