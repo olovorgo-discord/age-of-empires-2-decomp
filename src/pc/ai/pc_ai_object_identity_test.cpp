@@ -1,4 +1,7 @@
 // Behavior test for the PC AI object family:
+//   0x005F5DF0 Strategy AI component constructor
+//   0x005F5E20 Strategy AI deleting destructor
+//   0x005F5E40 Strategy AI scalar destructor
 //   0x005F6100 embedded base constructor
 //   0x005F6160 embedded deleting destructor
 //   0x005F6180 embedded scalar destructor
@@ -14,6 +17,7 @@
 // History globals are 0x00792A3C and 0x00680A3C.
 
 #include "ai_object_identity.h"
+#include "strategy_ai.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -44,6 +48,10 @@ constexpr std::uint32_t kMainDecisionModuleTypeId = 0x3E8;
 constexpr std::uint32_t kTacticalModuleTypeId = 0x3F1;
 constexpr std::uint32_t kTradeModuleTypeId = 0x3F2;
 constexpr std::uint32_t kIgnoredConstructorArgument = 0x42424242;
+constexpr std::uint32_t kStrategyAIModuleTypeId = 0x3F0;
+constexpr std::uint32_t kStrategyAIOwnerId = 0x33;
+constexpr std::uint32_t kStrategyAIArgument008 = 0x55667788;
+constexpr char kStrategyAIName[] = "Strategy AI";
 constexpr char kBaseName[] = "Main Decision AI";
 constexpr char kOwnerName[] = "Blue Player";
 constexpr char kFormattedTime[] = "Mon Jan 01 12:34:56 2026";
@@ -52,6 +60,7 @@ constexpr char kAIHistoryOpenMode[] = "wa";
 constexpr char kAIHistoryDetailFormat[] = "P#%d %s: %s\n";
 void *kOuterAIObjectVtable = reinterpret_cast<void *>(0x00648EE4);
 void *kEmbeddedAIObjectVtable = reinterpret_cast<void *>(0x00648EE0);
+void *kStrategyAIObjectVtable = reinterpret_cast<void *>(0x00648BA0);
 void *kCorruptAIObjectVtable = reinterpret_cast<void *>(0x00BAD00);
 constexpr char kAIHistoryIdOnlyFormat[] = "P#%d\n";
 constexpr char kAIHistoryStartupFormat[] = "Common AI History File Started %s";
@@ -277,6 +286,74 @@ int main() {
     Check(object.fieldE8 == 0x32, "0x005F61B0 stores 0x32 at +0xE8");
     Check(object.fieldEC == 0, "0x005F61B0 clears +0xEC");
     CheckEvent(0, "copy-base", std::string(kBaseName) + "|" + PointerText(object.baseObject.name) + "|63");
+
+    ResetHistoryDependencies();
+    aoe2::pc::StrategyAIComponent strategy{};
+    std::fill(reinterpret_cast<char *>(&strategy), reinterpret_cast<char *>(&strategy) + sizeof(strategy), '#');
+    strategy.vtablePointer = kCorruptAIObjectVtable;
+    aoe2::pc::StrategyAIComponent *strategyResult = strategy.Construct005F5DF0(kStrategyAIOwnerId, kStrategyAIArgument008);
+    Check(strategyResult == &strategy, "0x005F5DF0 returns the Strategy AI component");
+    Check(strategy.vtablePointer == kStrategyAIObjectVtable, "0x005F5DF0 installs the Strategy AI vtable");
+    Check(strategy.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x005F5DF0 constructs the embedded object through the identity constructor");
+    Check(strategy.baseObject.moduleTypeId == kStrategyAIModuleTypeId, "0x005F5DF0 supplies the Strategy AI module-type value 0x3F0");
+    CheckPrefix(strategy.baseObject.name, kStrategyAIName, 0x3F, "0x005F5DF0 copies and zero-pads the retail Strategy AI name");
+    Check(strategy.baseObject.name[0x3F] == '#', "0x005F5DF0 leaves the final Strategy AI name byte unchanged");
+    Check(strategy.ownerId == kStrategyAIOwnerId, "0x005F5DF0 stores its first argument as the owner identifier");
+    Check(std::memcmp(strategy.ownerName, "Unknown", sizeof("Unknown")) == 0,
+          "0x005F5DF0 copies the retail Unknown owner name through the identity constructor");
+    Check(strategy.field90 == 0 && strategy.field94 == 0, "0x005F5DF0 clears the identity fields at +0x90 and +0x94");
+    Check(strategy.field98 == 0 && strategy.historyLoggingEnabled == 0, "0x005F5DF0 clears the identity fields at +0x98 and +0x9C");
+    Check(strategy.fieldA0 == 0 && strategy.fieldA4 == 0, "0x005F5DF0 clears the identity fields at +0xA0 and +0xA4");
+    Check(strategy.fieldE4 == 5 && strategy.fieldE8 == 0x32 && strategy.fieldEC == 0,
+          "0x005F5DF0 initializes the identity construction fields at +0xE4 through +0xEC");
+    CheckEvent(0, "copy-base", std::string(kStrategyAIName) + "|" + PointerText(strategy.baseObject.name) + "|63");
+
+    ResetHistoryDependencies();
+    SeedIdentity(strategy);
+    strategy.vtablePointer = kCorruptAIObjectVtable;
+    strategy.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    strategy.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    strategy.ScalarDestroy005F5E40();
+    Check(strategy.vtablePointer == kOuterAIObjectVtable,
+          "0x005F5E40 tail-jumps to the identity scalar destructor and restores the outer identity vtable");
+    Check(strategy.baseObject.vtablePointer == kEmbeddedAIObjectVtable,
+          "0x005F5E40 restores the embedded vtable after closing the shared history stream");
+    Check(CommonAIHistoryStream_00792A3C == nullptr, "0x005F5E40 clears the shared history stream");
+    Check(strategy.fieldA0 == 0, "0x005F5E40 clears the identity field at +0xA0");
+    Check(freedPointers.empty(), "0x005F5E40 performs no deallocation");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}},
+          "0x005F5E40 closes the shared history stream through the identity scalar destructor");
+
+    ResetHistoryDependencies();
+    SeedIdentity(strategy);
+    strategy.vtablePointer = kCorruptAIObjectVtable;
+    strategy.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    strategy.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::StrategyAIComponent *strategyFlagsZeroResult = strategy.DeletingDestroy005F5E20(0);
+    Check(strategyFlagsZeroResult == &strategy, "0x005F5E20 returns the Strategy AI component with flags zero");
+    Check(strategy.vtablePointer == kOuterAIObjectVtable, "0x005F5E20 ends with the restored identity outer vtable");
+    Check(freedPointers.empty(), "0x005F5E20 does not free the Strategy AI component with flags zero");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}}, "0x005F5E20 closes the stream without freeing with flags zero");
+
+    ResetHistoryDependencies();
+    SeedIdentity(strategy);
+    strategy.vtablePointer = kCorruptAIObjectVtable;
+    strategy.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    strategy.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::StrategyAIComponent *strategyFlagsOneResult = strategy.DeletingDestroy005F5E20(1);
+    Check(strategyFlagsOneResult == &strategy, "0x005F5E20 returns the Strategy AI component with flags one");
+    Check(strategy.vtablePointer == kOuterAIObjectVtable, "0x005F5E20 restores the identity outer vtable before freeing");
+    Check(freedPointers.size() == 1, "0x005F5E20 frees only the Strategy AI component when bit zero is set");
+    Check(freedPointers.at(0) == &strategy, "0x005F5E20 passes the Strategy AI component to free memory");
+    Check(events ==
+              std::vector<DependencyEvent>{
+                  {"close", "stream"},
+                  {"free", PointerText(&strategy)},
+              },
+          "0x005F5E20 closes the stream before freeing the Strategy AI component");
 
     ResetHistoryDependencies();
     SeedIdentity(object);

@@ -450,6 +450,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             6,
         ),
         (
+            "strategy_ai_component_5f5df0_5f5e4f_disassembly.txt",
+            0x005F5DF0,
+            0x005F5E50,
+            "1C72709E5EE9DABF21BFC2FBE25F7A41C6389145ECCB14746BB7EC3D95DD1FAC",
+            40,
+        ),
+        (
             "ai_object_identity_5f62a0_5f6300_disassembly.txt",
             0x005F62A0,
             0x005F6310,
@@ -514,16 +521,40 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,324 build edges" in normalized_analysis
+    assert "executed 1,326 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,215 production reconstruction translation units" in normalized_analysis
-    assert "1,244" in normalized_analysis
+    assert "1,216 production reconstruction translation units" in normalized_analysis
+    assert "1,245" in normalized_analysis
     assert "29 test units comprise" in normalized_analysis
-    assert "All forty-five promoted source units" in normalized_analysis
+    assert "All forty-six promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
+
+
+def test_pc_strategy_ai_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "strategy_ai_component_5f5df0_5f5e4f.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "96 bytes, 40 instructions",
+        "1C72709E5EE9DABF21BFC2FBE25F7A41C6389145ECCB14746BB7EC3D95DD1FAC",
+        "0x005F5DF0",
+        "0x005F5E20",
+        "0x005F5E40",
+        "0x00648BA0",
+        "0x00488487",
+        "0x0048861A",
+        "Therefore, this method's first argument becomes the Strategy AI component's owner identifier",
+        "temporary Strategy AI vtable `0x00648BA0`",
+        "The larger retail Strategy AI-derived object beginning at `+0xF0` is not modeled",
+    ):
+        assert token in normalized_analysis, token
 
 
 def test_pc_ai_object_construction_analysis_documents_evidence() -> None:
@@ -581,6 +612,33 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     performance_root = PROJECT_ROOT / "src" / "pc" / "performance"
     ai_root = PROJECT_ROOT / "src" / "pc" / "ai"
     expected_ai_sources = {
+        "strategy_ai_component_5f5df0_5f5e4f.cpp": (
+            "0x005F5DF0",
+            "0x005F5E4F",
+            "0x005F5E1A",
+            "0x005F5E1F",
+            "0x005F5E20",
+            "0x005F5E3B",
+            "0x005F5E3E",
+            "0x005F5E3F",
+            "0x005F5E40",
+            "0x005F5E46",
+            "0x005F5E4B",
+            "0x005F5E4F",
+            "0x005F61B0",
+            "0x005F6250",
+            "0x00648BA0",
+            "0x006137BE",
+            "0x00488487",
+            "0x0048861A",
+            "kStrategyAIModuleTypeId = 0x3F0",
+            '"Strategy AI"',
+            "ownerId, argument008",
+            "(deletingFlags & 1U)",
+            "AIObjectIdentity::ScalarDestroy005F6250()",
+            "larger retail derived layout beginning at +0xF0 remains pending",
+            "Byte-equivalence verification is still pending.",
+        ),
         "ai_object_construction_5f6100_5f6240.cpp": (
             "0x005F6100",
             "0x005F615F",
@@ -1515,13 +1573,25 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         performance_root / "game_session.h"
     )
     ai_header_path = ai_root / "ai_object_identity.h"
+    strategy_header_path = ai_root / "strategy_ai.h"
     assert performance_header_path.is_file()
     assert ai_header_path.is_file()
+    assert strategy_header_path.is_file()
     ui_header = ui_header_path.read_text(encoding="utf-8")
     performance_header = performance_header_path.read_text(
         encoding="utf-8"
     )
     ai_header = ai_header_path.read_text(encoding="utf-8")
+    strategy_header = strategy_header_path.read_text(encoding="utf-8")
+    for token in (
+        'struct StrategyAIComponent : AIObjectIdentity',
+        'Construct005F5DF0(std::uint32_t ownerId, std::uint32_t argument008)',
+        'DeletingDestroy005F5E20(std::uint32_t deletingFlags)',
+        'ScalarDestroy005F5E40()',
+        'sizeof(StrategyAIComponent) == sizeof(AIObjectIdentity)',
+        'larger retail Strategy AI-derived object begins at +0xF0',
+    ):
+        assert token in strategy_header, token
     for token in (
         ['using PCAIHistoryTimePoint = std::uint32_t;',
          'extern PCAIHistoryStream *CommonAIHistoryStream_00792A3C;',
@@ -2381,7 +2451,10 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert ai_test_path.is_file()
     ai_test = ai_test_path.read_text(encoding="utf-8")
     for token in (
-        ['0x005F6100',
+        ['0x005F5DF0',
+         '0x005F5E20',
+         '0x005F5E40',
+         '0x005F6100',
          '0x005F61B0',
          '0x005F6160',
          '0x005F6180',
@@ -2398,6 +2471,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
          'kTacticalModuleTypeId = 0x3F1',
          'kTradeModuleTypeId = 0x3F2',
          'kIgnoredConstructorArgument = 0x42424242',
+         'kStrategyAIModuleTypeId = 0x3F0',
+         'kStrategyAIOwnerId = 0x33',
+         'kStrategyAIArgument008 = 0x55667788',
+         'kStrategyAIName[] = "Strategy AI"',
+         'strategy.Construct005F5DF0(kStrategyAIOwnerId, kStrategyAIArgument008)',
+         'strategy.ScalarDestroy005F5E40()',
+         'strategy.DeletingDestroy005F5E20(0)',
+         'strategy.DeletingDestroy005F5E20(1)',
+         '0x005F5DF0 supplies the Strategy AI module-type value 0x3F0',
+         '0x005F5DF0 stores its first argument as the owner identifier',
+         '0x005F5E40 tail-jumps to the identity scalar destructor',
+         '0x005F5E20 closes the stream before freeing the Strategy AI component',
          'offsetof(aoe2::pc::AIObjectEmbedded, vtablePointer) == 0x000)',
          'offsetof(aoe2::pc::AIObjectEmbedded, moduleTypeId) == 0x004)',
          'offsetof(aoe2::pc::AIObjectEmbedded, name) == 0x008)',
