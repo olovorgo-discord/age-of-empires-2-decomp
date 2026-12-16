@@ -3,6 +3,7 @@
 //   0x005F6160 embedded deleting destructor
 //   0x005F6180 embedded scalar destructor
 //   0x005F6190 outer deleting destructor
+//   0x005F61B0 outer constructor
 //   0x005F6250 outer scalar destructor
 //   0x005F62A0 owner identifier getter
 //   0x005F62B0 owner identifier and name setter
@@ -39,6 +40,10 @@ namespace {
 constexpr int kMismatch = 2;
 constexpr PCAIHistoryTimePoint kCurrentTime = 0x12345678;
 constexpr std::uint32_t kOwnerId = 7;
+constexpr std::uint32_t kMainDecisionModuleTypeId = 0x3E8;
+constexpr std::uint32_t kTacticalModuleTypeId = 0x3F1;
+constexpr std::uint32_t kTradeModuleTypeId = 0x3F2;
+constexpr std::uint32_t kIgnoredConstructorArgument = 0x42424242;
 constexpr char kBaseName[] = "Main Decision AI";
 constexpr char kOwnerName[] = "Blue Player";
 constexpr char kFormattedTime[] = "Mon Jan 01 12:34:56 2026";
@@ -101,25 +106,30 @@ std::string PointerText(const void *pointer) {
     return std::to_string(reinterpret_cast<std::uintptr_t>(pointer));
 }
 
-void CheckUncopiedNameTail(const char *ownerName, std::size_t copiedLength, const char *what) {
-    const bool tailMatches = std::all_of(ownerName + copiedLength, ownerName + (0x98 - 0x50), [](char value) { return value == '#'; });
-    Check(tailMatches, what);
+void CheckUncopiedOwnerNameByte(const char *ownerName, std::size_t copiedLength, const char *what) {
+    Check(ownerName[copiedLength] == '#', what);
 }
 
 void VerifyLayoutContracts() {
     static_assert(offsetof(aoe2::pc::AIObjectEmbedded, vtablePointer) == 0x000);
-    static_assert(sizeof(aoe2::pc::AIObjectEmbedded) == 0x004);
+    static_assert(offsetof(aoe2::pc::AIObjectEmbedded, moduleTypeId) == 0x004);
+    static_assert(offsetof(aoe2::pc::AIObjectEmbedded, name) == 0x008);
+    static_assert(sizeof(aoe2::pc::AIObjectEmbedded::name) == 0x40);
+    static_assert(sizeof(aoe2::pc::AIObjectEmbedded) == 0x048);
     static_assert(offsetof(aoe2::pc::AIObjectIdentity, baseObject) == 0x004);
-    static_assert(offsetof(aoe2::pc::AIObjectIdentity, baseName008) == 0x008);
-    static_assert(offsetof(aoe2::pc::AIObjectIdentity, baseNameBuffer00C) == 0x00C);
-    static_assert(sizeof(aoe2::pc::AIObjectIdentity::baseNameBuffer00C) == 0x40);
-    static_assert(offsetof(aoe2::pc::AIObjectIdentity, ownerId) == 0x4C);
-    static_assert(offsetof(aoe2::pc::AIObjectIdentity, ownerName) == 0x50);
-    static_assert(offsetof(aoe2::pc::AIObjectIdentity, field98) == 0x98);
-    static_assert(offsetof(aoe2::pc::AIObjectIdentity, historyLoggingEnabled) == 0x9C);
-    static_assert(offsetof(aoe2::pc::AIObjectIdentity, fieldA0) == 0xA0);
-    static_assert(offsetof(aoe2::pc::AIObjectIdentity, fieldA4) == 0xA4);
-    static_assert(sizeof(aoe2::pc::AIObjectIdentity) >= 0xA8);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, ownerId) == 0x04C);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, ownerName) == 0x050);
+    static_assert(sizeof(aoe2::pc::AIObjectIdentity::ownerName) == 0x040);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, field90) == 0x090);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, field94) == 0x094);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, field98) == 0x098);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, historyLoggingEnabled) == 0x09C);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, fieldA0) == 0x0A0);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, fieldA4) == 0x0A4);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, fieldE4) == 0x0E4);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, fieldE8) == 0x0E8);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, fieldEC) == 0x0EC);
+    static_assert(sizeof(aoe2::pc::AIObjectIdentity) == 0x0F0);
 }
 
 void SeedIdentity(aoe2::pc::AIObjectIdentity &identity) {
@@ -127,10 +137,12 @@ void SeedIdentity(aoe2::pc::AIObjectIdentity &identity) {
 
     identity.vtablePointer = reinterpret_cast<void *>(0x648EE4);
     identity.baseObject.vtablePointer = reinterpret_cast<void *>(0x648EE0);
-    identity.baseName008 = kBaseName;
-    std::memcpy(identity.baseNameBuffer00C, kBaseName, sizeof(kBaseName));
+    identity.baseObject.moduleTypeId = kMainDecisionModuleTypeId;
+    std::memcpy(identity.baseObject.name, kBaseName, sizeof(kBaseName));
     identity.ownerId = kOwnerId;
     std::memcpy(identity.ownerName, kOwnerName, sizeof(kOwnerName));
+    identity.field90 = 0x11111111;
+    identity.field94 = 0x22222222;
     identity.field98 = 0xABCD1234;
     identity.historyLoggingEnabled = 0;
     identity.fieldA0 = 0xCAFEF00D;
@@ -196,6 +208,18 @@ void FreeMemory_006137BE(void *pointer) {
     Record("free", PointerText(pointer));
 }
 
+char *CopyBoundedText_00614D60(char *destination, const char *source, std::uint32_t count) {
+    Record("copy-base", std::string(source) + "|" + PointerText(destination) + "|" + std::to_string(count));
+    for (std::uint32_t index = 0; index < count; ++index) {
+        if (*source == '\0') {
+            destination[index] = '\0';
+        } else {
+            destination[index] = *source++;
+        }
+    }
+    return destination;
+}
+
 } // extern "C"
 
 int main() {
@@ -205,6 +229,54 @@ int main() {
     SeedIdentity(object);
     Check(object.GetOwnerId005F62A0() == kOwnerId, "0x005F62A0 returns the owner identifier at +0x4C");
     Check(object.GetField98_005F6300() == 0xABCD1234, "0x005F6300 returns the positional field at +0x98");
+
+    ResetHistoryDependencies();
+    aoe2::pc::AIObjectEmbedded embedded{};
+    std::fill(reinterpret_cast<char *>(&embedded), reinterpret_cast<char *>(&embedded) + sizeof(embedded), '#');
+    embedded.vtablePointer = kCorruptAIObjectVtable;
+    aoe2::pc::AIObjectEmbedded *embeddedResult = embedded.Construct005F6100("Tactical AI", kTacticalModuleTypeId);
+    Check(embeddedResult == &embedded, "0x005F6100 returns the embedded object");
+    Check(embedded.vtablePointer == kEmbeddedAIObjectVtable, "0x005F6100 installs the embedded vtable");
+    Check(embedded.moduleTypeId == kTacticalModuleTypeId, "0x005F6100 stores the module-type value at embedded +0x04");
+    CheckPrefix(embedded.name, "Tactical AI", 0x3F, "0x005F6100 copies and zero-pads 0x3F embedded-name bytes");
+    Check(embedded.name[0x3F] == '#', "0x005F6100 leaves the final embedded-name byte at +0x4B unchanged");
+    CheckEvent(0, "copy-base", std::string("Tactical AI|") + PointerText(embedded.name) + "|63");
+
+    ResetHistoryDependencies();
+    std::fill(reinterpret_cast<char *>(&embedded), reinterpret_cast<char *>(&embedded) + sizeof(embedded), '#');
+    embeddedResult = embedded.Construct005F6100(nullptr, kTradeModuleTypeId);
+    Check(embeddedResult == &embedded, "0x005F6100 returns the embedded object for a null name");
+    Check(embedded.moduleTypeId == kTradeModuleTypeId, "0x005F6100 stores the module type before testing the name");
+    Check(embedded.name[0] == '\0', "0x005F6100 writes one terminator for a null name");
+    Check(std::all_of(embedded.name + 1, embedded.name + sizeof(embedded.name), [](char value) { return value == '#'; }),
+          "0x005F6100 leaves the rest of the embedded-name buffer unchanged for a null name");
+    Check(events.empty(), "0x005F6100 does not call the bounded copier for a null name");
+
+    ResetHistoryDependencies();
+    std::fill(reinterpret_cast<char *>(&object), reinterpret_cast<char *>(&object) + sizeof(object), '#');
+    aoe2::pc::AIObjectIdentity *outerResult = object.Construct005F61B0(kBaseName, kMainDecisionModuleTypeId, kOwnerId, kIgnoredConstructorArgument);
+    Check(outerResult == &object, "0x005F61B0 returns the outer object");
+    Check(object.vtablePointer == kOuterAIObjectVtable, "0x005F61B0 installs the outer vtable");
+    Check(object.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x005F61B0 constructs the embedded object at +0x04");
+    Check(object.baseObject.moduleTypeId == kMainDecisionModuleTypeId, "0x005F61B0 stores the module-type value through the embedded constructor");
+    CheckPrefix(object.baseObject.name, kBaseName, 0x3F, "0x005F61B0 copies and zero-pads the embedded name through 0x005F6100");
+    Check(object.baseObject.name[0x3F] == '#', "0x005F61B0 leaves the final embedded-name byte unchanged");
+    Check(object.ownerId == kOwnerId, "0x005F61B0 stores the third argument at +0x4C");
+    Check(std::memcmp(object.ownerName, "Unknown", sizeof("Unknown")) == 0, "0x005F61B0 copies the retail Unknown string into +0x50");
+    Check(std::all_of(object.ownerName + sizeof("Unknown"), object.ownerName + sizeof(object.ownerName), [](char value) { return value == '#'; }),
+          "0x005F61B0 leaves the remainder of the 0x40-byte owner-name region unchanged");
+    Check(object.field90 == 0, "0x005F61B0 clears +0x90");
+    Check(object.field94 == 0, "0x005F61B0 clears +0x94");
+    Check(object.field98 == 0, "0x005F61B0 clears +0x98");
+    Check(object.historyLoggingEnabled == 0, "0x005F61B0 clears +0x9C");
+    Check(object.fieldA0 == 0, "0x005F61B0 clears +0xA0");
+    Check(object.fieldA4 == 0, "0x005F61B0 clears the separate byte at +0xA4");
+    Check(object.reserved00A5[0] == '#' && object.reserved00A5[sizeof(object.reserved00A5) - 1] == '#',
+          "0x005F61B0 preserves the reserved region from +0xA5 through +0xE3");
+    Check(object.fieldE4 == 5, "0x005F61B0 stores 5 at +0xE4");
+    Check(object.fieldE8 == 0x32, "0x005F61B0 stores 0x32 at +0xE8");
+    Check(object.fieldEC == 0, "0x005F61B0 clears +0xEC");
+    CheckEvent(0, "copy-base", std::string(kBaseName) + "|" + PointerText(object.baseObject.name) + "|63");
 
     ResetHistoryDependencies();
     SeedIdentity(object);
@@ -289,8 +361,7 @@ int main() {
     object.SetOwnerIdAndName005F62B0(7, "Alice");
     Check(object.ownerId == 7, "0x005F62B0 replaces the owner identifier");
     CheckPrefix(object.ownerName, "Alice", kCopiedNameBytes, "0x005F62B0 copies and zero-pads the first 0x3F name bytes");
-    CheckUncopiedNameTail(object.ownerName, kCopiedNameBytes, "0x005F62B0 leaves the complete uncopied name tail unchanged");
-    Check(object.ownerName[kCopiedNameBytes] == '#', "0x005F62B0 leaves name bytes from +0x3F through +0x4B untouched");
+    CheckUncopiedOwnerNameByte(object.ownerName, kCopiedNameBytes, "0x005F62B0 leaves the final owner-name byte at +0x8F unchanged");
     Check(object.field98 == 0xABCD1234, "0x005F62B0 leaves the fields at +0x98 and +0x9C unchanged");
 
     char longName[81];
@@ -299,12 +370,12 @@ int main() {
     object.SetOwnerIdAndName005F62B0(9, longName);
     Check(std::all_of(object.ownerName, object.ownerName + kCopiedNameBytes, [](char value) { return value == 'N'; }),
           "0x005F62B0 truncates a long name at 0x3F bytes");
-    CheckUncopiedNameTail(object.ownerName, kCopiedNameBytes, "0x005F62B0 leaves the complete tail unchanged after truncation");
+    CheckUncopiedOwnerNameByte(object.ownerName, kCopiedNameBytes, "0x005F62B0 leaves the final owner-name byte unchanged after truncation");
 
     object.SetOwnerIdAndName005F62B0(11, nullptr);
     CheckPrefix(object.ownerName, "Unknown", sizeof("Unknown"), "0x005F62B0 substitutes the retail Unknown string for a null name");
     Check(object.ownerName[sizeof("Unknown")] == 'N', "0x005F62B0 copies only Unknown and its terminator on the null path");
-    CheckUncopiedNameTail(object.ownerName, kCopiedNameBytes, "0x005F62B0 leaves the uncopied tail unchanged after the null fallback");
+    CheckUncopiedOwnerNameByte(object.ownerName, kCopiedNameBytes, "0x005F62B0 leaves the final owner-name byte unchanged after the null fallback");
 
     ResetHistoryDependencies();
     SeedIdentity(object);

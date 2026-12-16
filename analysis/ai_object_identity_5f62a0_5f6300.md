@@ -24,13 +24,22 @@ It contains 112 bytes, 60 instructions, and SHA-256
 Twelve NOP bytes follow the `+0x4C` getter. Three NOP bytes follow the owner
 setter. Nine NOP bytes follow the `+0x98` getter.
 
-The base constructor is retained as layout evidence. The
+The base constructor is now promoted alongside the outer constructor. The
 `0x005F6100` through `0x005F6160` grouping is preserved in
 [`ai_object_base_constructor_5f6100_5f615f_disassembly.txt`](ai_object_base_constructor_5f6100_5f615f_disassembly.txt).
 It contains 96 bytes, 43 instructions, and SHA-256
 `B889DEA88BE1DAE0335B8727A7CE668736C05A496D51A37350B53972BA1AD8A1`.
 Its callable code ends with `RET 8` at `0x005F6159`. Four NOP bytes occupy
 `0x005F615C` through `0x005F615F`.
+
+The outer constructor at `0x005F61B0` is also promoted. Its complete
+`0x005F61B0` through `0x005F6250` grouping is preserved in
+[`ai_object_outer_constructor_5f61b0_5f624f_disassembly.txt`](ai_object_outer_constructor_5f61b0_5f624f_disassembly.txt).
+It contains 160 bytes, 58 instructions, and SHA-256
+`3843DFC5A3D49EC8E96149405F8A9267D75292C90630F7D26B789CE29C0CE104`.
+The constructor, its 17 direct call sites, and the corrected object extent are
+documented in
+[`ai_object_construction_5f6100_5f624f.md`](ai_object_construction_5f6100_5f624f.md).
 
 The adjacent lifecycle grouping is also promoted. The
 `0x005F6160` through `0x005F6250` listing is preserved in
@@ -59,24 +68,32 @@ unchanged.
 `0x005F6300` returns the four-byte field at `+0x98`.
 
 The base constructor at `0x005F6100` receives the embedded object at outer
-`+0x04`. It stores its first stack argument at embedded `+0x04`, which is
-outer `+0x08`. It then copies up to `0x3F` source bytes into embedded `+0x08`,
-which is outer `+0x0C`. A null source uses the empty string at `0x00683CE8`.
-This establishes a separate base-name pointer and base-name buffer ahead of
-the owner identifier.
+`+0x04`. Its second stack argument is stored at embedded `+0x04`, which is
+outer `+0x08`; the 17 direct outer-constructor calls identify that value as a
+module-type value paired with names such as `"Main Decision AI"` and
+`"Trade AI"`. Its first stack argument is copied through `0x00614D60` with
+count `0x3F` into embedded `+0x08`, which is outer `+0x0C`. A null source uses
+the empty string at `0x00683CE8`. This establishes a `0x48`-byte embedded
+object, including a `0x40`-byte name region.
 
 | Object field | Offset | Evidence |
 |---|---:|---|
 | Outer vtable | `+0x00` | Installed by `0x005F61B0` at `0x00648EE4` |
-| Embedded base vtable | `+0x04` | Installed by `0x005F6100` at `0x00648EE0` |
-| Base-name pointer | `+0x08` | Stored by `0x005F6100` |
-| Base-name buffer | `+0x0C` to `+0x4B` | `0x3F`-byte copy destination of `0x005F6100` |
-| Identifier | `+0x4C` | `0x005F62A0` and `0x005F62B0` |
-| Owner-name buffer | `+0x50` to `+0x97` | `0x3F`-byte copy destination of `0x005F62B0` |
+| Embedded object | `+0x04` to `+0x4B` | Passed as `outer + 0x04` to `0x005F6100` |
+| Embedded vtable | `+0x04` | Installed by `0x005F6100` at `0x00648EE0` |
+| Module-type value | `+0x08` | Second argument of `0x005F6100`; paired with module names by 17 direct calls |
+| Embedded name | `+0x0C` to `+0x4B` | `0x3F`-byte bounded-copy destination of `0x005F6100` |
+| Identifier | `+0x4C` | Third argument of `0x005F61B0`; used by `0x005F62A0` and `0x005F62B0` |
+| Owner-name region | `+0x50` to `+0x8F` | `"Unknown"` copy destination in `0x005F61B0` and bounded destination in `0x005F62B0` |
+| Field | `+0x90` | Cleared by `0x005F61B0` |
+| Field | `+0x94` | Cleared by `0x005F61B0` |
 | Positional field | `+0x98` | Returned by `0x005F6300` |
 | Common-AI history flag | `+0x9C` | Stored by `0x005F6310` and tested by `0x005F6250` |
 | Destructor-cleared field | `+0xA0` | Initialized by `0x005F61B0` and cleared by `0x005F6250` |
-| Separate byte | `+0xA4` | Written by `0x005F61B0`; not modified by `0x005F6250` |
+| Separate byte | `+0xA4` | Cleared by `0x005F61B0`; not modified by `0x005F6250` |
+| Reserved region | `+0xA5` to `+0xE3` | Not initialized by `0x005F61B0` |
+| Construction fields | `+0xE4`, `+0xE8`, `+0xEC` | Set to `5`, `0x32`, and zero by `0x005F61B0` |
+| Derived-object fields | `+0xF0` onward | Initialized by derived constructors after the base call |
 
 The base name, owner identifier, and owner name are named conservatively. The
 retail image has no usable MSVC RTTI, and the concrete C++ class name remains
@@ -116,7 +133,9 @@ The promoted identity source is
 [`src/pc/ai/ai_object_identity_5f62a0_5f6300.cpp`](../src/pc/ai/ai_object_identity_5f62a0_5f6300.cpp),
 with the corrected layout in
 [`src/pc/ai/ai_object_identity.h`](../src/pc/ai/ai_object_identity.h). The
-adjacent lifecycle source is
+construction and lifecycle sources are
+[`src/pc/ai/ai_object_construction_5f6100_5f6240.cpp`](../src/pc/ai/ai_object_construction_5f6100_5f6240.cpp)
+and
 [`src/pc/ai/ai_object_lifecycle_5f6160_5f6250.cpp`](../src/pc/ai/ai_object_lifecycle_5f6160_5f6250.cpp).
 The behavioral test is
 [`src/pc/ai/pc_ai_object_identity_test.cpp`](../src/pc/ai/pc_ai_object_identity_test.cpp).
@@ -135,9 +154,10 @@ all fourteen registered PC-native tests, and both retail-data checks.
 - `AIObjectEmbedded` and `AIObjectIdentity` are provisional class names
   because the retail image has no usable RTTI.
 - The higher-level meanings of `+0x98`, `+0xA0`, and `+0xA4` remain unknown.
-- `0x005F6100`, `0x005F61B0`, and the fields at `+0xE4`, `+0xE8`, and
-  `+0xEC` are retained as layout and construction evidence. Reconstructing the
-  constructors as promoted callables remains future work.
+- `0x005F6100` and `0x005F61B0` are promoted in
+  [`ai_object_construction_5f6100_5f6240.cpp`](../src/pc/ai/ai_object_construction_5f6100_5f6240.cpp).
+  The fourth argument of `0x005F61B0` is accepted and ignored, matching
+  `RET 0x10`.
 - `0x005F6160`, `0x005F6180`, `0x005F6190`, and `0x005F6250` are promoted in
   [`ai_object_lifecycle_5f6160_5f6250.cpp`](../src/pc/ai/ai_object_lifecycle_5f6160_5f6250.cpp).
 - `0x00614D60` is treated as a bounded string copier with count `0x3F`.

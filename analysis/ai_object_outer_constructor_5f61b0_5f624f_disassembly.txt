@@ -1,0 +1,58 @@
+005F61B0 8b442408           mov      eax, dword ptr [esp + 8]
+005F61B4 53                 push     ebx
+005F61B5 55                 push     ebp
+005F61B6 8bd9               mov      ebx, ecx
+005F61B8 8b4c240c           mov      ecx, dword ptr [esp + 0xc]
+005F61BC 56                 push     esi
+005F61BD 57                 push     edi
+005F61BE 50                 push     eax
+005F61BF 51                 push     ecx
+005F61C0 8d4b04             lea      ecx, [ebx + 4]
+005F61C3 e838ffffff         call     0x5f6100
+005F61C8 8b54241c           mov      edx, dword ptr [esp + 0x1c]
+005F61CC bf24446700         mov      edi, 0x674424
+005F61D1 89534c             mov      dword ptr [ebx + 0x4c], edx
+005F61D4 33d2               xor      edx, edx
+005F61D6 83c9ff             or       ecx, 0xffffffff
+005F61D9 33c0               xor      eax, eax
+005F61DB 899390000000       mov      dword ptr [ebx + 0x90], edx
+005F61E1 899394000000       mov      dword ptr [ebx + 0x94], edx
+005F61E7 899398000000       mov      dword ptr [ebx + 0x98], edx
+005F61ED 89939c000000       mov      dword ptr [ebx + 0x9c], edx
+005F61F3 8993a0000000       mov      dword ptr [ebx + 0xa0], edx
+005F61F9 c783e400000005000000 mov      dword ptr [ebx + 0xe4], 5
+005F6203 c783e800000032000000 mov      dword ptr [ebx + 0xe8], 0x32
+005F620D 8993ec000000       mov      dword ptr [ebx + 0xec], edx
+005F6213 c703e48e6400       mov      dword ptr [ebx], 0x648ee4
+005F6219 8d6b50             lea      ebp, [ebx + 0x50]
+005F621C f2ae               repne scasb al, byte ptr es:[edi]
+005F621E f7d1               not      ecx
+005F6220 2bf9               sub      edi, ecx
+005F6222 8bc1               mov      eax, ecx
+005F6224 8bf7               mov      esi, edi
+005F6226 8bfd               mov      edi, ebp
+005F6228 c1e902             shr      ecx, 2
+005F622B f3a5               rep movsd dword ptr es:[edi], dword ptr [esi]
+005F622D 8bc8               mov      ecx, eax
+005F622F 8bc3               mov      eax, ebx
+005F6231 83e103             and      ecx, 3
+005F6234 f3a4               rep movsb byte ptr es:[edi], byte ptr [esi]
+005F6236 5f                 pop      edi
+005F6237 5e                 pop      esi
+005F6238 8893a4000000       mov      byte ptr [ebx + 0xa4], dl
+005F623E 5d                 pop      ebp
+005F623F 5b                 pop      ebx
+005F6240 c21000             ret      0x10
+005F6243 90                 nop
+005F6244 90                 nop
+005F6245 90                 nop
+005F6246 90                 nop
+005F6247 90                 nop
+005F6248 90                 nop
+005F6249 90                 nop
+005F624A 90                 nop
+005F624B 90                 nop
+005F624C 90                 nop
+005F624D 90                 nop
+005F624E 90                 nop
+005F624F 90                 nop

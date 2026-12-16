@@ -8,8 +8,8 @@ The readable local 1.0c image has the following identity.
 - SHA-256 `DC237D160E4F556B2202C483CA88ED598A212159984E8FA8AB59A624B674C05E`
 
 The promoted lifecycle grouping covers four callables and their separators. It
-also contains the outer constructor at `0x005F61B0`, which is retained as
-layout evidence here and is not claimed as a fifth promoted callable.
+also contains the outer constructor at `0x005F61B0`, which is promoted
+separately with `0x005F6100` by the construction slice.
 
 | Address range | Meaning |
 |---|---|
@@ -19,7 +19,7 @@ layout evidence here and is not claimed as a fifth promoted callable.
 | `0x005F6187` to `0x005F618F` | Nine separator NOP bytes |
 | `0x005F6190` to `0x005F61AB` | Outer-object deleting destructor |
 | `0x005F61AE` to `0x005F61AF` | Two separator NOP bytes |
-| `0x005F61B0` to `0x005F6240` | Outer constructor, used as object-layout evidence |
+| `0x005F61B0` to `0x005F6240` | Outer constructor, promoted by the construction slice |
 | `0x005F6243` to `0x005F624F` | Thirteen separator NOP bytes |
 
 The complete `0x005F6160` through `0x005F624F` listing is preserved in
@@ -84,24 +84,27 @@ are provisional, evidence-based names.
 | Object field | Offset | Evidence |
 |---|---:|---|
 | Outer vtable | `+0x00` | Restored to `0x00648EE4` by `0x005F6250` |
-| Embedded object | `+0x04` | Passed to `0x005F6180` by `0x005F6250` |
-| Base-name pointer | `+0x08` | Stored by `0x005F6100` |
-| Base-name buffer | `+0x0C` to `+0x4B` | Destination of the bounded `0x005F6100` copy |
+| Embedded object | `+0x04` to `+0x4B` | Passed as `outer + 0x04` to `0x005F6100` and `0x005F6180` |
+| Module-type value | `+0x08` | Second argument of `0x005F6100`; paired with module names by 17 direct calls |
+| Embedded name | `+0x0C` to `+0x4B` | Destination of the bounded `0x005F6100` copy |
 | Owner identifier | `+0x4C` | Used by `0x005F62A0` and `0x005F62B0` |
-| Owner-name buffer | `+0x50` to `+0x97` | Destination of the bounded `0x005F62B0` copy |
+| Owner-name region | `+0x50` to `+0x8F` | Destination of the bounded `0x005F62B0` copy |
+| Fields | `+0x90`, `+0x94` | Separately cleared by `0x005F61B0` |
 | Positional field | `+0x98` | Returned by `0x005F6300`; meaning remains unknown |
 | History flag | `+0x9C` | Tested by `0x005F6250` and stored by `0x005F6310` |
 | Destructor-cleared field | `+0xA0` | Cleared by `0x005F6250` |
 | Separate byte | `+0xA4` | Written by `0x005F61B0`; not modified by `0x005F6250` |
 
 The constructor also initializes dword fields at `+0xE4`, `+0xE8`, and
-`+0xEC` before returning with `RET 0x10`. Those fields are not assigned
-semantic names by this slice.
+`+0xEC` before returning with `RET 0x10`. It accepts an unread fourth stack
+argument. Derived constructors begin extending the object at `+0xF0`.
 
 ## Reconstruction and verification
 
 The promoted source is
 [`src/pc/ai/ai_object_lifecycle_5f6160_5f6250.cpp`](../src/pc/ai/ai_object_lifecycle_5f6160_5f6250.cpp).
+The overlapping constructors are promoted by
+[`src/pc/ai/ai_object_construction_5f6100_5f6240.cpp`](../src/pc/ai/ai_object_construction_5f6100_5f6240.cpp).
 The object and external helper declarations are in
 [`src/pc/ai/ai_object_identity.h`](../src/pc/ai/ai_object_identity.h). The
 extended native test is
@@ -126,8 +129,8 @@ failures.
 ## Limits
 
 - `AIObjectEmbedded` and `AIObjectIdentity` remain provisional names.
-- `0x005F61B0` is documented as object-layout evidence here; reconstructing it
-  as a promoted callable remains future work.
+- `0x005F61B0` is promoted by the construction slice and documented as
+  object-extent evidence here.
 - The meanings of `+0x98`, `+0xA0`, and `+0xA4` remain unknown.
 - `0x006137BE` and `0x00613896` are observational helper names.
 - Final linked-image placement and byte equivalence remain pending.

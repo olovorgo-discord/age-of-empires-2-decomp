@@ -70,18 +70,20 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026, MSVC toolset
-14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,322 build edges. It
-compiled 1,214 production reconstruction translation units and 29 recovered
+14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,324 build edges. It
+compiled 1,215 production reconstruction translation units and 29 recovered
 and PC-native test translation units. The 29 test units comprise 14 recovered
 native tests and fifteen modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All forty-four promoted source units are 32-bit x86 reconstruction slices.
+All forty-five promoted source units are 32-bit x86 reconstruction slices.
 Thirty-five render-path sources use `thiscall`, including the two global-state
 setters. The AI identity source contributes three thiscall methods, with two
-plain `RET` getters and one `RET 8` setter. The AI lifecycle source contributes
+plain `RET` getters and one `RET 8` setter. The AI construction source
+contributes two thiscall constructors, with one `RET 8` embedded constructor
+and one `RET 0x10` outer constructor. The AI lifecycle source contributes
 two deleting destructors with `RET 4` and two scalar destructors with plain
 `RET`. The common-AI history source contributes one `RET 4` thiscall method and
 one cdecl variadic function. The
@@ -157,6 +159,8 @@ remains pending.
 | `0x00543950` to `0x00543970` | 304 bytes including the inventory grouping through `0x00543A00` | Validate an address and signed size, then call `VirtualFree` with `MEM_DECOMMIT` | `src/pc/memory/virtual_memory_decommit_543950.cpp` |
 | `0x00576B60` to `0x00576B6C` | 16 bytes including three trailing NOP bytes through `0x00576B70` | Store one argument in the positional global-state field at `+0x144` | `src/pc/render/global_state_setter_576b60.cpp` |
 | `0x00576B70` to `0x00576B7C` | 16 bytes including three trailing NOP bytes through `0x00576B80` | Store one argument in the positional global-state field at `+0x148` | `src/pc/render/global_state_setter_576b70.cpp` |
+| `0x005F6100` to `0x005F615F` | 96 bytes including the embedded constructor and four trailing NOP bytes | Store the module-type value at `+0x08`, install the embedded vtable, copy `0x3F` name bytes into `+0x0C`, and return the embedded object | `src/pc/ai/ai_object_construction_5f6100_5f6240.cpp` |
+| `0x005F61B0` to `0x005F624F` | 160 bytes including the outer constructor and thirteen trailing NOP bytes | Construct the embedded object, store the owner ID at `+0x4C`, clear selected fields, initialize `+0xE4` through `+0xEC`, install the outer vtable, and copy `"Unknown"` to `+0x50` | `src/pc/ai/ai_object_construction_5f6100_5f6240.cpp` |
 | `0x005F6160` to `0x005F6250` | 240 bytes including the four lifecycle callables, the overlapping outer constructor grouping, and symbol-group padding | Restore the embedded and outer vtables, honor deleting-destructor bit zero, close and clear the shared history stream, clear `+0xA0`, and destroy the embedded object at `+0x04` | `src/pc/ai/ai_object_lifecycle_5f6160_5f6250.cpp` |
 | `0x005F62A0` to `0x005F6306` | 112 bytes including the three callables and symbol-group padding through `0x005F6310` | Return the AI owner identifier at `+0x4C`, set the identifier and bounded `+0x50` name, and return the positional `+0x98` field | `src/pc/ai/ai_object_identity_5f62a0_5f6300.cpp` |
 | `0x005F6310` to `0x005F6448` | 313 bytes including fifteen separator NOP bytes through `0x005F6449` | Store the history flag at `+0x9C`, open or close the shared `c:\aoeai.txt` stream, then filter, format, write, and flush each history record | `src/pc/ai/common_ai_history_logging_5f6310_5f6448.cpp` |
@@ -566,8 +570,12 @@ sink, and the object-pointer return on that path. CTest registers this
 executable as `aoe2_pc_game_session_performance_tests`.
 
 `src/pc/ai/pc_ai_object_identity_test.cpp` records the `+0x00`, `+0x04`,
-`+0x08`, `+0x0C`, `+0x4C`, `+0x50`, `+0x98`, `+0x9C`, `+0xA0`, and `+0xA4`
-layout. It checks both identity getters, identifier replacement, both exact
+`+0x08`, `+0x0C`, `+0x4C`, `+0x50`, `+0x90`, `+0x94`, `+0x98`, `+0x9C`,
+`+0xA0`, `+0xA4`, `+0xE4`, `+0xE8`, `+0xEC`, and `+0xF0` layout. It checks the
+embedded constructor with non-null and null names, the module-type values,
+both exact `0x3F` bounded copies, preservation of the final name bytes, the
+unread fourth outer-constructor argument, the `"Unknown"` owner copy, and every
+observed outer construction field. It checks both identity getters, identifier replacement, both exact
 `0x3F`-byte bounded copies, zero padding, preservation of both uncopied name
 tails, and the retail `"Unknown"` owner-name fallback. It tracks both
 embedded and outer deleting-destructors for flags zero and one, both scalar
@@ -588,10 +596,10 @@ consumes the return value.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,243 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,214 |
+| Selected high-level C++ sources | 1,244 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,215 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 44 |
+| Promoted PC-native production source units | 45 |
 | Modern PC-native behavior test units | 15 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |

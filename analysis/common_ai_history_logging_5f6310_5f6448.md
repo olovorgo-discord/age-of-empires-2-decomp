@@ -163,8 +163,8 @@ The authoritative clean MSVC x86 build then executed 1,320 Ninja build
 edges. It verified all three pinned reference binaries, regenerated the PC
 inventory, and repeated the same fourteen-test and two-retail-data result.
 
-The behavioral test checks the `+0x08` base-name pointer, the `+0x0C`
-base-name buffer, the `+0x9C` flag, both owner-filter outcomes, null-stream
+The behavioral test checks the `+0x08` module-type value, the `+0x0C`
+embedded-name region, the `+0x9C` flag, both owner-filter outcomes, null-stream
 suppression, open-mode `"wa"`, the exact startup sequence, both exact record
 formats, a repeated enable operation, disable with an existing stream,
 disable with a null stream, and a failed open.
@@ -172,8 +172,9 @@ disable with a null stream, and a failed open.
 ## Limits
 
 - Final linked-image placement and byte equivalence remain pending.
-- `0x005F6100`, `0x005F6250`, and the CRT-style helper callables are not
-  reconstructed in this slice.
+- `0x005F6100`, `0x005F6250`, and the CRT-style helper callables were not
+  reconstructed by this history slice. The two AI-object callables are now
+  promoted by the construction and lifecycle slices.
 - The helper names describe observed control flow. No retail symbols or RTTI
   names identify their original C++ names.
 - `0x006154AC` receives a `0x400`-byte destination. The promoted source

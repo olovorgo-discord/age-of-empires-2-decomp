@@ -92,7 +92,7 @@ void AppendHistoryRecord005F63A0(AIObjectIdentity *identity, const char *format,
     if (message[0] == '\0') {
         WriteAIHistoryRecord_006144AF(stream, kAIHistoryIdOnlyFormat, identity->ownerId);
     } else {
-        WriteAIHistoryRecord_006144AF(stream, kAIHistoryDetailFormat, identity->ownerId, identity->baseNameBuffer00C, message);
+        WriteAIHistoryRecord_006144AF(stream, kAIHistoryDetailFormat, identity->ownerId, identity->baseObject.name, message);
     }
 
     FlushAIHistoryStream_00617115(stream);

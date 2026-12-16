@@ -19,11 +19,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,322 Ninja build edges, compiled 1,214 production reconstruction translation
+1,324 Ninja build edges, compiled 1,215 production reconstruction translation
 units, and compiled 29 test translation units. The 29 test units comprise 14
 recovered native tests and fifteen modern PC-native behavior tests. The build
-promotes forty-four PC-native source units, including thirty-five render-path
-sources, three AI identity, lifecycle, and history sources, one game-world source, two UI sources, one
+promotes forty-five PC-native source units, including thirty-five render-path
+sources, four AI sources covering identity, construction, lifecycle, and history, one game-world source, two UI sources, one
 performance source, and two memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -83,9 +83,17 @@ honor only bit zero of each deleting-destructor flag, close and clear the
 shared history stream when `+0x9C` is enabled, clear `+0xA0`, and destroy the
 embedded object at `+0x04`.
 
-The base constructor at `0x005F6100` establishes an embedded vtable at
-`+0x04`, a base-name pointer at `+0x08`, and a `0x3F`-byte copied base-name
-buffer at `+0x0C`. The common-AI history method at `0x005F6310` stores its
+The embedded constructor at `0x005F6100` installs the embedded vtable at
+`+0x04`, stores a module-type value at `+0x08`, and copies `0x3F` name bytes
+into the `0x40`-byte region at `+0x0C`. Seventeen direct calls to the outer
+constructor pair module names with type values from `0x3E8` through `0x3F2`.
+The outer constructor at `0x005F61B0` constructs that embedded object, stores
+its third argument at `+0x4C`, clears `+0x90`, `+0x94`, `+0x98`, `+0x9C`, and
+`+0xA0`, initializes `+0xE4`, `+0xE8`, and `+0xEC`, installs the outer vtable,
+copies `"Unknown"` to `+0x50`, clears the byte at `+0xA4`, and accepts but does
+not read a fourth stack argument. Derived constructors begin extending the
+`0xF0`-byte outer base object at `+0xF0`. The common-AI history method at
+`0x005F6310` stores its
 flag at `+0x9C`, opens `c:\aoeai.txt` in mode `"wa"`, and closes the shared
 stream when disabled. Its record formatter at `0x005F63A0` filters on the
 owner ID at `+0x4C`, formats into a `0x400`-byte buffer, writes either
@@ -177,6 +185,8 @@ the game-session performance and host-options notes are in
 [`analysis/game_session_performance_5dbbb0_5e9020.md`](analysis/game_session_performance_5dbbb0_5e9020.md),
 the AI object identity notes are in
 [`analysis/ai_object_identity_5f62a0_5f6300.md`](analysis/ai_object_identity_5f62a0_5f6300.md),
+the AI object construction notes are in
+[`analysis/ai_object_construction_5f6100_5f624f.md`](analysis/ai_object_construction_5f6100_5f624f.md),
 the AI object lifecycle notes are in
 [`analysis/ai_object_lifecycle_5f6160_5f624f.md`](analysis/ai_object_lifecycle_5f6160_5f624f.md),
 the common-AI history notes are in
