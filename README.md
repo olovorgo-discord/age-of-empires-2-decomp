@@ -19,11 +19,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,330 Ninja build edges, compiled 1,218 production reconstruction translation
+1,332 Ninja build edges, compiled 1,219 production reconstruction translation
 units, and compiled 29 test translation units. The 29 test units comprise 14
 recovered native tests and fifteen modern PC-native behavior tests. The build
-promotes forty-eight PC-native source units, including thirty-five render-path
-sources, seven AI sources covering identity, construction, lifecycle, history, and the Trade, Tactical, and Strategy AI components, one game-world source, two UI sources, one
+promotes forty-nine PC-native source units, including thirty-five render-path
+sources, eight AI sources covering identity, construction, lifecycle, history, and the Trade, Tactical, Strategy, and InfAI components, one game-world source, two UI sources, one
 performance source, and two memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -76,6 +76,14 @@ The newest AI identity callables are `0x005F62A0`, `0x005F62B0`, and
 that identifier, copies a `0x3F`-byte bounded owner name into the `+0x50`
 buffer, and falls back to the retail `"Unknown"` string for a null name. The
 second getter returns the positional field at `+0x98`.
+
+The InfAI component is at `0x005F6FA0`, `0x005F6FD0`, and
+`0x005F6FF0`. Its constructor supplies the retail `"InfAI"` name and module
+type `0x3ED`, passes its first argument as the identity owner ID, accepts a
+second argument that the identity base constructor does not read, and installs
+vtable `0x00649100`. Its scalar destructor tail-transfers to the identity
+scalar destructor, and its deleting destructor honors only bit zero and closes
+the shared history stream before freeing.
 
 The Trade AI component is at `0x005F5B90`, `0x005F5BD0`, `0x005F5BF0`, and
 `0x005F5C20`. Both constructors supply the retail `"Trade AI"` name and module
@@ -214,6 +222,8 @@ the AI object identity notes are in
 [`analysis/ai_object_identity_5f62a0_5f6300.md`](analysis/ai_object_identity_5f62a0_5f6300.md),
 the AI object construction notes are in
 [`analysis/ai_object_construction_5f6100_5f624f.md`](analysis/ai_object_construction_5f6100_5f624f.md),
+the InfAI component notes are in
+[`analysis/inf_ai_component_5f6fa0_5f6fff.md`](analysis/inf_ai_component_5f6fa0_5f6fff.md),
 the Trade AI component notes are in
 [`analysis/trade_ai_component_5f5b90_5f5c3f.md`](analysis/trade_ai_component_5f5b90_5f5c3f.md),
 the Tactical AI component notes are in

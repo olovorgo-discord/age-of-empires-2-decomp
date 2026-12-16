@@ -20,10 +20,14 @@
 //   0x005F6300 positional-field getter
 //   0x005F6310 common-AI history stream toggle
 //   0x005F63A0 common-AI history record formatter
+//   0x005F6FA0 InfAI component constructor
+//   0x005F6FD0 InfAI deleting destructor
+//   0x005F6FF0 InfAI scalar destructor
 //
 // History globals are 0x00792A3C and 0x00680A3C.
 
 #include "ai_object_identity.h"
+#include "inf_ai.h"
 #include "strategy_ai.h"
 #include "tactical_ai.h"
 #include "trade_ai.h"
@@ -66,6 +70,10 @@ constexpr std::uint32_t kTradeAIOwnerId = 0x11;
 constexpr std::uint32_t kTradeAIArgument008 = 0xAABBCCDD;
 constexpr std::uint32_t kTradeAIAlternateOwnerId = 0x19;
 constexpr std::uint32_t kTradeAIUnusedArgument008 = 0x77665544;
+constexpr std::uint32_t kInfAIModuleTypeId = 0x3ED;
+constexpr std::uint32_t kInfAIOwnerId = 0x44;
+constexpr std::uint32_t kInfAIArgument008 = 0x1234ABCD;
+constexpr char kInfAIName[] = "InfAI";
 constexpr char kTacticalAIName[] = "TacAI";
 constexpr char kTradeAIName[] = "Trade AI";
 constexpr char kStrategyAIName[] = "Strategy AI";
@@ -80,6 +88,7 @@ void *kEmbeddedAIObjectVtable = reinterpret_cast<void *>(0x00648EE0);
 void *kStrategyAIObjectVtable = reinterpret_cast<void *>(0x00648BA0);
 void *kTacticalAIObjectVtable = reinterpret_cast<void *>(0x00648AE4);
 void *kTradeAIObjectVtable = reinterpret_cast<void *>(0x00648924);
+void *kInfAIObjectVtable = reinterpret_cast<void *>(0x00649100);
 void *kCorruptAIObjectVtable = reinterpret_cast<void *>(0x00BAD00);
 constexpr char kAIHistoryIdOnlyFormat[] = "P#%d\n";
 constexpr char kAIHistoryStartupFormat[] = "Common AI History File Started %s";
@@ -307,6 +316,73 @@ int main() {
     Check(object.fieldE8 == 0x32, "0x005F61B0 stores 0x32 at +0xE8");
     Check(object.fieldEC == 0, "0x005F61B0 clears +0xEC");
     CheckEvent(0, "copy-base", std::string(kBaseName) + "|" + PointerText(object.baseObject.name) + "|63");
+
+    ResetHistoryDependencies();
+    aoe2::pc::InfAIComponent inf{};
+    std::fill(reinterpret_cast<char *>(&inf), reinterpret_cast<char *>(&inf) + sizeof(inf), '#');
+    inf.vtablePointer = kCorruptAIObjectVtable;
+    aoe2::pc::InfAIComponent *infResult = inf.Construct005F6FA0(kInfAIOwnerId, kInfAIArgument008);
+    Check(infResult == &inf, "0x005F6FA0 returns the InfAI component");
+    Check(inf.vtablePointer == kInfAIObjectVtable, "0x005F6FA0 installs the InfAI vtable");
+    Check(inf.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x005F6FA0 constructs the embedded object through the identity constructor");
+    Check(inf.baseObject.moduleTypeId == kInfAIModuleTypeId, "0x005F6FA0 supplies the InfAI module-type value 0x3ED");
+    CheckPrefix(inf.baseObject.name, kInfAIName, 0x3F, "0x005F6FA0 copies and zero-pads the retail InfAI name");
+    Check(inf.baseObject.name[0x3F] == '#', "0x005F6FA0 leaves the final InfAI name byte unchanged");
+    Check(inf.ownerId == kInfAIOwnerId, "0x005F6FA0 stores its first argument as the owner identifier");
+    Check(std::memcmp(inf.ownerName, "Unknown", sizeof("Unknown")) == 0,
+          "0x005F6FA0 copies the retail Unknown owner name through the identity constructor");
+    Check(inf.field90 == 0 && inf.field94 == 0, "0x005F6FA0 clears the identity fields at +0x90 and +0x94");
+    Check(inf.field98 == 0 && inf.historyLoggingEnabled == 0, "0x005F6FA0 clears the identity fields at +0x98 and +0x9C");
+    Check(inf.fieldA0 == 0 && inf.fieldA4 == 0, "0x005F6FA0 clears the identity fields at +0xA0 and +0xA4");
+    Check(inf.fieldE4 == 5 && inf.fieldE8 == 0x32 && inf.fieldEC == 0,
+          "0x005F6FA0 initializes the identity construction fields at +0xE4 through +0xEC");
+    CheckEvent(0, "copy-base", std::string(kInfAIName) + "|" + PointerText(inf.baseObject.name) + "|63");
+
+    ResetHistoryDependencies();
+    SeedIdentity(inf);
+    inf.vtablePointer = kCorruptAIObjectVtable;
+    inf.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    inf.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    inf.ScalarDestroy005F6FF0();
+    Check(inf.vtablePointer == kOuterAIObjectVtable,
+          "0x005F6FF0 tail-jumps to the identity scalar destructor and restores the outer identity vtable");
+    Check(inf.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x005F6FF0 restores the embedded vtable after closing the shared history stream");
+    Check(CommonAIHistoryStream_00792A3C == nullptr, "0x005F6FF0 clears the shared history stream");
+    Check(inf.fieldA0 == 0, "0x005F6FF0 clears the identity field at +0xA0");
+    Check(freedPointers.empty(), "0x005F6FF0 performs no deallocation");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}},
+          "0x005F6FF0 closes the shared history stream through the identity scalar destructor");
+
+    ResetHistoryDependencies();
+    SeedIdentity(inf);
+    inf.vtablePointer = kCorruptAIObjectVtable;
+    inf.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    inf.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::InfAIComponent *infFlagsZeroResult = inf.DeletingDestroy005F6FD0(0);
+    Check(infFlagsZeroResult == &inf, "0x005F6FD0 returns the InfAI component with flags zero");
+    Check(inf.vtablePointer == kOuterAIObjectVtable, "0x005F6FD0 ends with the restored identity outer vtable");
+    Check(freedPointers.empty(), "0x005F6FD0 does not free the InfAI component with flags zero");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}}, "0x005F6FD0 closes the stream without freeing with flags zero");
+
+    ResetHistoryDependencies();
+    SeedIdentity(inf);
+    inf.vtablePointer = kCorruptAIObjectVtable;
+    inf.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    inf.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::InfAIComponent *infFlagsOneResult = inf.DeletingDestroy005F6FD0(1);
+    Check(infFlagsOneResult == &inf, "0x005F6FD0 returns the InfAI component with flags one");
+    Check(inf.vtablePointer == kOuterAIObjectVtable, "0x005F6FD0 restores the identity outer vtable before freeing");
+    Check(freedPointers.size() == 1, "0x005F6FD0 frees only the InfAI component when bit zero is set");
+    Check(freedPointers.at(0) == &inf, "0x005F6FD0 passes the InfAI component to free memory");
+    Check(events ==
+              std::vector<DependencyEvent>{
+                  {"close", "stream"},
+                  {"free", PointerText(&inf)},
+              },
+          "0x005F6FD0 closes the stream before freeing the InfAI component");
 
     ResetHistoryDependencies();
     aoe2::pc::TradeAIComponent trade{};

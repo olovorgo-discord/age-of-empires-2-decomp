@@ -450,6 +450,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             6,
         ),
         (
+            "inf_ai_component_5f6fa0_5f6fff_disassembly.txt",
+            0x005F6FA0,
+            0x005F7000,
+            "B738A3EA7CA058A4CD7B8564360D4D5AF59530327CC88F1930028A359FB003BF",
+            40,
+        ),
+        (
             "trade_ai_component_5f5b90_5f5c3f_disassembly.txt",
             0x005F5B90,
             0x005F5C40,
@@ -535,16 +542,40 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,330 build edges" in normalized_analysis
+    assert "executed 1,332 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,218 production reconstruction translation units" in normalized_analysis
-    assert "1,247" in normalized_analysis
+    assert "1,219 production reconstruction translation units" in normalized_analysis
+    assert "1,248" in normalized_analysis
     assert "29 test units comprise" in normalized_analysis
-    assert "All forty-eight promoted source units" in normalized_analysis
+    assert "All forty-nine promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
+
+
+def test_pc_inf_ai_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "inf_ai_component_5f6fa0_5f6fff.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "96 bytes, 40 instructions",
+        "B738A3EA7CA058A4CD7B8564360D4D5AF59530327CC88F1930028A359FB003BF",
+        "0x005F6FA0",
+        "0x005F6FD0",
+        "0x005F6FF0",
+        "0x00649100",
+        "0x0048F31C",
+        "0x0048FA00",
+        "vtable `0x0064907C` and tail-transfers to `0x005C31C0`",
+        "Therefore, this method's first argument becomes the InfAI component's owner identifier",
+        "The larger retail InfAI-derived object beginning at `+0xF0` is not modeled",
+    ):
+        assert token in normalized_analysis, token
 
 
 def test_pc_trade_ai_analysis_documents_evidence() -> None:
@@ -675,6 +706,33 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     performance_root = PROJECT_ROOT / "src" / "pc" / "performance"
     ai_root = PROJECT_ROOT / "src" / "pc" / "ai"
     expected_ai_sources = {
+        "inf_ai_component_5f6fa0_5f6fff.cpp": (
+            "0x005F6FA0",
+            "0x005F6FFF",
+            "0x005F6FCA",
+            "0x005F6FCF",
+            "0x005F6FD0",
+            "0x005F6FEB",
+            "0x005F6FEE",
+            "0x005F6FEF",
+            "0x005F6FF0",
+            "0x005F6FF6",
+            "0x005F6FFB",
+            "0x005F6FFF",
+            "0x005F61B0",
+            "0x005F6250",
+            "0x00649100",
+            "0x006137BE",
+            "0x0048F31C",
+            "0x0048FA00",
+            "kInfAIModuleTypeId = 0x3ED",
+            '"InfAI"',
+            "ownerId, argument008",
+            "(deletingFlags & 1U)",
+            "AIObjectIdentity::ScalarDestroy005F6250()",
+            "larger retail derived layout beginning at +0xF0 remains pending",
+            "Byte-equivalence verification is still pending.",
+        ),
         "trade_ai_component_5f5b90_5f5c3f.cpp": (
             "0x005F5B90",
             "0x005F5C3F",
@@ -1697,11 +1755,13 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     strategy_header_path = ai_root / "strategy_ai.h"
     tactical_header_path = ai_root / "tactical_ai.h"
     trade_header_path = ai_root / "trade_ai.h"
+    inf_header_path = ai_root / "inf_ai.h"
     assert performance_header_path.is_file()
     assert ai_header_path.is_file()
     assert strategy_header_path.is_file()
     assert tactical_header_path.is_file()
     assert trade_header_path.is_file()
+    assert inf_header_path.is_file()
     ui_header = ui_header_path.read_text(encoding="utf-8")
     performance_header = performance_header_path.read_text(
         encoding="utf-8"
@@ -1710,6 +1770,16 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     strategy_header = strategy_header_path.read_text(encoding="utf-8")
     tactical_header = tactical_header_path.read_text(encoding="utf-8")
     trade_header = trade_header_path.read_text(encoding="utf-8")
+    inf_header = inf_header_path.read_text(encoding="utf-8")
+    for token in (
+        'struct InfAIComponent : AIObjectIdentity',
+        'Construct005F6FA0(std::uint32_t ownerId, std::uint32_t argument008)',
+        'DeletingDestroy005F6FD0(std::uint32_t deletingFlags)',
+        'ScalarDestroy005F6FF0()',
+        'sizeof(InfAIComponent) == sizeof(AIObjectIdentity)',
+        'larger retail InfAI-derived object begins at +0xF0',
+    ):
+        assert token in inf_header, token
     for token in (
         'struct TradeAIComponent : AIObjectIdentity',
         'Construct005F5B90(std::uint32_t ownerId, std::uint32_t argument008)',
@@ -2598,7 +2668,10 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert ai_test_path.is_file()
     ai_test = ai_test_path.read_text(encoding="utf-8")
     for token in (
-                        ['0x005F5B90',
+        ['0x005F6FA0',
+         '0x005F6FD0',
+         '0x005F6FF0',
+         '0x005F5B90',
          '0x005F5BD0',
          '0x005F5BF0',
          '0x005F5C20',
@@ -2635,6 +2708,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
          'kTradeAIAlternateOwnerId = 0x19',
          'kTradeAIUnusedArgument008 = 0x77665544',
          'kTradeAIName[] = "Trade AI"',
+         'kInfAIModuleTypeId = 0x3ED',
+         'kInfAIOwnerId = 0x44',
+         'kInfAIArgument008 = 0x1234ABCD',
+         'kInfAIName[] = "InfAI"',
+         'inf.Construct005F6FA0(kInfAIOwnerId, kInfAIArgument008)',
+         'inf.ScalarDestroy005F6FF0()',
+         'inf.DeletingDestroy005F6FD0(0)',
+         'inf.DeletingDestroy005F6FD0(1)',
+         '0x005F6FA0 supplies the InfAI module-type value 0x3ED',
+         '0x005F6FA0 stores its first argument as the owner identifier',
+         '0x005F6FF0 tail-jumps to the identity scalar destructor',
+         '0x005F6FD0 closes the stream before freeing the InfAI component',
          'offsetof(aoe2::pc::TradeAIComponent, fieldF0) == 0x0F0)',
          'sizeof(aoe2::pc::TradeAIComponent) == 0x0F4)',
          'trade.Construct005F5B90(kTradeAIOwnerId, kTradeAIArgument008)',
