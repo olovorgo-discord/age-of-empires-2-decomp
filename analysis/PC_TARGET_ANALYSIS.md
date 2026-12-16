@@ -70,21 +70,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026, MSVC toolset
-14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,326 build edges. It
-compiled 1,216 production reconstruction translation units and 29 recovered
+14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,328 build edges. It
+compiled 1,217 production reconstruction translation units and 29 recovered
 and PC-native test translation units. The 29 test units comprise 14 recovered
 native tests and fifteen modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All forty-six promoted source units are 32-bit x86 reconstruction slices.
+All forty-seven promoted source units are 32-bit x86 reconstruction slices.
 Thirty-five render-path sources use `thiscall`, including the two global-state
 setters. The AI identity source contributes three thiscall methods, with two
-plain `RET` getters and one `RET 8` setter. The Strategy AI component source
+plain `RET` getters and one `RET 8` setter. The Tactical AI component source
 contributes one `RET 8` thiscall constructor, one `RET 4` deleting
 destructor, and one scalar destructor that tail-transfers to the identity
-scalar destructor. The AI construction source contributes two thiscall
+scalar destructor. The Strategy AI component source contributes the same
+three callable kinds with the retail `"Strategy AI"` name and module type
+`0x3F0`. The AI construction source contributes two thiscall
 constructors, with one `RET 8` embedded constructor and one `RET 0x10` outer
 constructor. The AI lifecycle source contributes two deleting destructors
 with `RET 4` and two scalar destructors with plain `RET`. The common-AI history source contributes one `RET 4` thiscall method and
@@ -163,6 +165,7 @@ remains pending.
 | `0x00576B70` to `0x00576B7C` | 16 bytes including three trailing NOP bytes through `0x00576B80` | Store one argument in the positional global-state field at `+0x148` | `src/pc/render/global_state_setter_576b70.cpp` |
 | `0x005F6100` to `0x005F615F` | 96 bytes including the embedded constructor and four trailing NOP bytes | Store the module-type value at `+0x08`, install the embedded vtable, copy `0x3F` name bytes into `+0x0C`, and return the embedded object | `src/pc/ai/ai_object_construction_5f6100_5f6240.cpp` |
 | `0x005F61B0` to `0x005F624F` | 160 bytes including the outer constructor and thirteen trailing NOP bytes | Construct the embedded object, store the owner ID at `+0x4C`, clear selected fields, initialize `+0xE4` through `+0xEC`, install the outer vtable, and copy `"Unknown"` to `+0x50` | `src/pc/ai/ai_object_construction_5f6100_5f6240.cpp` |
+| `0x005F5D90` to `0x005F5DEF` | 144 bytes including the Tactical AI component constructor, both destructors, and symbol-group padding | Supply the retail `"TacAI"` name and module type `0x3F1`, store the first argument as the identity owner ID, install vtable `0x00648AE4`, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/tactical_ai_component_5f5d90_5f5def.cpp` |
 | `0x005F5DF0` to `0x005F5E4F` | 96 bytes including the Strategy AI component constructor, both destructors, and symbol-group padding | Supply the retail `"Strategy AI"` name and module type `0x3F0`, store the first argument as the identity owner ID, install vtable `0x00648BA0`, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/strategy_ai_component_5f5df0_5f5e4f.cpp` |
 | `0x005F6160` to `0x005F6250` | 240 bytes including the four lifecycle callables, the overlapping outer constructor grouping, and symbol-group padding | Restore the embedded and outer vtables, honor deleting-destructor bit zero, close and clear the shared history stream, clear `+0xA0`, and destroy the embedded object at `+0x04` | `src/pc/ai/ai_object_lifecycle_5f6160_5f6250.cpp` |
 | `0x005F62A0` to `0x005F6306` | 112 bytes including the three callables and symbol-group padding through `0x005F6310` | Return the AI owner identifier at `+0x4C`, set the identifier and bounded `+0x50` name, and return the positional `+0x98` field | `src/pc/ai/ai_object_identity_5f62a0_5f6300.cpp` |
@@ -575,10 +578,11 @@ executable as `aoe2_pc_game_session_performance_tests`.
 `src/pc/ai/pc_ai_object_identity_test.cpp` records the `+0x00`, `+0x04`,
 `+0x08`, `+0x0C`, `+0x4C`, `+0x50`, `+0x90`, `+0x94`, `+0x98`, `+0x9C`,
 `+0xA0`, `+0xA4`, `+0xE4`, `+0xE8`, `+0xEC`, and `+0xF0` layout. It also
-covers the Strategy AI component constructor and both destructors, including
-the `"Strategy AI"` name, module type `0x3F0`, the first-argument-to-owner-ID
-transfer, tail transfer to the identity scalar destructor, close-before-free
-ordering, and both deleting-destructor flag outcomes. It checks the
+covers the Tactical and Strategy AI component constructors and both destructor
+sets for each, including the retail `"TacAI"` and `"Strategy AI"` names,
+module types `0x3F1` and `0x3F0`, the first-argument-to-owner-ID transfers,
+tail transfer to the identity scalar destructor, close-before-free ordering,
+and both deleting-destructor flag outcomes per component. It checks the
 embedded constructor with non-null and null names, the module-type values,
 both exact `0x3F` bounded copies, preservation of the final name bytes, the
 unread fourth outer-constructor argument, the `"Unknown"` owner copy, and every
@@ -603,10 +607,10 @@ consumes the return value.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,245 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,216 |
+| Selected high-level C++ sources | 1,246 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,217 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 46 |
+| Promoted PC-native production source units | 47 |
 | Modern PC-native behavior test units | 15 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |

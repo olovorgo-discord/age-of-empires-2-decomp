@@ -1,4 +1,7 @@
 // Behavior test for the PC AI object family:
+//   0x005F5D90 Tactical AI component constructor
+//   0x005F5DC0 Tactical AI deleting destructor
+//   0x005F5DE0 Tactical AI scalar destructor
 //   0x005F5DF0 Strategy AI component constructor
 //   0x005F5E20 Strategy AI deleting destructor
 //   0x005F5E40 Strategy AI scalar destructor
@@ -18,6 +21,7 @@
 
 #include "ai_object_identity.h"
 #include "strategy_ai.h"
+#include "tactical_ai.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -51,6 +55,9 @@ constexpr std::uint32_t kIgnoredConstructorArgument = 0x42424242;
 constexpr std::uint32_t kStrategyAIModuleTypeId = 0x3F0;
 constexpr std::uint32_t kStrategyAIOwnerId = 0x33;
 constexpr std::uint32_t kStrategyAIArgument008 = 0x55667788;
+constexpr std::uint32_t kTacticalAIOwnerId = 0x22;
+constexpr std::uint32_t kTacticalAIArgument008 = 0x11223344;
+constexpr char kTacticalAIName[] = "TacAI";
 constexpr char kStrategyAIName[] = "Strategy AI";
 constexpr char kBaseName[] = "Main Decision AI";
 constexpr char kOwnerName[] = "Blue Player";
@@ -61,6 +68,7 @@ constexpr char kAIHistoryDetailFormat[] = "P#%d %s: %s\n";
 void *kOuterAIObjectVtable = reinterpret_cast<void *>(0x00648EE4);
 void *kEmbeddedAIObjectVtable = reinterpret_cast<void *>(0x00648EE0);
 void *kStrategyAIObjectVtable = reinterpret_cast<void *>(0x00648BA0);
+void *kTacticalAIObjectVtable = reinterpret_cast<void *>(0x00648AE4);
 void *kCorruptAIObjectVtable = reinterpret_cast<void *>(0x00BAD00);
 constexpr char kAIHistoryIdOnlyFormat[] = "P#%d\n";
 constexpr char kAIHistoryStartupFormat[] = "Common AI History File Started %s";
@@ -286,6 +294,74 @@ int main() {
     Check(object.fieldE8 == 0x32, "0x005F61B0 stores 0x32 at +0xE8");
     Check(object.fieldEC == 0, "0x005F61B0 clears +0xEC");
     CheckEvent(0, "copy-base", std::string(kBaseName) + "|" + PointerText(object.baseObject.name) + "|63");
+
+    ResetHistoryDependencies();
+    aoe2::pc::TacticalAIComponent tactical{};
+    std::fill(reinterpret_cast<char *>(&tactical), reinterpret_cast<char *>(&tactical) + sizeof(tactical), '#');
+    tactical.vtablePointer = kCorruptAIObjectVtable;
+    aoe2::pc::TacticalAIComponent *tacticalResult = tactical.Construct005F5D90(kTacticalAIOwnerId, kTacticalAIArgument008);
+    Check(tacticalResult == &tactical, "0x005F5D90 returns the Tactical AI component");
+    Check(tactical.vtablePointer == kTacticalAIObjectVtable, "0x005F5D90 installs the Tactical AI vtable");
+    Check(tactical.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x005F5D90 constructs the embedded object through the identity constructor");
+    Check(tactical.baseObject.moduleTypeId == kTacticalModuleTypeId, "0x005F5D90 supplies the Tactical AI module-type value 0x3F1");
+    CheckPrefix(tactical.baseObject.name, kTacticalAIName, 0x3F, "0x005F5D90 copies and zero-pads the retail TacAI name");
+    Check(tactical.baseObject.name[0x3F] == '#', "0x005F5D90 leaves the final Tactical AI name byte unchanged");
+    Check(tactical.ownerId == kTacticalAIOwnerId, "0x005F5D90 stores its first argument as the owner identifier");
+    Check(std::memcmp(tactical.ownerName, "Unknown", sizeof("Unknown")) == 0,
+          "0x005F5D90 copies the retail Unknown owner name through the identity constructor");
+    Check(tactical.field90 == 0 && tactical.field94 == 0, "0x005F5D90 clears the identity fields at +0x90 and +0x94");
+    Check(tactical.field98 == 0 && tactical.historyLoggingEnabled == 0, "0x005F5D90 clears the identity fields at +0x98 and +0x9C");
+    Check(tactical.fieldA0 == 0 && tactical.fieldA4 == 0, "0x005F5D90 clears the identity fields at +0xA0 and +0xA4");
+    Check(tactical.fieldE4 == 5 && tactical.fieldE8 == 0x32 && tactical.fieldEC == 0,
+          "0x005F5D90 initializes the identity construction fields at +0xE4 through +0xEC");
+    CheckEvent(0, "copy-base", std::string(kTacticalAIName) + "|" + PointerText(tactical.baseObject.name) + "|63");
+
+    ResetHistoryDependencies();
+    SeedIdentity(tactical);
+    tactical.vtablePointer = kCorruptAIObjectVtable;
+    tactical.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    tactical.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    tactical.ScalarDestroy005F5DE0();
+    Check(tactical.vtablePointer == kOuterAIObjectVtable,
+          "0x005F5DE0 tail-jumps to the identity scalar destructor and restores the outer identity vtable");
+    Check(tactical.baseObject.vtablePointer == kEmbeddedAIObjectVtable,
+          "0x005F5DE0 restores the embedded vtable after closing the shared history stream");
+    Check(CommonAIHistoryStream_00792A3C == nullptr, "0x005F5DE0 clears the shared history stream");
+    Check(tactical.fieldA0 == 0, "0x005F5DE0 clears the identity field at +0xA0");
+    Check(freedPointers.empty(), "0x005F5DE0 performs no deallocation");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}},
+          "0x005F5DE0 closes the shared history stream through the identity scalar destructor");
+
+    ResetHistoryDependencies();
+    SeedIdentity(tactical);
+    tactical.vtablePointer = kCorruptAIObjectVtable;
+    tactical.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    tactical.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::TacticalAIComponent *tacticalFlagsZeroResult = tactical.DeletingDestroy005F5DC0(0);
+    Check(tacticalFlagsZeroResult == &tactical, "0x005F5DC0 returns the Tactical AI component with flags zero");
+    Check(tactical.vtablePointer == kOuterAIObjectVtable, "0x005F5DC0 ends with the restored identity outer vtable");
+    Check(freedPointers.empty(), "0x005F5DC0 does not free the Tactical AI component with flags zero");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}}, "0x005F5DC0 closes the stream without freeing with flags zero");
+
+    ResetHistoryDependencies();
+    SeedIdentity(tactical);
+    tactical.vtablePointer = kCorruptAIObjectVtable;
+    tactical.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    tactical.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::TacticalAIComponent *tacticalFlagsOneResult = tactical.DeletingDestroy005F5DC0(1);
+    Check(tacticalFlagsOneResult == &tactical, "0x005F5DC0 returns the Tactical AI component with flags one");
+    Check(tactical.vtablePointer == kOuterAIObjectVtable, "0x005F5DC0 restores the identity outer vtable before freeing");
+    Check(freedPointers.size() == 1, "0x005F5DC0 frees only the Tactical AI component when bit zero is set");
+    Check(freedPointers.at(0) == &tactical, "0x005F5DC0 passes the Tactical AI component to free memory");
+    Check(events ==
+              std::vector<DependencyEvent>{
+                  {"close", "stream"},
+                  {"free", PointerText(&tactical)},
+              },
+          "0x005F5DC0 closes the stream before freeing the Tactical AI component");
 
     ResetHistoryDependencies();
     aoe2::pc::StrategyAIComponent strategy{};

@@ -450,6 +450,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             6,
         ),
         (
+            "tactical_ai_component_5f5d90_5f5def_disassembly.txt",
+            0x005F5D90,
+            0x005F5E20,
+            "28CE48602C23CCD58CDE565B7D83F96765088224267ADC44FCED2F78815A05D4",
+            60,
+        ),
+        (
             "strategy_ai_component_5f5df0_5f5e4f_disassembly.txt",
             0x005F5DF0,
             0x005F5E50,
@@ -521,16 +528,40 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,326 build edges" in normalized_analysis
+    assert "executed 1,328 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,216 production reconstruction translation units" in normalized_analysis
-    assert "1,245" in normalized_analysis
+    assert "1,217 production reconstruction translation units" in normalized_analysis
+    assert "1,246" in normalized_analysis
     assert "29 test units comprise" in normalized_analysis
-    assert "All forty-six promoted source units" in normalized_analysis
+    assert "All forty-seven promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
+
+
+def test_pc_tactical_ai_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "tactical_ai_component_5f5d90_5f5def.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "144 bytes, 60 instructions",
+        "28CE48602C23CCD58CDE565B7D83F96765088224267ADC44FCED2F78815A05D4",
+        "0x005F5D90",
+        "0x005F5DC0",
+        "0x005F5DE0",
+        "0x00648AE4",
+        "0x0047F69C",
+        "0x0047FAB0",
+        "Therefore, this method's first argument becomes the Tactical AI component's owner identifier",
+        "temporary Tactical AI vtable `0x00648AE4`",
+        "The larger retail Tactical AI-derived object beginning at `+0xF0` is not modeled",
+    ):
+        assert token in normalized_analysis, token
 
 
 def test_pc_strategy_ai_analysis_documents_evidence() -> None:
@@ -612,6 +643,33 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     performance_root = PROJECT_ROOT / "src" / "pc" / "performance"
     ai_root = PROJECT_ROOT / "src" / "pc" / "ai"
     expected_ai_sources = {
+        "tactical_ai_component_5f5d90_5f5def.cpp": (
+            "0x005F5D90",
+            "0x005F5DEF",
+            "0x005F5DBA",
+            "0x005F5DBF",
+            "0x005F5DC0",
+            "0x005F5DDB",
+            "0x005F5DDE",
+            "0x005F5DDF",
+            "0x005F5DE0",
+            "0x005F5DE6",
+            "0x005F5DEB",
+            "0x005F5DEF",
+            "0x005F61B0",
+            "0x005F6250",
+            "0x00648AE4",
+            "0x006137BE",
+            "0x0047F69C",
+            "0x0047FAB0",
+            "kTacticalAIModuleTypeId = 0x3F1",
+            '"TacAI"',
+            "ownerId, argument008",
+            "(deletingFlags & 1U)",
+            "AIObjectIdentity::ScalarDestroy005F6250()",
+            "larger retail derived layout beginning at +0xF0 remains pending",
+            "Byte-equivalence verification is still pending.",
+        ),
         "strategy_ai_component_5f5df0_5f5e4f.cpp": (
             "0x005F5DF0",
             "0x005F5E4F",
@@ -1574,15 +1632,27 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     )
     ai_header_path = ai_root / "ai_object_identity.h"
     strategy_header_path = ai_root / "strategy_ai.h"
+    tactical_header_path = ai_root / "tactical_ai.h"
     assert performance_header_path.is_file()
     assert ai_header_path.is_file()
     assert strategy_header_path.is_file()
+    assert tactical_header_path.is_file()
     ui_header = ui_header_path.read_text(encoding="utf-8")
     performance_header = performance_header_path.read_text(
         encoding="utf-8"
     )
     ai_header = ai_header_path.read_text(encoding="utf-8")
     strategy_header = strategy_header_path.read_text(encoding="utf-8")
+    tactical_header = tactical_header_path.read_text(encoding="utf-8")
+    for token in (
+        'struct TacticalAIComponent : AIObjectIdentity',
+        'Construct005F5D90(std::uint32_t ownerId, std::uint32_t argument008)',
+        'DeletingDestroy005F5DC0(std::uint32_t deletingFlags)',
+        'ScalarDestroy005F5DE0()',
+        'sizeof(TacticalAIComponent) == sizeof(AIObjectIdentity)',
+        'larger retail Tactical AI-derived object begins at +0xF0',
+    ):
+        assert token in tactical_header, token
     for token in (
         'struct StrategyAIComponent : AIObjectIdentity',
         'Construct005F5DF0(std::uint32_t ownerId, std::uint32_t argument008)',
@@ -2451,7 +2521,10 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert ai_test_path.is_file()
     ai_test = ai_test_path.read_text(encoding="utf-8")
     for token in (
-        ['0x005F5DF0',
+                ['0x005F5D90',
+         '0x005F5DC0',
+         '0x005F5DE0',
+         '0x005F5DF0',
          '0x005F5E20',
          '0x005F5E40',
          '0x005F6100',
@@ -2474,6 +2547,17 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
          'kStrategyAIModuleTypeId = 0x3F0',
          'kStrategyAIOwnerId = 0x33',
          'kStrategyAIArgument008 = 0x55667788',
+         'kTacticalAIOwnerId = 0x22',
+         'kTacticalAIArgument008 = 0x11223344',
+         'kTacticalAIName[] = "TacAI"',
+         'tactical.Construct005F5D90(kTacticalAIOwnerId, kTacticalAIArgument008)',
+         'tactical.ScalarDestroy005F5DE0()',
+         'tactical.DeletingDestroy005F5DC0(0)',
+         'tactical.DeletingDestroy005F5DC0(1)',
+         '0x005F5D90 supplies the Tactical AI module-type value 0x3F1',
+         '0x005F5D90 stores its first argument as the owner identifier',
+         '0x005F5DE0 tail-jumps to the identity scalar destructor',
+         '0x005F5DC0 closes the stream before freeing the Tactical AI component',
          'kStrategyAIName[] = "Strategy AI"',
          'strategy.Construct005F5DF0(kStrategyAIOwnerId, kStrategyAIArgument008)',
          'strategy.ScalarDestroy005F5E40()',
