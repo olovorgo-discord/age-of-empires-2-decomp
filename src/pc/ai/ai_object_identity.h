@@ -22,20 +22,33 @@ const char *FormatAIHistoryTime_0061480B(const PCAIHistoryCalendarTime *calendar
 int FormatAIHistoryText_006154AC(char *destination, const char *format, va_list arguments);
 int WriteAIHistoryRecord_006144AF(PCAIHistoryStream *stream, const char *format, ...);
 int FlushAIHistoryStream_00617115(PCAIHistoryStream *stream);
+void FreeMemory_006137BE(void *pointer);
 
 } // extern "C"
 
 namespace aoe2::pc {
 
+// Provisional embedded identity object recovered from 0x005F6100 and the
+// lifecycle pair at 0x005F6160 and 0x005F6180. The retail image supplies the
+// vtable address, but it has no usable C++ RTTI name for this subobject.
+struct AIObjectEmbedded {
+    void *vtablePointer;
+
+    AIObjectEmbedded *DeletingDestroy005F6160(std::uint32_t deletingFlags);
+    void ScalarDestroy005F6180();
+};
+
 // Provisional identity-bearing AI object recovered from 0x005F6100,
-// 0x005F61B0, 0x005F62A0, 0x005F62B0, 0x005F6300, and 0x005F6310. The retail
-// image has no usable RTTI name. Its +0x04 base subobject stores a name
-// pointer at +0x08 and copies a 0x3F-byte name into +0x0C. The object also
-// stores the owner identifier at +0x4C and copies a second owner name into
-// +0x50. Fields at +0x98 and +0x9C remain separately modeled.
+// 0x005F6160, 0x005F6180, 0x005F6190, 0x005F61B0, 0x005F6250, 0x005F62A0,
+// 0x005F62B0, 0x005F6300, and 0x005F6310. The embedded object at +0x04 has
+// its own vtable at 0x00648EE0 and stores a name pointer at outer +0x08. A
+// name supplied to its constructor is copied into the 0x40-byte region at
+// outer +0x0C. The outer object stores an owner identifier at +0x4C and a
+// second owner-name buffer beginning at +0x50. Fields at +0x98, +0x9C,
+// +0xA0, and +0xA4 remain separately modeled.
 struct AIObjectIdentity {
     void *vtablePointer;
-    void *baseVtable004;
+    AIObjectEmbedded baseObject;
     const char *baseName008;
     char baseNameBuffer00C[0x4C - 0x0C];
 
@@ -43,6 +56,11 @@ struct AIObjectIdentity {
     char ownerName[0x98 - 0x50];
     std::uint32_t field98;
     std::uint32_t historyLoggingEnabled;
+    std::uint32_t fieldA0;
+    std::uint8_t fieldA4;
+
+    AIObjectIdentity *DeletingDestroy005F6190(std::uint32_t deletingFlags);
+    void ScalarDestroy005F6250();
 
     std::uint32_t GetOwnerId005F62A0() const;
     void SetOwnerIdAndName005F62B0(std::uint32_t identifier, const char *name);
@@ -52,7 +70,9 @@ struct AIObjectIdentity {
 
 void AppendHistoryRecord005F63A0(AIObjectIdentity *identity, const char *format, ...);
 
-static_assert(offsetof(AIObjectIdentity, baseVtable004) == 0x004);
+static_assert(offsetof(AIObjectEmbedded, vtablePointer) == 0x000);
+static_assert(sizeof(AIObjectEmbedded) == 0x004);
+static_assert(offsetof(AIObjectIdentity, baseObject) == 0x004);
 static_assert(offsetof(AIObjectIdentity, baseName008) == 0x008);
 static_assert(offsetof(AIObjectIdentity, baseNameBuffer00C) == 0x00C);
 static_assert(sizeof(AIObjectIdentity::baseNameBuffer00C) == 0x40);
@@ -60,7 +80,9 @@ static_assert(offsetof(AIObjectIdentity, ownerId) == 0x4C);
 static_assert(offsetof(AIObjectIdentity, ownerName) == 0x50);
 static_assert(offsetof(AIObjectIdentity, field98) == 0x98);
 static_assert(offsetof(AIObjectIdentity, historyLoggingEnabled) == 0x9C);
-static_assert(sizeof(AIObjectIdentity) >= 0xA0);
+static_assert(offsetof(AIObjectIdentity, fieldA0) == 0xA0);
+static_assert(offsetof(AIObjectIdentity, fieldA4) == 0xA4);
+static_assert(sizeof(AIObjectIdentity) >= 0xA8);
 
 } // namespace aoe2::pc
 

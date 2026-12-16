@@ -1,5 +1,9 @@
 // Behavior test for the PC AI object family:
 //   0x005F6100 embedded base constructor
+//   0x005F6160 embedded deleting destructor
+//   0x005F6180 embedded scalar destructor
+//   0x005F6190 outer deleting destructor
+//   0x005F6250 outer scalar destructor
 //   0x005F62A0 owner identifier getter
 //   0x005F62B0 owner identifier and name setter
 //   0x005F6300 positional-field getter
@@ -11,6 +15,7 @@
 #include "ai_object_identity.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdarg>
 #include <cstdint>
 #include <cstdio>
@@ -40,6 +45,9 @@ constexpr char kFormattedTime[] = "Mon Jan 01 12:34:56 2026";
 constexpr char kAIHistoryPath[] = "c:\\aoeai.txt";
 constexpr char kAIHistoryOpenMode[] = "wa";
 constexpr char kAIHistoryDetailFormat[] = "P#%d %s: %s\n";
+void *kOuterAIObjectVtable = reinterpret_cast<void *>(0x00648EE4);
+void *kEmbeddedAIObjectVtable = reinterpret_cast<void *>(0x00648EE0);
+void *kCorruptAIObjectVtable = reinterpret_cast<void *>(0x00BAD00);
 constexpr char kAIHistoryIdOnlyFormat[] = "P#%d\n";
 constexpr char kAIHistoryStartupFormat[] = "Common AI History File Started %s";
 
@@ -60,6 +68,7 @@ bool operator==(const DependencyEvent &left, const DependencyEvent &right) {
 }
 
 std::vector<DependencyEvent> events;
+std::vector<void *> freedPointers;
 PCAIHistoryStream fakeStream{0x12345678};
 PCAIHistoryStream *nextOpenResult = &fakeStream;
 PCAIHistoryCalendarTime fakeCalendarTime{0xA1B2C3D4};
@@ -70,6 +79,7 @@ void Record(const std::string &kind, const std::string &text = "") {
 
 void ResetHistoryDependencies(PCAIHistoryStream *initialStream = nullptr) {
     events.clear();
+    freedPointers.clear();
     CommonAIHistoryStream_00792A3C = initialStream;
     CommonAIHistoryFilterOwnerId_00680A3C = -1;
     nextOpenResult = &fakeStream;
@@ -87,13 +97,19 @@ void CheckPrefix(const char *actual, std::string_view expected, std::size_t span
     Check(prefixMatches, what);
 }
 
+std::string PointerText(const void *pointer) {
+    return std::to_string(reinterpret_cast<std::uintptr_t>(pointer));
+}
+
 void CheckUncopiedNameTail(const char *ownerName, std::size_t copiedLength, const char *what) {
     const bool tailMatches = std::all_of(ownerName + copiedLength, ownerName + (0x98 - 0x50), [](char value) { return value == '#'; });
     Check(tailMatches, what);
 }
 
 void VerifyLayoutContracts() {
-    static_assert(offsetof(aoe2::pc::AIObjectIdentity, baseVtable004) == 0x004);
+    static_assert(offsetof(aoe2::pc::AIObjectEmbedded, vtablePointer) == 0x000);
+    static_assert(sizeof(aoe2::pc::AIObjectEmbedded) == 0x004);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, baseObject) == 0x004);
     static_assert(offsetof(aoe2::pc::AIObjectIdentity, baseName008) == 0x008);
     static_assert(offsetof(aoe2::pc::AIObjectIdentity, baseNameBuffer00C) == 0x00C);
     static_assert(sizeof(aoe2::pc::AIObjectIdentity::baseNameBuffer00C) == 0x40);
@@ -101,20 +117,24 @@ void VerifyLayoutContracts() {
     static_assert(offsetof(aoe2::pc::AIObjectIdentity, ownerName) == 0x50);
     static_assert(offsetof(aoe2::pc::AIObjectIdentity, field98) == 0x98);
     static_assert(offsetof(aoe2::pc::AIObjectIdentity, historyLoggingEnabled) == 0x9C);
-    static_assert(sizeof(aoe2::pc::AIObjectIdentity) >= 0xA0);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, fieldA0) == 0xA0);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, fieldA4) == 0xA4);
+    static_assert(sizeof(aoe2::pc::AIObjectIdentity) >= 0xA8);
 }
 
 void SeedIdentity(aoe2::pc::AIObjectIdentity &identity) {
     std::fill(reinterpret_cast<char *>(&identity), reinterpret_cast<char *>(&identity) + sizeof(identity), '#');
 
     identity.vtablePointer = reinterpret_cast<void *>(0x648EE4);
-    identity.baseVtable004 = reinterpret_cast<void *>(0x648EE0);
+    identity.baseObject.vtablePointer = reinterpret_cast<void *>(0x648EE0);
     identity.baseName008 = kBaseName;
     std::memcpy(identity.baseNameBuffer00C, kBaseName, sizeof(kBaseName));
     identity.ownerId = kOwnerId;
     std::memcpy(identity.ownerName, kOwnerName, sizeof(kOwnerName));
     identity.field98 = 0xABCD1234;
     identity.historyLoggingEnabled = 0;
+    identity.fieldA0 = 0xCAFEF00D;
+    identity.fieldA4 = 0xA5;
 }
 
 } // namespace
@@ -171,6 +191,11 @@ int FlushAIHistoryStream_00617115(PCAIHistoryStream *stream) {
     return 0;
 }
 
+void FreeMemory_006137BE(void *pointer) {
+    freedPointers.push_back(pointer);
+    Record("free", PointerText(pointer));
+}
+
 } // extern "C"
 
 int main() {
@@ -180,6 +205,85 @@ int main() {
     SeedIdentity(object);
     Check(object.GetOwnerId005F62A0() == kOwnerId, "0x005F62A0 returns the owner identifier at +0x4C");
     Check(object.GetField98_005F6300() == 0xABCD1234, "0x005F6300 returns the positional field at +0x98");
+
+    ResetHistoryDependencies();
+    SeedIdentity(object);
+    object.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    aoe2::pc::AIObjectEmbedded *embeddedFlagsZeroResult = object.baseObject.DeletingDestroy005F6160(0);
+    Check(embeddedFlagsZeroResult == &object.baseObject, "0x005F6160 returns the embedded object with flags zero");
+    Check(object.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x005F6160 restores the embedded vtable with flags zero");
+    Check(events.empty(), "0x005F6160 does not free the embedded object with flags zero");
+
+    ResetHistoryDependencies();
+    SeedIdentity(object);
+    object.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    aoe2::pc::AIObjectEmbedded *embeddedFlagsOneResult = object.baseObject.DeletingDestroy005F6160(1);
+    Check(embeddedFlagsOneResult == &object.baseObject, "0x005F6160 returns the embedded object with flags one");
+    Check(object.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x005F6160 restores the embedded vtable before freeing");
+    Check(freedPointers.size() == 1, "0x005F6160 frees only the embedded object when bit zero is set");
+    Check(freedPointers.at(0) == &object.baseObject, "0x005F6160 passes the embedded object to the free-memory helper");
+    CheckEvent(0, "free", PointerText(&object.baseObject));
+
+    ResetHistoryDependencies();
+    SeedIdentity(object);
+    object.vtablePointer = kCorruptAIObjectVtable;
+    object.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    object.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    object.ScalarDestroy005F6250();
+    Check(object.vtablePointer == kOuterAIObjectVtable, "0x005F6250 restores the outer vtable");
+    Check(object.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x005F6250 restores the embedded vtable after closing the stream");
+    Check(object.historyLoggingEnabled == 1, "0x005F6250 preserves the history flag at +0x9C");
+    Check(CommonAIHistoryStream_00792A3C == nullptr, "0x005F6250 clears the shared history stream after closing it");
+    Check(object.fieldA0 == 0, "0x005F6250 clears the field at +0xA0");
+    Check(object.fieldA4 == 0xA5, "0x005F6250 preserves the separate byte at +0xA4");
+    Check(object.field98 == 0xABCD1234, "0x005F6250 preserves the unknown field at +0x98");
+    Check(freedPointers.empty(), "scalar destruction performs no deallocation");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}}, "enabled scalar destruction closes the stream exactly once");
+
+    ResetHistoryDependencies(&fakeStream);
+    SeedIdentity(object);
+    object.vtablePointer = kCorruptAIObjectVtable;
+    object.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    object.historyLoggingEnabled = 0;
+    object.ScalarDestroy005F6250();
+    Check(object.vtablePointer == kOuterAIObjectVtable, "0x005F6250 restores the outer vtable when history is disabled");
+    Check(object.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x005F6250 restores the embedded vtable when history is disabled");
+    Check(CommonAIHistoryStream_00792A3C == &fakeStream, "0x005F6250 leaves a shared stream untouched when +0x9C is zero");
+    Check(object.fieldA0 == 0, "0x005F6250 clears +0xA0 even when +0x9C is zero");
+    Check(events.empty(), "disabled scalar destruction closes no stream");
+
+    ResetHistoryDependencies();
+    SeedIdentity(object);
+    object.vtablePointer = kCorruptAIObjectVtable;
+    object.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    object.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::AIObjectIdentity *outerFlagsZeroResult = object.DeletingDestroy005F6190(0);
+    Check(outerFlagsZeroResult == &object, "0x005F6190 returns the outer object with flags zero");
+    Check(object.vtablePointer == kOuterAIObjectVtable, "0x005F6190 restores the outer vtable with flags zero");
+    Check(object.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x005F6190 restores the embedded vtable with flags zero");
+    Check(freedPointers.empty(), "0x005F6190 does not free the outer object with flags zero");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}}, "0x005F6190 closes the stream but does not free with flags zero");
+
+    ResetHistoryDependencies();
+    SeedIdentity(object);
+    object.vtablePointer = kCorruptAIObjectVtable;
+    object.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    object.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::AIObjectIdentity *outerFlagsOneResult = object.DeletingDestroy005F6190(1);
+    Check(outerFlagsOneResult == &object, "0x005F6190 returns the outer object with flags one");
+    Check(object.vtablePointer == kOuterAIObjectVtable, "0x005F6190 restores the outer vtable before freeing");
+    Check(object.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x005F6190 restores the embedded vtable before freeing");
+    Check(freedPointers.size() == 1, "0x005F6190 frees only the outer object when bit zero is set");
+    Check(freedPointers.at(0) == &object, "0x005F6190 passes the outer object to the free-memory helper");
+    Check(events ==
+              std::vector<DependencyEvent>{
+                  {"close", "stream"},
+                  {"free", PointerText(&object)},
+              },
+          "0x005F6190 closes the shared stream before freeing the outer object");
 
     constexpr std::size_t kCopiedNameBytes = 0x3F;
     object.SetOwnerIdAndName005F62B0(7, "Alice");
@@ -202,6 +306,7 @@ int main() {
     Check(object.ownerName[sizeof("Unknown")] == 'N', "0x005F62B0 copies only Unknown and its terminator on the null path");
     CheckUncopiedNameTail(object.ownerName, kCopiedNameBytes, "0x005F62B0 leaves the uncopied tail unchanged after the null fallback");
 
+    ResetHistoryDependencies();
     SeedIdentity(object);
     object.SetHistoryLoggingEnabled005F6310(1);
     Check(object.historyLoggingEnabled == 1, "0x005F6310 stores the enabled flag at +0x9C");

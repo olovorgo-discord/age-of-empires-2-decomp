@@ -464,6 +464,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             43,
         ),
         (
+            "ai_object_lifecycle_5f6160_5f624f_disassembly.txt",
+            0x005F6160,
+            0x005F6250,
+            "1B04EEC6F2EBF09E10385305354FE62F660CDE292146183581DC8A061AE6B169",
+            95,
+        ),
+        (
             "common_ai_history_logging_5f6310_5f6449_disassembly.txt",
             0x005F6310,
             0x005F6449,
@@ -500,14 +507,39 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
+    assert "executed 1,322 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,213 production reconstruction translation units" in normalized_analysis
-    assert "1,242" in normalized_analysis
+    assert "1,214 production reconstruction translation units" in normalized_analysis
+    assert "1,243" in normalized_analysis
     assert "29 test units comprise" in normalized_analysis
-    assert "All forty-three promoted source units" in normalized_analysis
+    assert "All forty-four promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
+
+
+
+def test_pc_ai_object_lifecycle_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "ai_object_lifecycle_5f6160_5f624f.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "240 bytes, 95 instructions",
+        "1B04EEC6F2EBF09E10385305354FE62F660CDE292146183581DC8A061AE6B169",
+        "0x005F6160",
+        "0x005F6180",
+        "0x005F6190",
+        "0x005F6250",
+        "0x00648EE0",
+        "0x00648EE4",
+        "closes the shared stream before freeing the outer object",
+        "The meanings of `+0x98`, `+0xA0`, and `+0xA4` remain unknown",
+    ):
+        assert token in normalized_analysis, token
 
 
 def test_pc_native_render_and_memory_translations_exist() -> None:
@@ -518,6 +550,35 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     performance_root = PROJECT_ROOT / "src" / "pc" / "performance"
     ai_root = PROJECT_ROOT / "src" / "pc" / "ai"
     expected_ai_sources = {
+        "ai_object_lifecycle_5f6160_5f6250.cpp": (
+            "0x005F6160",
+            "0x005F617B",
+            "0x005F617E",
+            "0x005F617F",
+            "0x005F6180",
+            "0x005F6186",
+            "0x005F6187",
+            "0x005F618F",
+            "0x005F6190",
+            "0x005F61AB",
+            "0x005F61AE",
+            "0x005F61AF",
+            "0x005F6250",
+            "0x005F6292",
+            "0x005F6243",
+            "0x005F624F",
+            "0x00648EE0",
+            "0x00648EE4",
+            "0x006137BE",
+            "0x00613896",
+            "0x00792A3C",
+            "(deletingFlags & 1U)",
+            "historyLoggingEnabled != 0",
+            "CommonAIHistoryStream_00792A3C != nullptr",
+            "fieldA0 = 0",
+            "baseObject.ScalarDestroy005F6180()",
+            "Byte-equivalence verification is still pending.",
+        ),
         "ai_object_identity_5f62a0_5f6300.cpp": (
             "0x005F62A0",
             "0x005F62A3",
@@ -1418,7 +1479,9 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "FormatAIHistoryText_006154AC",
         "WriteAIHistoryRecord_006144AF",
         "FlushAIHistoryStream_00617115",
-        "offsetof(AIObjectIdentity, baseVtable004) == 0x004)",
+        "offsetof(AIObjectEmbedded, vtablePointer) == 0x000)",
+        "sizeof(AIObjectEmbedded) == 0x004)",
+        "offsetof(AIObjectIdentity, baseObject) == 0x004)",
         "offsetof(AIObjectIdentity, baseName008) == 0x008)",
         "offsetof(AIObjectIdentity, baseNameBuffer00C) == 0x00C)",
         "sizeof(AIObjectIdentity::baseNameBuffer00C) == 0x40)",
@@ -1426,6 +1489,13 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "offsetof(AIObjectIdentity, ownerName) == 0x50)",
         "offsetof(AIObjectIdentity, field98) == 0x98)",
         "offsetof(AIObjectIdentity, historyLoggingEnabled) == 0x9C)",
+        "offsetof(AIObjectIdentity, fieldA0) == 0xA0)",
+        "offsetof(AIObjectIdentity, fieldA4) == 0xA4)",
+        "AIObjectEmbedded *DeletingDestroy005F6160(std::uint32_t deletingFlags)",
+        "void ScalarDestroy005F6180()",
+        "AIObjectIdentity *DeletingDestroy005F6190(std::uint32_t deletingFlags)",
+        "void ScalarDestroy005F6250()",
+        "void FreeMemory_006137BE(void *pointer)",
     ):
         assert token in ai_header, token
     for token in (
@@ -2254,7 +2324,9 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "0x005F63A0",
         "0x00792A3C",
         "0x00680A3C",
-        "offsetof(aoe2::pc::AIObjectIdentity, baseVtable004) == 0x004)",
+        "offsetof(aoe2::pc::AIObjectEmbedded, vtablePointer) == 0x000)",
+        "sizeof(aoe2::pc::AIObjectEmbedded) == 0x004)",
+        "offsetof(aoe2::pc::AIObjectIdentity, baseObject) == 0x004)",
         "offsetof(aoe2::pc::AIObjectIdentity, baseName008) == 0x008)",
         "offsetof(aoe2::pc::AIObjectIdentity, baseNameBuffer00C) == 0x00C)",
         "sizeof(aoe2::pc::AIObjectIdentity::baseNameBuffer00C) == 0x40)",
@@ -2262,6 +2334,28 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "offsetof(aoe2::pc::AIObjectIdentity, ownerName) == 0x50)",
         "offsetof(aoe2::pc::AIObjectIdentity, field98) == 0x98)",
         "offsetof(aoe2::pc::AIObjectIdentity, historyLoggingEnabled) == 0x9C)",
+        "offsetof(aoe2::pc::AIObjectIdentity, fieldA0) == 0xA0)",
+        "offsetof(aoe2::pc::AIObjectIdentity, fieldA4) == 0xA4)",
+        "0x005F6160",
+        "0x005F6180",
+        "0x005F6190",
+        "0x005F6250",
+        "object.baseObject.DeletingDestroy005F6160(0)",
+        "object.baseObject.DeletingDestroy005F6160(1)",
+        "object.DeletingDestroy005F6190(0)",
+        "object.DeletingDestroy005F6190(1)",
+        "object.ScalarDestroy005F6250()",
+        "object.historyLoggingEnabled == 1",
+        "object.fieldA4 == 0xA5",
+        "leaves a shared stream untouched when +0x9C is zero",
+        "closes the shared stream before freeing the outer object",
+        "0x005F6160 returns the embedded object with flags zero",
+        "0x005F6160 restores the embedded vtable with flags zero",
+        "0x005F6160 frees only the embedded object when bit zero is set",
+        "0x005F6250 restores the embedded vtable after closing the stream",
+        "0x005F6250 preserves the separate byte at +0xA4",
+        "0x005F6190 restores the outer vtable with flags zero",
+        "0x005F6190 closes the shared stream before freeing the outer object",
         "object.GetOwnerId005F62A0() == kOwnerId",
         "object.GetField98_005F6300() == 0xABCD1234",
         'object.SetOwnerIdAndName005F62B0(7, "Alice")',

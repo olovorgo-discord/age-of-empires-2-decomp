@@ -19,11 +19,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,320 Ninja build edges, compiled 1,213 production reconstruction translation
+1,322 Ninja build edges, compiled 1,214 production reconstruction translation
 units, and compiled 29 test translation units. The 29 test units comprise 14
 recovered native tests and fifteen modern PC-native behavior tests. The build
-promotes forty-three PC-native source units, including thirty-five render-path
-sources, two AI identity and history sources, one game-world source, two UI sources, one
+promotes forty-four PC-native source units, including thirty-five render-path
+sources, three AI identity, lifecycle, and history sources, one game-world source, two UI sources, one
 performance source, and two memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -76,6 +76,12 @@ The newest AI identity callables are `0x005F62A0`, `0x005F62B0`, and
 that identifier, copies a `0x3F`-byte bounded owner name into the `+0x50`
 buffer, and falls back to the retail `"Unknown"` string for a null name. The
 second getter returns the positional field at `+0x98`.
+
+The new AI lifecycle callables are `0x005F6160`, `0x005F6180`,
+`0x005F6190`, and `0x005F6250`. They restore the embedded and outer vtables,
+honor only bit zero of each deleting-destructor flag, close and clear the
+shared history stream when `+0x9C` is enabled, clear `+0xA0`, and destroy the
+embedded object at `+0x04`.
 
 The base constructor at `0x005F6100` establishes an embedded vtable at
 `+0x04`, a base-name pointer at `+0x08`, and a `0x3F`-byte copied base-name
@@ -171,6 +177,8 @@ the game-session performance and host-options notes are in
 [`analysis/game_session_performance_5dbbb0_5e9020.md`](analysis/game_session_performance_5dbbb0_5e9020.md),
 the AI object identity notes are in
 [`analysis/ai_object_identity_5f62a0_5f6300.md`](analysis/ai_object_identity_5f62a0_5f6300.md),
+the AI object lifecycle notes are in
+[`analysis/ai_object_lifecycle_5f6160_5f624f.md`](analysis/ai_object_lifecycle_5f6160_5f624f.md),
 the common-AI history notes are in
 [`analysis/common_ai_history_logging_5f6310_5f6448.md`](analysis/common_ai_history_logging_5f6310_5f6448.md),
 the doubly linked object detachment notes are in

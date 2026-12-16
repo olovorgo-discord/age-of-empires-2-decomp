@@ -32,6 +32,16 @@ It contains 96 bytes, 43 instructions, and SHA-256
 Its callable code ends with `RET 8` at `0x005F6159`. Four NOP bytes occupy
 `0x005F615C` through `0x005F615F`.
 
+The adjacent lifecycle grouping is also promoted. The
+`0x005F6160` through `0x005F6250` listing is preserved in
+[`ai_object_lifecycle_5f6160_5f624f_disassembly.txt`](ai_object_lifecycle_5f6160_5f624f_disassembly.txt).
+It contains 240 bytes, 95 instructions, and SHA-256
+`1B04EEC6F2EBF09E10385305354FE62F660CDE292146183581DC8A061AE6B169`.
+That grouping reconstructs both deleting/scalar destructor pairs and retains
+the overlapping outer constructor at `0x005F61B0` as layout evidence. Full
+behavioral details are in
+[`ai_object_lifecycle_5f6160_5f624f.md`](ai_object_lifecycle_5f6160_5f624f.md).
+
 ## Calling conventions and object layout
 
 All three identity callables are 32-bit x86 `thiscall` methods. `ECX` is the
@@ -65,7 +75,8 @@ the owner identifier.
 | Owner-name buffer | `+0x50` to `+0x97` | `0x3F`-byte copy destination of `0x005F62B0` |
 | Positional field | `+0x98` | Returned by `0x005F6300` |
 | Common-AI history flag | `+0x9C` | Stored by `0x005F6310` and tested by `0x005F6250` |
-| Additional field | `+0xA0` | Initialized by `0x005F61B0` and cleared by `0x005F6250` |
+| Destructor-cleared field | `+0xA0` | Initialized by `0x005F61B0` and cleared by `0x005F6250` |
+| Separate byte | `+0xA4` | Written by `0x005F61B0`; not modified by `0x005F6250` |
 
 The base name, owner identifier, and owner name are named conservatively. The
 retail image has no usable MSVC RTTI, and the concrete C++ class name remains
@@ -105,7 +116,9 @@ The promoted identity source is
 [`src/pc/ai/ai_object_identity_5f62a0_5f6300.cpp`](../src/pc/ai/ai_object_identity_5f62a0_5f6300.cpp),
 with the corrected layout in
 [`src/pc/ai/ai_object_identity.h`](../src/pc/ai/ai_object_identity.h). The
-behavioral test is
+adjacent lifecycle source is
+[`src/pc/ai/ai_object_lifecycle_5f6160_5f6250.cpp`](../src/pc/ai/ai_object_lifecycle_5f6160_5f6250.cpp).
+The behavioral test is
 [`src/pc/ai/pc_ai_object_identity_test.cpp`](../src/pc/ai/pc_ai_object_identity_test.cpp).
 
 The initial red MSVC x86 build compiled the identity test and failed at link
@@ -119,10 +132,13 @@ all fourteen registered PC-native tests, and both retail-data checks.
 
 ## Limits
 
-- `AIObjectIdentity` is a provisional class name because the retail image has
-  no usable RTTI.
-- The higher-level meaning of `+0x98` remains unknown.
-- `0x005F6100`, `0x005F6160`, `0x005F6190`, and `0x005F6250` are layout and
-  lifetime evidence and are not reconstructed as separate promoted callables.
+- `AIObjectEmbedded` and `AIObjectIdentity` are provisional class names
+  because the retail image has no usable RTTI.
+- The higher-level meanings of `+0x98`, `+0xA0`, and `+0xA4` remain unknown.
+- `0x005F6100`, `0x005F61B0`, and the fields at `+0xE4`, `+0xE8`, and
+  `+0xEC` are retained as layout and construction evidence. Reconstructing the
+  constructors as promoted callables remains future work.
+- `0x005F6160`, `0x005F6180`, `0x005F6190`, and `0x005F6250` are promoted in
+  [`ai_object_lifecycle_5f6160_5f6250.cpp`](../src/pc/ai/ai_object_lifecycle_5f6160_5f6250.cpp).
 - `0x00614D60` is treated as a bounded string copier with count `0x3F`.
 - Final linked-image placement and byte equivalence remain pending.
