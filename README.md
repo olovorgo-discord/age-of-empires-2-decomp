@@ -17,13 +17,13 @@ The verified modern build command is:
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -CleanConfigure
 ```
 
-The latest clean run used MSVC 14.50 for x86 and completed with exit code 0.
+The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,318 Ninja build edges, compiled 1,212 production reconstruction translation
+1,320 Ninja build edges, compiled 1,213 production reconstruction translation
 units, and compiled 29 test translation units. The 29 test units comprise 14
 recovered native tests and fifteen modern PC-native behavior tests. The build
-promotes forty-two PC-native source units, including thirty-five render-path
-sources, one AI identity source, one game-world source, two UI sources, one
+promotes forty-three PC-native source units, including thirty-five render-path
+sources, two AI identity and history sources, one game-world source, two UI sources, one
 performance source, and two memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -73,10 +73,20 @@ final linked-image placement remains pending.
 
 The newest AI identity callables are `0x005F62A0`, `0x005F62B0`, and
 `0x005F6300`. The first getter returns the field at `+0x4C`. The setter stores
-that identifier, copies a `0x3F`-byte bounded name into the `+0x50` buffer, and
-falls back to the retail `"Unknown"` string for a null name. The second getter
-returns the positional field at `+0x98`. Nearby constructor, destructor, and
-logging evidence keeps the common-AI history flag distinct at `+0x9C`.
+that identifier, copies a `0x3F`-byte bounded owner name into the `+0x50`
+buffer, and falls back to the retail `"Unknown"` string for a null name. The
+second getter returns the positional field at `+0x98`.
+
+The base constructor at `0x005F6100` establishes an embedded vtable at
+`+0x04`, a base-name pointer at `+0x08`, and a `0x3F`-byte copied base-name
+buffer at `+0x0C`. The common-AI history method at `0x005F6310` stores its
+flag at `+0x9C`, opens `c:\aoeai.txt` in mode `"wa"`, and closes the shared
+stream when disabled. Its record formatter at `0x005F63A0` filters on the
+owner ID at `+0x4C`, formats into a `0x400`-byte buffer, writes either
+`"P#%d\n"` or `"P#%d %s: %s\n"` using the base-name buffer at `+0x0C`, and
+flushes the stream. Twenty direct cdecl callers across the AI subsystem pass the
+AI object first and the format second, and none consume the formatter return
+value.
 
 The two newest memory helpers are `0x00543950` and `0x006139B4`. The first
 validates a signed size and calls `VirtualFree` with `MEM_DECOMMIT`. The second
@@ -161,6 +171,8 @@ the game-session performance and host-options notes are in
 [`analysis/game_session_performance_5dbbb0_5e9020.md`](analysis/game_session_performance_5dbbb0_5e9020.md),
 the AI object identity notes are in
 [`analysis/ai_object_identity_5f62a0_5f6300.md`](analysis/ai_object_identity_5f62a0_5f6300.md),
+the common-AI history notes are in
+[`analysis/common_ai_history_logging_5f6310_5f6448.md`](analysis/common_ai_history_logging_5f6310_5f6448.md),
 the doubly linked object detachment notes are in
 [`analysis/doubly_linked_object_detach_561180.md`](analysis/doubly_linked_object_detach_561180.md),
 the shared-base cleanup notes are in

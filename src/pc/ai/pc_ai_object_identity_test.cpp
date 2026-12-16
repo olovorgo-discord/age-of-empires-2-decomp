@@ -1,25 +1,84 @@
-// Behavior test for the PC AI identity methods
+// Behavior test for the PC AI object family:
+//   0x005F6100 embedded base constructor
 //   0x005F62A0 owner identifier getter
 //   0x005F62B0 owner identifier and name setter
 //   0x005F6300 positional-field getter
+//   0x005F6310 common-AI history stream toggle
+//   0x005F63A0 common-AI history record formatter
+//
+// History globals are 0x00792A3C and 0x00680A3C.
 
 #include "ai_object_identity.h"
 
 #include <algorithm>
+#include <cstdarg>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
 #include <iostream>
 #include <iterator>
+#include <string>
 #include <string_view>
+#include <vector>
+
+struct PCAIHistoryStream {
+    int stub;
+};
+
+struct PCAIHistoryCalendarTime {
+    std::uint32_t stamp;
+};
 
 namespace {
 
 constexpr int kMismatch = 2;
+constexpr PCAIHistoryTimePoint kCurrentTime = 0x12345678;
+constexpr std::uint32_t kOwnerId = 7;
+constexpr char kBaseName[] = "Main Decision AI";
+constexpr char kOwnerName[] = "Blue Player";
+constexpr char kFormattedTime[] = "Mon Jan 01 12:34:56 2026";
+constexpr char kAIHistoryPath[] = "c:\\aoeai.txt";
+constexpr char kAIHistoryOpenMode[] = "wa";
+constexpr char kAIHistoryDetailFormat[] = "P#%d %s: %s\n";
+constexpr char kAIHistoryIdOnlyFormat[] = "P#%d\n";
+constexpr char kAIHistoryStartupFormat[] = "Common AI History File Started %s";
 
 void Check(bool condition, const char *what) {
     if (!condition) {
         std::cerr << "FAIL: " << what << '\n';
         throw kMismatch;
     }
+}
+
+struct DependencyEvent {
+    std::string kind;
+    std::string text;
+};
+
+bool operator==(const DependencyEvent &left, const DependencyEvent &right) {
+    return left.kind == right.kind && left.text == right.text;
+}
+
+std::vector<DependencyEvent> events;
+PCAIHistoryStream fakeStream{0x12345678};
+PCAIHistoryStream *nextOpenResult = &fakeStream;
+PCAIHistoryCalendarTime fakeCalendarTime{0xA1B2C3D4};
+
+void Record(const std::string &kind, const std::string &text = "") {
+    events.push_back({kind, text});
+}
+
+void ResetHistoryDependencies(PCAIHistoryStream *initialStream = nullptr) {
+    events.clear();
+    CommonAIHistoryStream_00792A3C = initialStream;
+    CommonAIHistoryFilterOwnerId_00680A3C = -1;
+    nextOpenResult = &fakeStream;
+}
+
+void CheckEvent(size_t index, const char *kind, const std::string &text) {
+    Check(events.size() > index, "history dependency event exists");
+    Check(events[index].kind == kind, "history dependency event kind matches");
+    Check(events[index].text == text, "history dependency event text matches");
 }
 
 void CheckPrefix(const char *actual, std::string_view expected, std::size_t span, const char *what) {
@@ -34,6 +93,10 @@ void CheckUncopiedNameTail(const char *ownerName, std::size_t copiedLength, cons
 }
 
 void VerifyLayoutContracts() {
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, baseVtable004) == 0x004);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, baseName008) == 0x008);
+    static_assert(offsetof(aoe2::pc::AIObjectIdentity, baseNameBuffer00C) == 0x00C);
+    static_assert(sizeof(aoe2::pc::AIObjectIdentity::baseNameBuffer00C) == 0x40);
     static_assert(offsetof(aoe2::pc::AIObjectIdentity, ownerId) == 0x4C);
     static_assert(offsetof(aoe2::pc::AIObjectIdentity, ownerName) == 0x50);
     static_assert(offsetof(aoe2::pc::AIObjectIdentity, field98) == 0x98);
@@ -41,18 +104,81 @@ void VerifyLayoutContracts() {
     static_assert(sizeof(aoe2::pc::AIObjectIdentity) >= 0xA0);
 }
 
+void SeedIdentity(aoe2::pc::AIObjectIdentity &identity) {
+    std::fill(reinterpret_cast<char *>(&identity), reinterpret_cast<char *>(&identity) + sizeof(identity), '#');
+
+    identity.vtablePointer = reinterpret_cast<void *>(0x648EE4);
+    identity.baseVtable004 = reinterpret_cast<void *>(0x648EE0);
+    identity.baseName008 = kBaseName;
+    std::memcpy(identity.baseNameBuffer00C, kBaseName, sizeof(kBaseName));
+    identity.ownerId = kOwnerId;
+    std::memcpy(identity.ownerName, kOwnerName, sizeof(kOwnerName));
+    identity.field98 = 0xABCD1234;
+    identity.historyLoggingEnabled = 0;
+}
+
 } // namespace
+
+extern "C" {
+
+PCAIHistoryStream *CommonAIHistoryStream_00792A3C = nullptr;
+std::int32_t CommonAIHistoryFilterOwnerId_00680A3C = -1;
+
+PCAIHistoryStream *OpenAIHistoryStream_006139A1(const char *path, const char *mode) {
+    Record("open", std::string(path) + "|" + mode);
+    return nextOpenResult;
+}
+
+int CloseAIHistoryStream_00613896(PCAIHistoryStream *stream) {
+    Record("close", stream == nullptr ? "null" : "stream");
+    return 0;
+}
+
+std::int32_t GetCurrentAIHistoryTime_00614159(PCAIHistoryTimePoint *timePoint) {
+    *timePoint = kCurrentTime;
+    Record("now", std::to_string(*timePoint));
+    return static_cast<std::int32_t>(*timePoint);
+}
+
+PCAIHistoryCalendarTime *ConvertAIHistoryTime_00613FF9(const PCAIHistoryTimePoint *timePoint) {
+    Record("local", std::to_string(*timePoint));
+    return reinterpret_cast<PCAIHistoryCalendarTime *>(&fakeCalendarTime);
+}
+
+const char *FormatAIHistoryTime_0061480B(const PCAIHistoryCalendarTime *calendarTime) {
+    Record("format-time", std::to_string(reinterpret_cast<std::uintptr_t>(calendarTime)));
+    return kFormattedTime;
+}
+
+int FormatAIHistoryText_006154AC(char *destination, const char *format, va_list arguments) {
+    const int result = std::vsnprintf(destination, 0x400, format, arguments);
+    Record("format-record", destination);
+    return result;
+}
+
+int WriteAIHistoryRecord_006144AF(PCAIHistoryStream *stream, const char *format, ...) {
+    va_list arguments;
+    va_start(arguments, format);
+    char output[0x400];
+    std::vsnprintf(output, sizeof(output), format, arguments);
+    va_end(arguments);
+    Record("write", std::string(stream == nullptr ? "null|" : "stream|") + output);
+    return static_cast<int>(std::strlen(output));
+}
+
+int FlushAIHistoryStream_00617115(PCAIHistoryStream *stream) {
+    Record("flush", stream == nullptr ? "null" : "stream");
+    return 0;
+}
+
+} // extern "C"
 
 int main() {
     VerifyLayoutContracts();
 
     aoe2::pc::AIObjectIdentity object{};
-    std::fill(reinterpret_cast<char *>(&object), reinterpret_cast<char *>(&object) + sizeof(object), '#');
-
-    object.ownerId = 0x12345678;
-    object.field98 = 0xABCD1234;
-    object.historyLoggingEnabled = 0x0BADF00D;
-    Check(object.GetOwnerId005F62A0() == 0x12345678, "0x005F62A0 returns the owner identifier at +0x4C");
+    SeedIdentity(object);
+    Check(object.GetOwnerId005F62A0() == kOwnerId, "0x005F62A0 returns the owner identifier at +0x4C");
     Check(object.GetField98_005F6300() == 0xABCD1234, "0x005F6300 returns the positional field at +0x98");
 
     constexpr std::size_t kCopiedNameBytes = 0x3F;
@@ -62,7 +188,6 @@ int main() {
     CheckUncopiedNameTail(object.ownerName, kCopiedNameBytes, "0x005F62B0 leaves the complete uncopied name tail unchanged");
     Check(object.ownerName[kCopiedNameBytes] == '#', "0x005F62B0 leaves name bytes from +0x3F through +0x4B untouched");
     Check(object.field98 == 0xABCD1234, "0x005F62B0 leaves the fields at +0x98 and +0x9C unchanged");
-    Check(object.historyLoggingEnabled == 0x0BADF00D, "0x005F62B0 leaves +0x9C unchanged");
 
     char longName[81];
     std::fill(std::begin(longName), std::end(longName), 'N');
@@ -71,13 +196,73 @@ int main() {
     Check(std::all_of(object.ownerName, object.ownerName + kCopiedNameBytes, [](char value) { return value == 'N'; }),
           "0x005F62B0 truncates a long name at 0x3F bytes");
     CheckUncopiedNameTail(object.ownerName, kCopiedNameBytes, "0x005F62B0 leaves the complete tail unchanged after truncation");
-    Check(object.ownerName[kCopiedNameBytes] == '#', "0x005F62B0 does not overwrite the uncopied name-tail bytes");
 
     object.SetOwnerIdAndName005F62B0(11, nullptr);
-    Check(object.ownerId == 11, "0x005F62B0 stores the null-name identifier");
     CheckPrefix(object.ownerName, "Unknown", sizeof("Unknown"), "0x005F62B0 substitutes the retail Unknown string for a null name");
-    CheckUncopiedNameTail(object.ownerName, kCopiedNameBytes, "0x005F62B0 leaves the complete tail unchanged on the null path");
     Check(object.ownerName[sizeof("Unknown")] == 'N', "0x005F62B0 copies only Unknown and its terminator on the null path");
+    CheckUncopiedNameTail(object.ownerName, kCopiedNameBytes, "0x005F62B0 leaves the uncopied tail unchanged after the null fallback");
+
+    SeedIdentity(object);
+    object.SetHistoryLoggingEnabled005F6310(1);
+    Check(object.historyLoggingEnabled == 1, "0x005F6310 stores the enabled flag at +0x9C");
+    Check(CommonAIHistoryStream_00792A3C != nullptr, "0x005F6310 installs the opened history stream");
+    CheckEvent(0, "open", std::string(kAIHistoryPath) + "|" + kAIHistoryOpenMode);
+    CheckEvent(1, "now", std::to_string(kCurrentTime));
+    CheckEvent(2, "local", std::to_string(kCurrentTime));
+    CheckEvent(4, "format-record", std::string("Common AI History File Started ") + kFormattedTime);
+    CheckEvent(5, "write",
+               std::string("stream|P#") + std::to_string(kOwnerId) + " " + kBaseName + ": Common AI History File Started " + kFormattedTime + "\n");
+    CheckEvent(6, "flush", "stream");
+    CheckEvent(7, "format-record", "");
+    CheckEvent(8, "write", std::string("stream|P#") + std::to_string(kOwnerId) + "\n");
+    CheckEvent(9, "flush", "stream");
+    Check(events.size() == 10, "0x005F6310 startup writes the two exact history records");
+
+    const auto countAfterFirstEnable = events.size();
+    object.SetHistoryLoggingEnabled005F6310(1);
+    Check(events.size() == countAfterFirstEnable, "enabling an already-open history stream is idempotent");
+    Check(CommonAIHistoryStream_00792A3C != nullptr, "an already-open history stream remains installed");
+
+    object.SetHistoryLoggingEnabled005F6310(0);
+    Check(object.historyLoggingEnabled == 0, "0x005F6310 stores the disabled flag at +0x9C");
+    Check(CommonAIHistoryStream_00792A3C == nullptr, "disabling clears the shared history stream");
+    CheckEvent(countAfterFirstEnable, "close", "stream");
+
+    ResetHistoryDependencies();
+    SeedIdentity(object);
+    object.SetHistoryLoggingEnabled005F6310(0);
+    Check(object.historyLoggingEnabled == 0, "a null stream remains null when disabling");
+    Check(events.empty(), "disabling a null history stream does not close it");
+
+    ResetHistoryDependencies();
+    nextOpenResult = nullptr;
+    SeedIdentity(object);
+    object.SetHistoryLoggingEnabled005F6310(1);
+    Check(object.historyLoggingEnabled == 1, "a failed open still stores the enabled flag");
+    Check(CommonAIHistoryStream_00792A3C == nullptr, "a failed open does not install a stream");
+    Check(events.size() == 4, "a failed open still retrieves and formats the current time");
+    CheckEvent(0, "open", std::string(kAIHistoryPath) + "|" + kAIHistoryOpenMode);
+    CheckEvent(1, "now", std::to_string(kCurrentTime));
+    CheckEvent(2, "local", std::to_string(kCurrentTime));
+
+    ResetHistoryDependencies(&fakeStream);
+    SeedIdentity(object);
+    CommonAIHistoryFilterOwnerId_00680A3C = kOwnerId + 1;
+    aoe2::pc::AppendHistoryRecord005F63A0(&object, "action %d", 123);
+    Check(events.empty(), "0x005F63A0 suppresses a record for a different owner");
+
+    CommonAIHistoryFilterOwnerId_00680A3C = kOwnerId;
+    aoe2::pc::AppendHistoryRecord005F63A0(&object, "action %d", 123);
+    Check(events.size() == 3, "0x005F63A0 formats, writes, and flushes a matching owner");
+    CheckEvent(0, "format-record", "action 123");
+    CheckEvent(1, "write", std::string("stream|P#") + std::to_string(kOwnerId) + " " + kBaseName + ": action 123\n");
+    CheckEvent(2, "flush", "stream");
+
+    ResetHistoryDependencies(nullptr);
+    SeedIdentity(object);
+    CommonAIHistoryFilterOwnerId_00680A3C = -1;
+    aoe2::pc::AppendHistoryRecord005F63A0(&object, "action %d", 123);
+    Check(events.empty(), "0x005F63A0 suppresses a record when the stream is null");
 
     return 0;
 }

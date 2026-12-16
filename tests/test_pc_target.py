@@ -456,6 +456,20 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             "DC397FF1B3EA145CEAFC8381A6CBBA195FAFEF278B55BF727B3B0904EE88C9EC",
             60,
         ),
+        (
+            "ai_object_base_constructor_5f6100_5f615f_disassembly.txt",
+            0x005F6100,
+            0x005F6160,
+            "B889DEA88BE1DAE0335B8727A7CE668736C05A496D51A37350B53972BA1AD8A1",
+            43,
+        ),
+        (
+            "common_ai_history_logging_5f6310_5f6449_disassembly.txt",
+            0x005F6310,
+            0x005F6449,
+            "7E1D2B9DACA5E861141E7528EE15ACC01CBC490B94934609169C1F099C48FC4A",
+            108,
+        ),
     )
 
     for filename, start, end, expected_hash, expected_count in cases:
@@ -489,10 +503,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,212 production reconstruction translation units" in normalized_analysis
-    assert "1,241" in normalized_analysis
+    assert "1,213 production reconstruction translation units" in normalized_analysis
+    assert "1,242" in normalized_analysis
     assert "29 test units comprise" in normalized_analysis
-    assert "All forty-two promoted source units" in normalized_analysis
+    assert "All forty-three promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -527,6 +541,34 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "Unknown",
             "kOwnerNameCopyLength = 0x3F",
             "GetField98_005F6300",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "common_ai_history_logging_5f6310_5f6448.cpp": (
+            "0x005F6310",
+            "0x005F6390",
+            "0x005F6391",
+            "0x005F639F",
+            "0x005F63A0",
+            "0x005F6448",
+            "0x00792A3C",
+            "0x00680A3C",
+            "0x006139A1",
+            "0x00613896",
+            "0x00614159",
+            "0x00613FF9",
+            "0x0061480B",
+            "0x006154AC",
+            "0x006144AF",
+            "0x00617115",
+            "kHistoryMessageBufferSize = 0x400",
+            '"c:\\\\aoeai.txt"',
+            '"wa"',
+            '"Common AI History File Started %s"',
+            '"P#%d\\n"',
+            '"P#%d %s: %s\\n"',
+            "filteredOwnerId != kAllOwners",
+            "static_cast<std::uint32_t>(filteredOwnerId) != identity->ownerId",
+            "AppendHistoryRecord005F63A0",
             "Byte-equivalence verification is still pending.",
         ),
     }
@@ -1363,6 +1405,29 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     performance_header = performance_header_path.read_text(
         encoding="utf-8"
     )
+    ai_header = ai_header_path.read_text(encoding="utf-8")
+    for token in (
+        "using PCAIHistoryTimePoint = std::uint32_t;",
+        "extern PCAIHistoryStream *CommonAIHistoryStream_00792A3C;",
+        "extern std::int32_t CommonAIHistoryFilterOwnerId_00680A3C;",
+        "OpenAIHistoryStream_006139A1",
+        "CloseAIHistoryStream_00613896",
+        "GetCurrentAIHistoryTime_00614159",
+        "ConvertAIHistoryTime_00613FF9",
+        "FormatAIHistoryTime_0061480B",
+        "FormatAIHistoryText_006154AC",
+        "WriteAIHistoryRecord_006144AF",
+        "FlushAIHistoryStream_00617115",
+        "offsetof(AIObjectIdentity, baseVtable004) == 0x004)",
+        "offsetof(AIObjectIdentity, baseName008) == 0x008)",
+        "offsetof(AIObjectIdentity, baseNameBuffer00C) == 0x00C)",
+        "sizeof(AIObjectIdentity::baseNameBuffer00C) == 0x40)",
+        "offsetof(AIObjectIdentity, ownerId) == 0x4C)",
+        "offsetof(AIObjectIdentity, ownerName) == 0x50)",
+        "offsetof(AIObjectIdentity, field98) == 0x98)",
+        "offsetof(AIObjectIdentity, historyLoggingEnabled) == 0x9C)",
+    ):
+        assert token in ai_header, token
     for token in (
         "storage[0x208]",
         "sizeof(GraphicSurface) == 0x208",
@@ -2181,31 +2246,60 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert ai_test_path.is_file()
     ai_test = ai_test_path.read_text(encoding="utf-8")
     for token in (
+        "0x005F6100",
         "0x005F62A0",
         "0x005F62B0",
         "0x005F6300",
-        "offsetof(aoe2::pc::AIObjectIdentity, ownerId) == 0x4C",
-        "offsetof(aoe2::pc::AIObjectIdentity, ownerName) == 0x50",
-        "offsetof(aoe2::pc::AIObjectIdentity, field98) == 0x98",
-        "offsetof(aoe2::pc::AIObjectIdentity, historyLoggingEnabled) ==",
-        "0x9C",
-        "object.GetOwnerId005F62A0() == 0x12345678",
+        "0x005F6310",
+        "0x005F63A0",
+        "0x00792A3C",
+        "0x00680A3C",
+        "offsetof(aoe2::pc::AIObjectIdentity, baseVtable004) == 0x004)",
+        "offsetof(aoe2::pc::AIObjectIdentity, baseName008) == 0x008)",
+        "offsetof(aoe2::pc::AIObjectIdentity, baseNameBuffer00C) == 0x00C)",
+        "sizeof(aoe2::pc::AIObjectIdentity::baseNameBuffer00C) == 0x40)",
+        "offsetof(aoe2::pc::AIObjectIdentity, ownerId) == 0x4C)",
+        "offsetof(aoe2::pc::AIObjectIdentity, ownerName) == 0x50)",
+        "offsetof(aoe2::pc::AIObjectIdentity, field98) == 0x98)",
+        "offsetof(aoe2::pc::AIObjectIdentity, historyLoggingEnabled) == 0x9C)",
+        "object.GetOwnerId005F62A0() == kOwnerId",
         "object.GetField98_005F6300() == 0xABCD1234",
         'object.SetOwnerIdAndName005F62B0(7, "Alice")',
         "kCopiedNameBytes = 0x3F",
         "object.ownerName[kCopiedNameBytes] == '#'",
         "std::all_of(",
-        "object.ownerName + kCopiedNameBytes",
+        "ownerName + copiedLength",
         "CheckUncopiedNameTail",
         "ownerName + (0x98 - 0x50)",
         "leaves the complete uncopied name tail unchanged",
         "leaves the complete tail unchanged after truncation",
-        "leaves the complete tail unchanged on the null path",
+        "leaves the uncopied tail unchanged after the null fallback",
         "object.SetOwnerIdAndName005F62B0(11, nullptr)",
         '"Unknown"',
         "object.ownerName[sizeof(\"Unknown\")] == 'N'",
         "object.field98 == 0xABCD1234",
-        "object.historyLoggingEnabled == 0x0BADF00D",
+        "kAIHistoryPath[] = \"c:\\\\aoeai.txt\"",
+        "kAIHistoryOpenMode[] = \"wa\"",
+        "kAIHistoryStartupFormat[] = \"Common AI History File Started %s\"",
+        "kAIHistoryIdOnlyFormat[] = \"P#%d\\n\"",
+        "kAIHistoryDetailFormat[] = \"P#%d %s: %s\\n\"",
+        "ResetHistoryDependencies",
+        "nextOpenResult",
+        "CommonAIHistoryFilterOwnerId_00680A3C",
+        "CommonAIHistoryStream_00792A3C",
+        "object.SetHistoryLoggingEnabled005F6310(1)",
+        "object.SetHistoryLoggingEnabled005F6310(0)",
+        "events.size() == 10",
+        "startup writes the two exact history records",
+        "enabling an already-open history stream is idempotent",
+        "disabling clears the shared history stream",
+        "disabling a null history stream does not close it",
+        "a failed open still stores the enabled flag",
+        "a failed open still retrieves and formats the current time",
+        "0x005F63A0 suppresses a record for a different owner",
+        "0x005F63A0 formats, writes, and flushes a matching owner",
+        "0x005F63A0 suppresses a record when the stream is null",
+        "AppendHistoryRecord005F63A0(&object, \"action %d\", 123)",
     ):
         assert token in ai_test, token
 

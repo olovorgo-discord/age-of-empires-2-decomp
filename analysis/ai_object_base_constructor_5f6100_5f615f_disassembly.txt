@@ -1,0 +1,43 @@
+005F6100 8b442408           mov      eax, dword ptr [esp + 8]
+005F6104 53                 push     ebx
+005F6105 8bd9               mov      ebx, ecx
+005F6107 894304             mov      dword ptr [ebx + 4], eax
+005F610A 8b442408           mov      eax, dword ptr [esp + 8]
+005F610E 85c0               test     eax, eax
+005F6110 c703e08e6400       mov      dword ptr [ebx], 0x648ee0
+005F6116 7415               je       0x5f612d
+005F6118 6a3f               push     0x3f
+005F611A 8d4b08             lea      ecx, [ebx + 8]
+005F611D 50                 push     eax
+005F611E 51                 push     ecx
+005F611F e83cec0100         call     0x614d60
+005F6124 83c40c             add      esp, 0xc
+005F6127 8bc3               mov      eax, ebx
+005F6129 5b                 pop      ebx
+005F612A c20800             ret      8
+005F612D 56                 push     esi
+005F612E 57                 push     edi
+005F612F bfe83c6800         mov      edi, 0x683ce8
+005F6134 83c9ff             or       ecx, 0xffffffff
+005F6137 33c0               xor      eax, eax
+005F6139 8d5308             lea      edx, [ebx + 8]
+005F613C f2ae               repne scasb al, byte ptr es:[edi]
+005F613E f7d1               not      ecx
+005F6140 2bf9               sub      edi, ecx
+005F6142 8bc1               mov      eax, ecx
+005F6144 8bf7               mov      esi, edi
+005F6146 8bfa               mov      edi, edx
+005F6148 c1e902             shr      ecx, 2
+005F614B f3a5               rep movsd dword ptr es:[edi], dword ptr [esi]
+005F614D 8bc8               mov      ecx, eax
+005F614F 8bc3               mov      eax, ebx
+005F6151 83e103             and      ecx, 3
+005F6154 f3a4               rep movsb byte ptr es:[edi], byte ptr [esi]
+005F6156 5f                 pop      edi
+005F6157 5e                 pop      esi
+005F6158 5b                 pop      ebx
+005F6159 c20800             ret      8
+005F615C 90                 nop
+005F615D 90                 nop
+005F615E 90                 nop
+005F615F 90                 nop
