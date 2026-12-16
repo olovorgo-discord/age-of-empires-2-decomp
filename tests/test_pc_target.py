@@ -450,6 +450,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             6,
         ),
         (
+            "resource_ai_component_0048a030_0048a11f_disassembly.txt",
+            0x0048A030,
+            0x0048A120,
+            "55BD28E8FD2BD76878E3E42531437F0A07557BE231BDA0374A043C86ADF710B0",
+            81,
+        ),
+        (
             "inf_ai_component_5f6fa0_5f6fff_disassembly.txt",
             0x005F6FA0,
             0x005F7000,
@@ -542,16 +549,45 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,332 build edges" in normalized_analysis
+    assert "executed 1,334 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,219 production reconstruction translation units" in normalized_analysis
-    assert "1,248" in normalized_analysis
+    assert "1,220 production reconstruction translation units" in normalized_analysis
+    assert "1,249" in normalized_analysis
     assert "29 test units comprise" in normalized_analysis
-    assert "All forty-nine promoted source units" in normalized_analysis
+    assert "All fifty promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
+
+
+def test_pc_resource_ai_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "resource_ai_component_0048a030_0048a11f.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "240 bytes, 81 instructions",
+        "55BD28E8FD2BD76878E3E42531437F0A07557BE231BDA0374A043C86ADF710B0",
+        "0x0048A030",
+        "0x0048A070",
+        "0x0048A090",
+        "0x0048A110",
+        "0x0063996C",
+        "0x0048A30E",
+        "0x0048A6AE",
+        "0x0048A9E1",
+        "RET 0x18 establishes six four-byte stack arguments",
+        "The direct call site at `0x0048A30E` pushes exactly six stack words",
+        "Store zero at `+0xF0` and its second argument at `+0xF4`",
+        "passes four bytes from its second stack argument to `+0xF4` through `0x00542850`",
+        "void TransferGuardedBytes_00542850(const void *source, void *destination, std::uint32_t count)",
+        "The larger retail Resource AI-derived object beginning at `+0xF8` is not modeled",
+    ):
+        assert token in normalized_analysis, token
 
 
 def test_pc_inf_ai_analysis_documents_evidence() -> None:
@@ -706,6 +742,35 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     performance_root = PROJECT_ROOT / "src" / "pc" / "performance"
     ai_root = PROJECT_ROOT / "src" / "pc" / "ai"
     expected_ai_sources = {
+        "resource_ai_component_0048a030_0048a11f.cpp": (
+            "0x0048A030",
+            "0x0048A11F",
+            "0x0048A06B",
+            "0x0048A08B",
+            "0x0048A102",
+            "0x0048A116",
+            "0x005F61B0",
+            "0x005F6250",
+            "0x00542850",
+            "0x0063996C",
+            "0x006137BE",
+            "0x0048A30E",
+            "0x0048A6AE",
+            "0x0048A9E1",
+            "kResourceAIModuleTypeId = 0x3EF",
+            '"Resource AI"',
+            '"ResAI"',
+            "ownerId, std::uint32_t fieldF4Value,",
+            "std::uint32_t unreadArgument010, std::uint32_t unreadArgument014,",
+            "AIObjectIdentity::Construct005F61B0(kResourceAIName, kResourceAIModuleTypeId, ownerId, fieldF4Value)",
+            "(deletingFlags & 1U)",
+            "fieldF0 = nullptr",
+            "fieldF4 = fieldF4Value",
+            "TransferGuardedBytes_00542850(fieldF4Source, &fieldF4, sizeof(fieldF4))",
+            "AIObjectIdentity::ScalarDestroy005F6250()",
+            "Larger retail Resource AI-derived fields are not modeled and may begin at or after",
+            "Byte-equivalence verification is still pending.",
+        ),
         "inf_ai_component_5f6fa0_5f6fff.cpp": (
             "0x005F6FA0",
             "0x005F6FFF",
@@ -1756,12 +1821,14 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     tactical_header_path = ai_root / "tactical_ai.h"
     trade_header_path = ai_root / "trade_ai.h"
     inf_header_path = ai_root / "inf_ai.h"
+    resource_header_path = ai_root / "resource_ai.h"
     assert performance_header_path.is_file()
     assert ai_header_path.is_file()
     assert strategy_header_path.is_file()
     assert tactical_header_path.is_file()
     assert trade_header_path.is_file()
     assert inf_header_path.is_file()
+    assert resource_header_path.is_file()
     ui_header = ui_header_path.read_text(encoding="utf-8")
     performance_header = performance_header_path.read_text(
         encoding="utf-8"
@@ -1771,6 +1838,20 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     tactical_header = tactical_header_path.read_text(encoding="utf-8")
     trade_header = trade_header_path.read_text(encoding="utf-8")
     inf_header = inf_header_path.read_text(encoding="utf-8")
+    resource_header = resource_header_path.read_text(encoding="utf-8")
+    for token in (
+        'struct ResourceAIComponent : AIObjectIdentity',
+        'Construct0048A030(std::uint32_t ownerId, std::uint32_t fieldF4Value, std::uint32_t unreadArgument00C,',
+        'std::uint32_t unreadArgument010, std::uint32_t unreadArgument014, std::uint32_t unreadArgument018);',
+        'DeletingDestroy0048A070(std::uint32_t deletingFlags)',
+        'Construct0048A090(std::uint32_t ownerId, const void *fieldF4Source)',
+        'ScalarDestroy0048A110()',
+        'offsetof(ResourceAIComponent, fieldF0) == 0x0F0',
+        'offsetof(ResourceAIComponent, fieldF4) == 0x0F4',
+        'sizeof(ResourceAIComponent) == 0x0F8',
+        'larger retail Resource AI-derived fields are not modeled and may begin at or after',
+    ):
+        assert token in resource_header, token
     for token in (
         'struct InfAIComponent : AIObjectIdentity',
         'Construct005F6FA0(std::uint32_t ownerId, std::uint32_t argument008)',
@@ -2708,6 +2789,32 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
          'kTradeAIAlternateOwnerId = 0x19',
          'kTradeAIUnusedArgument008 = 0x77665544',
          'kTradeAIName[] = "Trade AI"',
+         'kResourceAIModuleTypeId = 0x3EF',
+         'kResourceAIOwnerId = 0x55',
+         'kResourceAIFieldF4Value = 0x1C',
+         'kResourceAIUnreadArgument00C = 0xAA11BB22',
+         'kResourceAIUnreadArgument010 = 0x77',
+         'kResourceAIUnreadArgument014 = 0x12345678',
+         'kResourceAIUnreadArgument018 = 0x9ABCDEF0',
+         'kResourceAIAlternateOwnerId = 0x88',
+         'kResourceAITransferredValueF4 = 5',
+         'kResourceAIName[] = "Resource AI"',
+         'kAbbreviatedResourceAIName[] = "ResAI"',
+         'resource.Construct0048A030(kResourceAIOwnerId, kResourceAIFieldF4Value, kResourceAIUnreadArgument00C, kResourceAIUnreadArgument010,',
+         'resource.Construct0048A090(kResourceAIAlternateOwnerId, &kResourceAITransferredValueF4)',
+         'resource.ScalarDestroy0048A110()',
+         'resource.DeletingDestroy0048A070(0)',
+         'resource.DeletingDestroy0048A070(1)',
+         '0x0048A030 supplies the Resource AI module-type value 0x3EF',
+         '0x0048A030 stores its second argument at +0xF4',
+         '0x0048A030 does not call the guarded transfer helper',
+         '0x0048A090 stores four source bytes at +0xF4',
+         '0x0048A090 calls the guarded transfer helper exactly once',
+         '0x0048A110 preserves the field at +0xF0',
+         '0x0048A110 preserves the field at +0xF4',
+         '0x0048A070 preserves +0xF0 through the scalar destructor',
+         '0x0048A070 preserves +0xF4 through the scalar destructor',
+         '0x0048A070 closes the stream before freeing the Resource AI component',
          'kInfAIModuleTypeId = 0x3ED',
          'kInfAIOwnerId = 0x44',
          'kInfAIArgument008 = 0x1234ABCD',

@@ -1,4 +1,8 @@
 // Behavior test for the PC AI object family:
+//   0x0048A030 Resource AI component constructor
+//   0x0048A070 Resource AI deleting destructor
+//   0x0048A090 Resource AI alternate constructor
+//   0x0048A110 Resource AI scalar destructor
 //   0x005F5B90 Trade AI component constructor
 //   0x005F5BD0 Trade AI deleting destructor
 //   0x005F5BF0 Trade AI alternate constructor
@@ -28,6 +32,7 @@
 
 #include "ai_object_identity.h"
 #include "inf_ai.h"
+#include "resource_ai.h"
 #include "strategy_ai.h"
 #include "tactical_ai.h"
 #include "trade_ai.h"
@@ -73,6 +78,17 @@ constexpr std::uint32_t kTradeAIUnusedArgument008 = 0x77665544;
 constexpr std::uint32_t kInfAIModuleTypeId = 0x3ED;
 constexpr std::uint32_t kInfAIOwnerId = 0x44;
 constexpr std::uint32_t kInfAIArgument008 = 0x1234ABCD;
+constexpr std::uint32_t kResourceAIModuleTypeId = 0x3EF;
+constexpr std::uint32_t kResourceAIOwnerId = 0x55;
+constexpr std::uint32_t kResourceAIFieldF4Value = 0x1C;
+constexpr std::uint32_t kResourceAIUnreadArgument00C = 0xAA11BB22;
+constexpr std::uint32_t kResourceAIUnreadArgument010 = 0x77;
+constexpr std::uint32_t kResourceAIUnreadArgument014 = 0x12345678;
+constexpr std::uint32_t kResourceAIUnreadArgument018 = 0x9ABCDEF0;
+constexpr std::uint32_t kResourceAIAlternateOwnerId = 0x88;
+constexpr std::uint32_t kResourceAITransferredValueF4 = 5;
+constexpr char kResourceAIName[] = "Resource AI";
+constexpr char kAbbreviatedResourceAIName[] = "ResAI";
 constexpr char kInfAIName[] = "InfAI";
 constexpr char kTacticalAIName[] = "TacAI";
 constexpr char kTradeAIName[] = "Trade AI";
@@ -89,6 +105,7 @@ void *kStrategyAIObjectVtable = reinterpret_cast<void *>(0x00648BA0);
 void *kTacticalAIObjectVtable = reinterpret_cast<void *>(0x00648AE4);
 void *kTradeAIObjectVtable = reinterpret_cast<void *>(0x00648924);
 void *kInfAIObjectVtable = reinterpret_cast<void *>(0x00649100);
+void *kResourceAIObjectVtable = reinterpret_cast<void *>(0x0063996C);
 void *kCorruptAIObjectVtable = reinterpret_cast<void *>(0x00BAD00);
 constexpr char kAIHistoryIdOnlyFormat[] = "P#%d\n";
 constexpr char kAIHistoryStartupFormat[] = "Common AI History File Started %s";
@@ -247,6 +264,14 @@ void FreeMemory_006137BE(void *pointer) {
     Record("free", PointerText(pointer));
 }
 
+void TransferGuardedBytes_00542850(const void *source, void *destination, std::uint32_t count) {
+    if (source != nullptr && destination != nullptr && count >= sizeof(std::uint32_t)) {
+        std::memcpy(destination, source, sizeof(std::uint32_t));
+    }
+
+    Record("transfer-resource", PointerText(source) + "|" + PointerText(destination) + "|" + std::to_string(count));
+}
+
 char *CopyBoundedText_00614D60(char *destination, const char *source, std::uint32_t count) {
     Record("copy-base", std::string(source) + "|" + PointerText(destination) + "|" + std::to_string(count));
     for (std::uint32_t index = 0; index < count; ++index) {
@@ -316,6 +341,107 @@ int main() {
     Check(object.fieldE8 == 0x32, "0x005F61B0 stores 0x32 at +0xE8");
     Check(object.fieldEC == 0, "0x005F61B0 clears +0xEC");
     CheckEvent(0, "copy-base", std::string(kBaseName) + "|" + PointerText(object.baseObject.name) + "|63");
+
+    ResetHistoryDependencies();
+    aoe2::pc::ResourceAIComponent resource{};
+    std::fill(reinterpret_cast<char *>(&resource), reinterpret_cast<char *>(&resource) + sizeof(resource), '#');
+    resource.vtablePointer = kCorruptAIObjectVtable;
+    aoe2::pc::ResourceAIComponent *resourceResult =
+        resource.Construct0048A030(kResourceAIOwnerId, kResourceAIFieldF4Value, kResourceAIUnreadArgument00C, kResourceAIUnreadArgument010,
+                                   kResourceAIUnreadArgument014, kResourceAIUnreadArgument018);
+    Check(resourceResult == &resource, "0x0048A030 returns the Resource AI component");
+    Check(resource.vtablePointer == kResourceAIObjectVtable, "0x0048A030 installs the Resource AI vtable");
+    Check(resource.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x0048A030 constructs the embedded object through the identity constructor");
+    Check(resource.baseObject.moduleTypeId == kResourceAIModuleTypeId, "0x0048A030 supplies the Resource AI module-type value 0x3EF");
+    CheckPrefix(resource.baseObject.name, kResourceAIName, 0x3F, "0x0048A030 copies and zero-pads the retail Resource AI name");
+    Check(resource.baseObject.name[0x3F] == '#', "0x0048A030 leaves the final Resource AI name byte unchanged");
+    Check(resource.ownerId == kResourceAIOwnerId, "0x0048A030 stores its first argument as the owner identifier");
+    Check(resource.fieldF0 == nullptr, "0x0048A030 clears the field at +0xF0");
+    Check(resource.fieldF4 == kResourceAIFieldF4Value, "0x0048A030 stores its second argument at +0xF4");
+    Check(std::memcmp(resource.ownerName, "Unknown", sizeof("Unknown")) == 0,
+          "0x0048A030 copies the retail Unknown owner name through the identity constructor");
+    Check(resource.field90 == 0 && resource.field94 == 0, "0x0048A030 clears the identity fields at +0x90 and +0x94");
+    Check(resource.field98 == 0 && resource.historyLoggingEnabled == 0, "0x0048A030 clears the identity fields at +0x98 and +0x9C");
+    Check(resource.fieldA0 == 0 && resource.fieldA4 == 0, "0x0048A030 clears the identity fields at +0xA0 and +0xA4");
+    Check(resource.fieldE4 == 5 && resource.fieldE8 == 0x32 && resource.fieldEC == 0,
+          "0x0048A030 initializes the identity construction fields at +0xE4 through +0xEC");
+    CheckEvent(0, "copy-base", std::string(kResourceAIName) + "|" + PointerText(resource.baseObject.name) + "|63");
+    Check(events.size() == 1, "0x0048A030 does not call the guarded transfer helper");
+
+    ResetHistoryDependencies();
+    std::fill(reinterpret_cast<char *>(&resource), reinterpret_cast<char *>(&resource) + sizeof(resource), '#');
+    resource.vtablePointer = kCorruptAIObjectVtable;
+    aoe2::pc::ResourceAIComponent *alternateResourceResult = resource.Construct0048A090(kResourceAIAlternateOwnerId, &kResourceAITransferredValueF4);
+    Check(alternateResourceResult == &resource, "0x0048A090 returns the Resource AI component");
+    Check(resource.vtablePointer == kResourceAIObjectVtable, "0x0048A090 installs the Resource AI vtable");
+    Check(resource.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x0048A090 constructs the embedded object through the identity constructor");
+    Check(resource.baseObject.moduleTypeId == kResourceAIModuleTypeId, "0x0048A090 supplies the Resource AI module-type value 0x3EF");
+    CheckPrefix(resource.baseObject.name, kAbbreviatedResourceAIName, 0x3F, "0x0048A090 copies and zero-pads the retail ResAI name");
+    Check(resource.ownerId == kResourceAIAlternateOwnerId, "0x0048A090 stores its first argument as the owner identifier");
+    Check(resource.fieldF0 == nullptr, "0x0048A090 clears the field at +0xF0");
+    Check(resource.fieldF4 == kResourceAITransferredValueF4, "0x0048A090 stores four source bytes at +0xF4");
+    CheckEvent(0, "copy-base", std::string(kAbbreviatedResourceAIName) + "|" + PointerText(resource.baseObject.name) + "|63");
+    CheckEvent(1, "transfer-resource", PointerText(&kResourceAITransferredValueF4) + "|" + PointerText(&resource.fieldF4) + "|4");
+    Check(events.size() == 2, "0x0048A090 calls the guarded transfer helper exactly once");
+
+    ResetHistoryDependencies();
+    SeedIdentity(resource);
+    resource.vtablePointer = kCorruptAIObjectVtable;
+    resource.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    resource.fieldF0 = &resource;
+    resource.fieldF4 = 0x33;
+    resource.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    resource.ScalarDestroy0048A110();
+    Check(resource.vtablePointer == kOuterAIObjectVtable,
+          "0x0048A110 tail-jumps to the identity scalar destructor and restores the outer identity vtable");
+    Check(resource.baseObject.vtablePointer == kEmbeddedAIObjectVtable,
+          "0x0048A110 restores the embedded vtable after closing the shared history stream");
+    Check(resource.fieldF0 == &resource, "0x0048A110 preserves the field at +0xF0");
+    Check(resource.fieldF4 == 0x33, "0x0048A110 preserves the field at +0xF4");
+    Check(CommonAIHistoryStream_00792A3C == nullptr, "0x0048A110 clears the shared history stream");
+    Check(resource.fieldA0 == 0, "0x0048A110 clears the identity field at +0xA0");
+    Check(freedPointers.empty(), "0x0048A110 performs no deallocation");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}},
+          "0x0048A110 closes the shared history stream through the identity scalar destructor");
+
+    ResetHistoryDependencies();
+    SeedIdentity(resource);
+    resource.vtablePointer = kCorruptAIObjectVtable;
+    resource.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    resource.fieldF0 = &resource;
+    resource.fieldF4 = 0x44;
+    resource.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::ResourceAIComponent *resourceFlagsZeroResult = resource.DeletingDestroy0048A070(0);
+    Check(resourceFlagsZeroResult == &resource, "0x0048A070 returns the Resource AI component with flags zero");
+    Check(resource.vtablePointer == kOuterAIObjectVtable, "0x0048A070 ends with the restored identity outer vtable");
+    Check(resource.fieldF0 == &resource, "0x0048A070 preserves +0xF0 through the scalar destructor");
+    Check(resource.fieldF4 == 0x44, "0x0048A070 preserves +0xF4 through the scalar destructor");
+    Check(freedPointers.empty(), "0x0048A070 does not free the Resource AI component with flags zero");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}}, "0x0048A070 closes the stream without freeing with flags zero");
+
+    ResetHistoryDependencies();
+    SeedIdentity(resource);
+    resource.vtablePointer = kCorruptAIObjectVtable;
+    resource.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    resource.fieldF0 = &resource;
+    resource.fieldF4 = 0x55;
+    resource.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::ResourceAIComponent *resourceFlagsOneResult = resource.DeletingDestroy0048A070(1);
+    Check(resourceFlagsOneResult == &resource, "0x0048A070 returns the Resource AI component with flags one");
+    Check(resource.vtablePointer == kOuterAIObjectVtable, "0x0048A070 restores the identity outer vtable before freeing");
+    Check(resource.fieldF0 == &resource, "0x0048A070 preserves +0xF0 before freeing");
+    Check(resource.fieldF4 == 0x55, "0x0048A070 preserves +0xF4 before freeing");
+    Check(freedPointers.size() == 1, "0x0048A070 frees only the Resource AI component when bit zero is set");
+    Check(freedPointers.at(0) == &resource, "0x0048A070 passes the Resource AI component to free memory");
+    Check(events ==
+              std::vector<DependencyEvent>{
+                  {"close", "stream"},
+                  {"free", PointerText(&resource)},
+              },
+          "0x0048A070 closes the stream before freeing the Resource AI component");
 
     ResetHistoryDependencies();
     aoe2::pc::InfAIComponent inf{};

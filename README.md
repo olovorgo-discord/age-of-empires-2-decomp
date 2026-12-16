@@ -19,12 +19,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,332 Ninja build edges, compiled 1,219 production reconstruction translation
+1,334 Ninja build edges, compiled 1,220 production reconstruction translation
 units, and compiled 29 test translation units. The 29 test units comprise 14
 recovered native tests and fifteen modern PC-native behavior tests. The build
-promotes forty-nine PC-native source units, including thirty-five render-path
-sources, eight AI sources covering identity, construction, lifecycle, history, and the Trade, Tactical, Strategy, and InfAI components, one game-world source, two UI sources, one
-performance source, and two memory helpers.
+promotes fifty PC-native source units, including thirty-five render-path
+sources, nine AI sources covering identity, construction, lifecycle, history,
+and the Resource, Trade, Tactical, Strategy, and InfAI components, one
+game-world source, two UI sources, one performance source, and two memory
+helpers.
 
 The newest render routines are the RenderManager deleting destructor at
 `0x004187F0`, its scalar destructor at `0x00418810`, its node-chain cleanup
@@ -76,6 +78,18 @@ The newest AI identity callables are `0x005F62A0`, `0x005F62B0`, and
 that identifier, copies a `0x3F`-byte bounded owner name into the `+0x50`
 buffer, and falls back to the retail `"Unknown"` string for a null name. The
 second getter returns the positional field at `+0x98`.
+
+The Resource AI component is at `0x0048A030`, `0x0048A070`,
+`0x0048A090`, and `0x0048A110`. Its first constructor supplies the retail
+`"Resource AI"` name and module type `0x3EF`, takes six stack words, passes
+its first word as the identity owner ID, passes its second word as the
+identity constructor's unread fourth argument, and stores that second word at
+`+0xF4`. Words three through six are not observed to be read. The alternate
+constructor supplies `"ResAI"`, passes its first word as the owner ID, and
+moves four source bytes to `+0xF4` through `0x00542850`. Both install vtable
+`0x0063996C`. The scalar destructor tail-transfers to the identity scalar
+destructor, and the deleting destructor honors only bit zero and closes the
+shared history stream before freeing.
 
 The InfAI component is at `0x005F6FA0`, `0x005F6FD0`, and
 `0x005F6FF0`. Its constructor supplies the retail `"InfAI"` name and module
@@ -222,6 +236,8 @@ the AI object identity notes are in
 [`analysis/ai_object_identity_5f62a0_5f6300.md`](analysis/ai_object_identity_5f62a0_5f6300.md),
 the AI object construction notes are in
 [`analysis/ai_object_construction_5f6100_5f624f.md`](analysis/ai_object_construction_5f6100_5f624f.md),
+the Resource AI component notes are in
+[`analysis/resource_ai_component_0048a030_0048a11f.md`](analysis/resource_ai_component_0048a030_0048a11f.md),
 the InfAI component notes are in
 [`analysis/inf_ai_component_5f6fa0_5f6fff.md`](analysis/inf_ai_component_5f6fa0_5f6fff.md),
 the Trade AI component notes are in

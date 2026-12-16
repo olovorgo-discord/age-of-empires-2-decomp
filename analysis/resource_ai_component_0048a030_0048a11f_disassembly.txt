@@ -1,0 +1,81 @@
+0048A030 8b442404           mov      eax, dword ptr [esp + 4]
+0048A034 56                 push     esi
+0048A035 8bf1               mov      esi, ecx
+0048A037 50                 push     eax
+0048A038 8b4c2410           mov      ecx, dword ptr [esp + 0x10]
+0048A03C 51                 push     ecx
+0048A03D 68ef030000         push     0x3ef
+0048A042 6810446700         push     0x674410
+0048A047 8bce               mov      ecx, esi
+0048A049 e862c11600         call     0x5f61b0
+0048A04E 8b542410           mov      edx, dword ptr [esp + 0x10]
+0048A052 c786f000000000000000 mov      dword ptr [esi + 0xf0], 0
+0048A05C 8996f4000000       mov      dword ptr [esi + 0xf4], edx
+0048A062 c7066c996300       mov      dword ptr [esi], 0x63996c
+0048A068 8bc6               mov      eax, esi
+0048A06A 5e                 pop      esi
+0048A06B c21800             ret      0x18
+0048A06E 90                 nop
+0048A06F 90                 nop
+0048A070 56                 push     esi
+0048A071 8bf1               mov      esi, ecx
+0048A073 e898000000         call     0x48a110
+0048A078 f644240801         test     byte ptr [esp + 8], 1
+0048A07D 7409               je       0x48a088
+0048A07F 56                 push     esi
+0048A080 e839971800         call     0x6137be
+0048A085 83c404             add      esp, 4
+0048A088 8bc6               mov      eax, esi
+0048A08A 5e                 pop      esi
+0048A08B c20400             ret      4
+0048A08E 90                 nop
+0048A08F 90                 nop
+0048A090 6aff               push     -1
+0048A092 6898296200         push     0x622998
+0048A097 64a100000000       mov      eax, dword ptr fs:[0]
+0048A09D 50                 push     eax
+0048A09E 64892500000000     mov      dword ptr fs:[0], esp
+0048A0A5 51                 push     ecx
+0048A0A6 8b442414           mov      eax, dword ptr [esp + 0x14]
+0048A0AA 56                 push     esi
+0048A0AB 6a00               push     0
+0048A0AD 50                 push     eax
+0048A0AE 8bf1               mov      esi, ecx
+0048A0B0 68ef030000         push     0x3ef
+0048A0B5 681c446700         push     0x67441c
+0048A0BA 89742414           mov      dword ptr [esp + 0x14], esi
+0048A0BE e8edc01600         call     0x5f61b0
+0048A0C3 8b54241c           mov      edx, dword ptr [esp + 0x1c]
+0048A0C7 8d8ef4000000       lea      ecx, [esi + 0xf4]
+0048A0CD 6a04               push     4
+0048A0CF 51                 push     ecx
+0048A0D0 52                 push     edx
+0048A0D1 c744241c00000000   mov      dword ptr [esp + 0x1c], 0
+0048A0D9 c786f000000000000000 mov      dword ptr [esi + 0xf0], 0
+0048A0E3 c7066c996300       mov      dword ptr [esi], 0x63996c
+0048A0E9 e862870b00         call     0x542850
+0048A0EE 8b4c2414           mov      ecx, dword ptr [esp + 0x14]
+0048A0F2 83c40c             add      esp, 0xc
+0048A0F5 8bc6               mov      eax, esi
+0048A0F7 64890d00000000     mov      dword ptr fs:[0], ecx
+0048A0FE 5e                 pop      esi
+0048A0FF 83c410             add      esp, 0x10
+0048A102 c20800             ret      8
+0048A105 90                 nop
+0048A106 90                 nop
+0048A107 90                 nop
+0048A108 90                 nop
+0048A109 90                 nop
+0048A10A 90                 nop
+0048A10B 90                 nop
+0048A10C 90                 nop
+0048A10D 90                 nop
+0048A10E 90                 nop
+0048A10F 90                 nop
+0048A110 c7016c996300       mov      dword ptr [ecx], 0x63996c
+0048A116 e935c11600         jmp      0x5f6250
+0048A11B 90                 nop
+0048A11C 90                 nop
+0048A11D 90                 nop
+0048A11E 90                 nop
+0048A11F 90                 nop
