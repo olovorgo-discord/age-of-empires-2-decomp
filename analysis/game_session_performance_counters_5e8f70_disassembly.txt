@@ -1,0 +1,50 @@
+005E8F70 56                 push     esi
+005E8F71 8bb138050000       mov      esi, dword ptr [ecx + 0x538]
+005E8F77 85f6               test     esi, esi
+005E8F79 7505               jne      0x5e8f80
+005E8F7B be01000000         mov      esi, 1
+005E8F80 8b8160050000       mov      eax, dword ptr [ecx + 0x560]
+005E8F86 33d2               xor      edx, edx
+005E8F88 f7f6               div      esi
+005E8F8A 33d2               xor      edx, edx
+005E8F8C 81c138040000       add      ecx, 0x438
+005E8F92 50                 push     eax
+005E8F93 8b81a8010000       mov      eax, dword ptr [ecx + 0x1a8]
+005E8F99 f7f6               div      esi
+005E8F9B 33d2               xor      edx, edx
+005E8F9D 50                 push     eax
+005E8F9E 8b81c8020000       mov      eax, dword ptr [ecx + 0x2c8]
+005E8FA4 f7f6               div      esi
+005E8FA6 33d2               xor      edx, edx
+005E8FA8 50                 push     eax
+005E8FA9 8b8168020000       mov      eax, dword ptr [ecx + 0x268]
+005E8FAF f7f6               div      esi
+005E8FB1 33d2               xor      edx, edx
+005E8FB3 50                 push     eax
+005E8FB4 8b8148010000       mov      eax, dword ptr [ecx + 0x148]
+005E8FBA f7f6               div      esi
+005E8FBC 33d2               xor      edx, edx
+005E8FBE 50                 push     eax
+005E8FBF 8b8188010000       mov      eax, dword ptr [ecx + 0x188]
+005E8FC5 f7f6               div      esi
+005E8FC7 33d2               xor      edx, edx
+005E8FC9 50                 push     eax
+005E8FCA 8b8108020000       mov      eax, dword ptr [ecx + 0x208]
+005E8FD0 f7f6               div      esi
+005E8FD2 33d2               xor      edx, edx
+005E8FD4 50                 push     eax
+005E8FD5 8b81e8010000       mov      eax, dword ptr [ecx + 0x1e8]
+005E8FDB f7f6               div      esi
+005E8FDD 33d2               xor      edx, edx
+005E8FDF 50                 push     eax
+005E8FE0 8b8168010000       mov      eax, dword ptr [ecx + 0x168]
+005E8FE6 f7f6               div      esi
+005E8FE8 50                 push     eax
+005E8FE9 8b8118010000       mov      eax, dword ptr [ecx + 0x118]
+005E8FEF 50                 push     eax
+005E8FF0 68a80e6800         push     0x680ea8
+005E8FF5 51                 push     ecx
+005E8FF6 e830b40200         call     0x61442b
+005E8FFB 83c430             add      esp, 0x30
+005E8FFE 5e                 pop      esi
+005E8FFF c3                 ret

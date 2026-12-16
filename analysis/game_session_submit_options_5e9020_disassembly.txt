@@ -1,0 +1,12 @@
+005E9020 8bc1               mov      eax, ecx
+005E9022 8b88b8010000       mov      ecx, dword ptr [eax + 0x1b8]
+005E9028 85c9               test     ecx, ecx
+005E902A 7410               je       0x5e903c
+005E902C 052c090000         add      eax, 0x92c
+005E9031 68b0000000         push     0xb0
+005E9036 50                 push     eax
+005E9037 e8742bffff         call     0x5dbbb0
+005E903C c3                 ret
+005E903D 90                 nop
+005E903E 90                 nop
+005E903F 90                 nop

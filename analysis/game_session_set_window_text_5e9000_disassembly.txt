@@ -1,0 +1,20 @@
+005E9000 8d8138040000       lea      eax, [ecx + 0x438]
+005E9006 8b492c             mov      ecx, dword ptr [ecx + 0x2c]
+005E9009 50                 push     eax
+005E900A 51                 push     ecx
+005E900B ff15c8526300       call     dword ptr [0x6352c8]
+005E9011 c3                 ret
+005E9012 90                 nop
+005E9013 90                 nop
+005E9014 90                 nop
+005E9015 90                 nop
+005E9016 90                 nop
+005E9017 90                 nop
+005E9018 90                 nop
+005E9019 90                 nop
+005E901A 90                 nop
+005E901B 90                 nop
+005E901C 90                 nop
+005E901D 90                 nop
+005E901E 90                 nop
+005E901F 90                 nop

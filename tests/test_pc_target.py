@@ -324,6 +324,41 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             13,
         ),
         (
+            "game_session_performance_counters_5e8f70_disassembly.txt",
+            0x005E8F70,
+            0x005E9000,
+            "C21FBDB856C6A1D61C5C842FE7A4C5F01788F8042CB7B4661650E64FD9BE0D12",
+            50,
+        ),
+        (
+            "game_session_set_window_text_5e9000_disassembly.txt",
+            0x005E9000,
+            0x005E9020,
+            "845CD9824F0625E21E52431356026D020D4FC620482A9949D315C497D97A7E7E",
+            20,
+        ),
+        (
+            "game_session_submit_options_5e9020_disassembly.txt",
+            0x005E9020,
+            0x005E9040,
+            "EF4E371CA4862117BE8B6CCF19D598BE992104AA3775118C2A8BDADE8AF1E456",
+            12,
+        ),
+        (
+            "host_options_set_options_5dbbb0_disassembly.txt",
+            0x005DBBB0,
+            0x005DBC40,
+            "29087171CC9488C57DB8F9848871327C11D9CDEE6978B49799895D81509454A9",
+            60,
+        ),
+        (
+            "host_options_clear_5dbc60_disassembly.txt",
+            0x005DBC60,
+            0x005DBC90,
+            "A55D7FF14AF95B61A8D443A214CEA9DEEB30B4025A80777BD0836E5FA4F03715",
+            22,
+        ),
+        (
             "technology_tree_catalog_getter_447950_disassembly.txt",
             0x00447950,
             0x00447960,
@@ -447,10 +482,10 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,210 production reconstruction translation units" in normalized_analysis
-    assert "1,237" in normalized_analysis
-    assert "27 test units comprise" in normalized_analysis
-    assert "All forty promoted source units" in normalized_analysis
+    assert "1,211 production reconstruction translation units" in normalized_analysis
+    assert "1,239" in normalized_analysis
+    assert "28 test units comprise" in normalized_analysis
+    assert "All forty-one promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -459,6 +494,7 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     memory_root = PROJECT_ROOT / "src" / "pc" / "memory"
     core_root = PROJECT_ROOT / "src" / "pc" / "core"
     ui_root = PROJECT_ROOT / "src" / "pc" / "ui"
+    performance_root = PROJECT_ROOT / "src" / "pc" / "performance"
     expected_sources = {
         "blend_tables_419400.cpp": (
             "0x00419400",
@@ -1117,6 +1153,62 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         ),
     }
 
+    expected_performance_sources = {
+        "game_session_performance_5e8f70.cpp": (
+            "0x005E8F70",
+            "0x005E8FFE",
+            "0x005E9000",
+            "0x005E9011",
+            "0x005E9020",
+            "0x005E903C",
+            "0x005DBBB0",
+            "0x005DBC39",
+            "0x005DBC60",
+            "0x005DBC85",
+            "0x005DBC86",
+            "0x005DBC90",
+            "0x0061442B",
+            "0x00680EA8",
+            "0x006352C8",
+            "0x006137B0",
+            "0x006137BE",
+            "0x005246A0",
+            "Import_SetWindowTextA_006352C8",
+            "GameSessionObject::FormatPerformanceText",
+            "GameSessionObject::SetWindowText",
+            "GameSessionObject::SubmitHostOptions",
+            "HostOptions::SetOptions",
+            "HostOptions::Clear",
+            "sampleCount == 0 ? 1 : sampleCount",
+            "frameCount / divisor",
+            "renderTime / divisor",
+            "viewTime / divisor",
+            "mapTime / divisor",
+            "screenTime / divisor",
+            "updateTime / divisor",
+            "soundTime / divisor",
+            "miscellaneousTime / divisor",
+            "otherTime / divisor",
+            "totalTime / divisor",
+            "std::snprintf",
+            "hostOptions == nullptr",
+            "return reinterpret_cast<std::int32_t>(this);",
+            "optionsBuffer,",
+            "size > kMaxHostOptionsSize",
+            "Clear();",
+            "options == nullptr || size == 0",
+            "broadcastTarget != nullptr",
+            "needsBroadcast = 1",
+            "optionsData == nullptr",
+            "optionsDataSize = 0",
+            "FreeMemory_006137BE(optionsData)",
+            "optionsData = nullptr",
+            "longest possible text is exactly 161 bytes",
+            "well below the 0x100 destination capacity",
+            "Byte-equivalence verification is still pending.",
+        ),
+    }
+
     expected_memory_sources = {
         "virtual_memory_decommit_543950.cpp": (
             "0x005438D0",
@@ -1179,6 +1271,7 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "memory": (memory_root, expected_memory_sources),
         "core": (core_root, expected_core_sources),
         "ui": (ui_root, expected_ui_sources),
+        "performance": (performance_root, expected_performance_sources),
     }
     for group_name, (source_root, grouped_sources) in source_groups.items():
         for filename, required_tokens in grouped_sources.items():
@@ -1223,7 +1316,14 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     core_header = core_header_path.read_text(encoding="utf-8")
     ui_header_path = ui_root / "one_button_tech_tree.h"
     assert ui_header_path.is_file()
+    performance_header_path = (
+        performance_root / "game_session.h"
+    )
+    assert performance_header_path.is_file()
     ui_header = ui_header_path.read_text(encoding="utf-8")
+    performance_header = performance_header_path.read_text(
+        encoding="utf-8"
+    )
     for token in (
         "storage[0x208]",
         "sizeof(GraphicSurface) == 0x208",
@@ -1437,6 +1537,61 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "DispatchCommandFallback(",
     ):
         assert token in ui_header, token
+
+    for token in (
+        "HostOptions",
+        "GameSessionObject",
+        "padding000[0x04]",
+        "optionsData",
+        "padding008[0x1C - 0x08]",
+        "broadcastTarget",
+        "padding020[0x1E34 - 0x20]",
+        "needsBroadcast",
+        "padding1E35[0x2014 - 0x1E35]",
+        "optionsDataSize",
+        "SetOptions(const void *options, std::uint32_t size)",
+        "Clear()",
+        "offsetof(HostOptions, optionsData) == 0x04)",
+        "offsetof(HostOptions, broadcastTarget) == 0x1C)",
+        "offsetof(HostOptions, needsBroadcast) == 0x1E34)",
+        "offsetof(HostOptions, optionsDataSize) == 0x2014)",
+        "sizeof(HostOptions) >= 0x2018",
+        "windowHandle",
+        "hostOptions",
+        "performanceText",
+        "sampleCount",
+        "frameCount",
+        "totalTime",
+        "updateTime",
+        "renderTime",
+        "screenTime",
+        "otherTime",
+        "viewTime",
+        "mapTime",
+        "soundTime",
+        "miscellaneousTime",
+        "optionsBuffer",
+        "FormatPerformanceText()",
+        "SetWindowText()",
+        "SubmitHostOptions()",
+        "offsetof(GameSessionObject, windowHandle) == 0x2C)",
+        "offsetof(GameSessionObject, hostOptions) == 0x1B8)",
+        "offsetof(GameSessionObject, performanceText) == 0x438)",
+        "offsetof(GameSessionObject, sampleCount) == 0x538)",
+        "offsetof(GameSessionObject, frameCount) == 0x550)",
+        "offsetof(GameSessionObject, totalTime) == 0x560)",
+        "offsetof(GameSessionObject, updateTime) == 0x580)",
+        "offsetof(GameSessionObject, renderTime) == 0x5A0)",
+        "offsetof(GameSessionObject, screenTime) == 0x5C0)",
+        "offsetof(GameSessionObject, otherTime) == 0x5E0)",
+        "offsetof(GameSessionObject, viewTime) == 0x620)",
+        "offsetof(GameSessionObject, mapTime) == 0x640)",
+        "offsetof(GameSessionObject, soundTime) == 0x6A0)",
+        "offsetof(GameSessionObject, miscellaneousTime) == 0x700)",
+        "offsetof(GameSessionObject, optionsBuffer) == 0x92C)",
+        "sizeof(GameSessionObject) >= 0x9DC",
+    ):
+        assert token in performance_header, token
 
     behavior_test_path = render_root / "pc_render_test.cpp"
     assert behavior_test_path.is_file()
@@ -1917,6 +2072,72 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in one_button_tech_tree_state_test, token
 
+    performance_test_path = (
+        performance_root / "pc_game_session_performance_test.cpp"
+    )
+    assert performance_test_path.is_file()
+    performance_test = performance_test_path.read_text(encoding="utf-8")
+    for token in (
+        "0x005DBBB0",
+        "0x005DBC60",
+        "0x005E8F70",
+        "0x005E9000",
+        "0x005E9020",
+        "using aoe2::pc::GameSessionObject;",
+        "using aoe2::pc::HostOptions;",
+        "SetWindowTextCall",
+        "FreeCall",
+        "nextAllocation",
+        "Import_SetWindowTextA_006352C8",
+        "originalData[0xAF] = 0x34;",
+        "allocationData[0xB0] = 0xA5",
+        "options.SetOptions(originalData, sizeof(originalData)) == 1",
+        "allocationSizes.at(0) == 0xB1",
+        "freeCalls.at(0).pointer == originalData",
+        "options.optionsDataSize == 0xB0",
+        "static_cast<std::uint8_t *>(options.optionsData)[0xB0] == 0xA5",
+        "options.needsBroadcast == 1",
+        "noBroadcast.SetOptions(originalData, sizeof(originalData)) == 1",
+        "noBroadcast.needsBroadcast == 0",
+        "noBroadcast.SetOptions(nullptr, 0) == 1",
+        "allocationSizes.size() == 1",
+        "options.SetOptions(nullptr, 0xB0) == 1",
+        "freeCalls.size() == 2",
+        "options.optionsData == nullptr",
+        "options.optionsDataSize == 0",
+        "options.needsBroadcast == 1",
+        "options.Clear()",
+        "options.optionsDataSize == 0x123",
+        "options.SetOptions(originalData, 0x7D1) == 0",
+        "allocationSizes.empty()",
+        "freeCalls.empty()",
+        "options.optionsData == allocationData",
+        "options.optionsDataSize == 0xB0",
+        "options.needsBroadcast == 0",
+        "options.SetOptions(originalData, 0xB0) == 0",
+        "allocationSizes.size() == 1",
+        "freeCalls.size() == 1",
+        "freeCalls.at(0).pointer == originalData",
+        "options.optionsData == nullptr",
+        "options.optionsDataSize == 0",
+        "options.needsBroadcast == 0",
+        "extreme.sampleCount = 1",
+        "std::numeric_limits<std::uint32_t>::max()",
+        "extremeWritten == 161",
+        "session.sampleCount = 0",
+        "setTextResult == 17",
+        "setWindowTextCalls.at(0).window == window",
+        "setWindowTextCalls.at(0).text == session.performanceText",
+        "session.SubmitHostOptions()",
+        "submitted == 1",
+        "allocationSizes.at(0) == 0xB1",
+        "options.optionsDataSize == 0xB0",
+        "session.hostOptions = nullptr",
+        "nullSinkResult == reinterpret_cast<std::int32_t>(&session)",
+        "allocationSizes.empty() && freeCalls.empty()",
+    ):
+        assert token in performance_test, token
+
     cleanup_test_path = render_root / "pc_cleanup_test.cpp"
     assert cleanup_test_path.is_file()
     cleanup_test = cleanup_test_path.read_text(encoding="utf-8")
@@ -2125,6 +2346,19 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "add_test(NAME aoe2_pc_one_button_tech_tree_state_tests COMMAND "
         "aoe2_pc_one_button_tech_tree_state_test)"
     ) in cmake
+    assert "add_executable(aoe2_pc_game_session_performance_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_game_session_performance_test)"
+        in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_game_session_performance_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_game_session_performance_tests COMMAND "
+        "aoe2_pc_game_session_performance_test)"
+    ) in cmake
     assert "add_executable(aoe2_pc_memory_helper_test" in cmake
     assert "configure_reconstruction_target(aoe2_pc_memory_helper_test)" in cmake
     assert (
@@ -2159,7 +2393,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_shared_base_registry_transition_test'",
         "'aoe2_pc_one_button_tech_tree_command_test'",
         "'aoe2_pc_one_button_tech_tree_state_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests)$",
+        "'aoe2_pc_game_session_performance_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

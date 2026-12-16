@@ -1,0 +1,22 @@
+005DBC60 56                 push     esi
+005DBC61 8bf1               mov      esi, ecx
+005DBC63 8b4604             mov      eax, dword ptr [esi + 4]
+005DBC66 85c0               test     eax, eax
+005DBC68 741a               je       0x5dbc84
+005DBC6A 50                 push     eax
+005DBC6B c7861420000000000000 mov      dword ptr [esi + 0x2014], 0
+005DBC75 e8447b0300         call     0x6137be
+005DBC7A 83c404             add      esp, 4
+005DBC7D c7460400000000     mov      dword ptr [esi + 4], 0
+005DBC84 5e                 pop      esi
+005DBC85 c3                 ret
+005DBC86 90                 nop
+005DBC87 90                 nop
+005DBC88 90                 nop
+005DBC89 90                 nop
+005DBC8A 90                 nop
+005DBC8B 90                 nop
+005DBC8C 90                 nop
+005DBC8D 90                 nop
+005DBC8E 90                 nop
+005DBC8F 90                 nop
