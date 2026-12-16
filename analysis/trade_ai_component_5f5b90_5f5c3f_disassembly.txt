@@ -1,0 +1,68 @@
+005F5B90 8b442404           mov      eax, dword ptr [esp + 4]
+005F5B94 56                 push     esi
+005F5B95 8bf1               mov      esi, ecx
+005F5B97 50                 push     eax
+005F5B98 8b4c2410           mov      ecx, dword ptr [esp + 0x10]
+005F5B9C 51                 push     ecx
+005F5B9D 68f2030000         push     0x3f2
+005F5BA2 6860116800         push     0x681160
+005F5BA7 8bce               mov      ecx, esi
+005F5BA9 e802060000         call     0x5f61b0
+005F5BAE c786f000000000000000 mov      dword ptr [esi + 0xf0], 0
+005F5BB8 c70624896400       mov      dword ptr [esi], 0x648924
+005F5BBE 8bc6               mov      eax, esi
+005F5BC0 5e                 pop      esi
+005F5BC1 c20800             ret      8
+005F5BC4 90                 nop
+005F5BC5 90                 nop
+005F5BC6 90                 nop
+005F5BC7 90                 nop
+005F5BC8 90                 nop
+005F5BC9 90                 nop
+005F5BCA 90                 nop
+005F5BCB 90                 nop
+005F5BCC 90                 nop
+005F5BCD 90                 nop
+005F5BCE 90                 nop
+005F5BCF 90                 nop
+005F5BD0 56                 push     esi
+005F5BD1 8bf1               mov      esi, ecx
+005F5BD3 e848000000         call     0x5f5c20
+005F5BD8 f644240801         test     byte ptr [esp + 8], 1
+005F5BDD 7409               je       0x5f5be8
+005F5BDF 56                 push     esi
+005F5BE0 e8d9db0100         call     0x6137be
+005F5BE5 83c404             add      esp, 4
+005F5BE8 8bc6               mov      eax, esi
+005F5BEA 5e                 pop      esi
+005F5BEB c20400             ret      4
+005F5BEE 90                 nop
+005F5BEF 90                 nop
+005F5BF0 8b442404           mov      eax, dword ptr [esp + 4]
+005F5BF4 56                 push     esi
+005F5BF5 6a00               push     0
+005F5BF7 50                 push     eax
+005F5BF8 68f2030000         push     0x3f2
+005F5BFD 8bf1               mov      esi, ecx
+005F5BFF 6860116800         push     0x681160
+005F5C04 e8a7050000         call     0x5f61b0
+005F5C09 c786f000000000000000 mov      dword ptr [esi + 0xf0], 0
+005F5C13 c70624896400       mov      dword ptr [esi], 0x648924
+005F5C19 8bc6               mov      eax, esi
+005F5C1B 5e                 pop      esi
+005F5C1C c20800             ret      8
+005F5C1F 90                 nop
+005F5C20 c70124896400       mov      dword ptr [ecx], 0x648924
+005F5C26 c781f000000000000000 mov      dword ptr [ecx + 0xf0], 0
+005F5C30 e91b060000         jmp      0x5f6250
+005F5C35 90                 nop
+005F5C36 90                 nop
+005F5C37 90                 nop
+005F5C38 90                 nop
+005F5C39 90                 nop
+005F5C3A 90                 nop
+005F5C3B 90                 nop
+005F5C3C 90                 nop
+005F5C3D 90                 nop
+005F5C3E 90                 nop
+005F5C3F 90                 nop

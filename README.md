@@ -19,11 +19,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,328 Ninja build edges, compiled 1,217 production reconstruction translation
+1,330 Ninja build edges, compiled 1,218 production reconstruction translation
 units, and compiled 29 test translation units. The 29 test units comprise 14
 recovered native tests and fifteen modern PC-native behavior tests. The build
-promotes forty-seven PC-native source units, including thirty-five render-path
-sources, six AI sources covering identity, construction, lifecycle, history, and the Tactical and Strategy AI components, one game-world source, two UI sources, one
+promotes forty-eight PC-native source units, including thirty-five render-path
+sources, seven AI sources covering identity, construction, lifecycle, history, and the Trade, Tactical, and Strategy AI components, one game-world source, two UI sources, one
 performance source, and two memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -76,6 +76,17 @@ The newest AI identity callables are `0x005F62A0`, `0x005F62B0`, and
 that identifier, copies a `0x3F`-byte bounded owner name into the `+0x50`
 buffer, and falls back to the retail `"Unknown"` string for a null name. The
 second getter returns the positional field at `+0x98`.
+
+The Trade AI component is at `0x005F5B90`, `0x005F5BD0`, `0x005F5BF0`, and
+`0x005F5C20`. Both constructors supply the retail `"Trade AI"` name and module
+type `0x3F2`. `0x005F5B90` passes its first argument as the identity owner ID
+and its second argument to the identity constructor's unread fourth argument.
+`0x005F5BF0` passes its first argument as the identity owner ID, passes zero to
+the unread fourth argument, and does not read its own second stack argument. Both
+constructors clear `+0xF0` and install vtable `0x00648924`. The scalar
+destructor clears `+0xF0` and tail-transfers to the identity scalar destructor.
+The deleting destructor honors only bit zero and closes the shared history stream
+before freeing.
 
 The Tactical AI component is at `0x005F5D90`, `0x005F5DC0`, and
 `0x005F5DE0`. Its constructor supplies the retail `"TacAI"` name and module
@@ -203,6 +214,8 @@ the AI object identity notes are in
 [`analysis/ai_object_identity_5f62a0_5f6300.md`](analysis/ai_object_identity_5f62a0_5f6300.md),
 the AI object construction notes are in
 [`analysis/ai_object_construction_5f6100_5f624f.md`](analysis/ai_object_construction_5f6100_5f624f.md),
+the Trade AI component notes are in
+[`analysis/trade_ai_component_5f5b90_5f5c3f.md`](analysis/trade_ai_component_5f5b90_5f5c3f.md),
 the Tactical AI component notes are in
 [`analysis/tactical_ai_component_5f5d90_5f5def.md`](analysis/tactical_ai_component_5f5d90_5f5def.md),
 the Strategy AI component notes are in

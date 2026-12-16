@@ -1,4 +1,8 @@
 // Behavior test for the PC AI object family:
+//   0x005F5B90 Trade AI component constructor
+//   0x005F5BD0 Trade AI deleting destructor
+//   0x005F5BF0 Trade AI alternate constructor
+//   0x005F5C20 Trade AI scalar destructor
 //   0x005F5D90 Tactical AI component constructor
 //   0x005F5DC0 Tactical AI deleting destructor
 //   0x005F5DE0 Tactical AI scalar destructor
@@ -22,6 +26,7 @@
 #include "ai_object_identity.h"
 #include "strategy_ai.h"
 #include "tactical_ai.h"
+#include "trade_ai.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -57,7 +62,12 @@ constexpr std::uint32_t kStrategyAIOwnerId = 0x33;
 constexpr std::uint32_t kStrategyAIArgument008 = 0x55667788;
 constexpr std::uint32_t kTacticalAIOwnerId = 0x22;
 constexpr std::uint32_t kTacticalAIArgument008 = 0x11223344;
+constexpr std::uint32_t kTradeAIOwnerId = 0x11;
+constexpr std::uint32_t kTradeAIArgument008 = 0xAABBCCDD;
+constexpr std::uint32_t kTradeAIAlternateOwnerId = 0x19;
+constexpr std::uint32_t kTradeAIUnusedArgument008 = 0x77665544;
 constexpr char kTacticalAIName[] = "TacAI";
+constexpr char kTradeAIName[] = "Trade AI";
 constexpr char kStrategyAIName[] = "Strategy AI";
 constexpr char kBaseName[] = "Main Decision AI";
 constexpr char kOwnerName[] = "Blue Player";
@@ -69,6 +79,7 @@ void *kOuterAIObjectVtable = reinterpret_cast<void *>(0x00648EE4);
 void *kEmbeddedAIObjectVtable = reinterpret_cast<void *>(0x00648EE0);
 void *kStrategyAIObjectVtable = reinterpret_cast<void *>(0x00648BA0);
 void *kTacticalAIObjectVtable = reinterpret_cast<void *>(0x00648AE4);
+void *kTradeAIObjectVtable = reinterpret_cast<void *>(0x00648924);
 void *kCorruptAIObjectVtable = reinterpret_cast<void *>(0x00BAD00);
 constexpr char kAIHistoryIdOnlyFormat[] = "P#%d\n";
 constexpr char kAIHistoryStartupFormat[] = "Common AI History File Started %s";
@@ -147,6 +158,8 @@ void VerifyLayoutContracts() {
     static_assert(offsetof(aoe2::pc::AIObjectIdentity, fieldE8) == 0x0E8);
     static_assert(offsetof(aoe2::pc::AIObjectIdentity, fieldEC) == 0x0EC);
     static_assert(sizeof(aoe2::pc::AIObjectIdentity) == 0x0F0);
+    static_assert(offsetof(aoe2::pc::TradeAIComponent, fieldF0) == 0x0F0);
+    static_assert(sizeof(aoe2::pc::TradeAIComponent) == 0x0F4);
 }
 
 void SeedIdentity(aoe2::pc::AIObjectIdentity &identity) {
@@ -294,6 +307,97 @@ int main() {
     Check(object.fieldE8 == 0x32, "0x005F61B0 stores 0x32 at +0xE8");
     Check(object.fieldEC == 0, "0x005F61B0 clears +0xEC");
     CheckEvent(0, "copy-base", std::string(kBaseName) + "|" + PointerText(object.baseObject.name) + "|63");
+
+    ResetHistoryDependencies();
+    aoe2::pc::TradeAIComponent trade{};
+    std::fill(reinterpret_cast<char *>(&trade), reinterpret_cast<char *>(&trade) + sizeof(trade), '#');
+    trade.vtablePointer = kCorruptAIObjectVtable;
+    trade.fieldF0 = 0xDEADBEEF;
+    aoe2::pc::TradeAIComponent *tradeResult = trade.Construct005F5B90(kTradeAIOwnerId, kTradeAIArgument008);
+    Check(tradeResult == &trade, "0x005F5B90 returns the Trade AI component");
+    Check(trade.vtablePointer == kTradeAIObjectVtable, "0x005F5B90 installs the Trade AI vtable");
+    Check(trade.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x005F5B90 constructs the embedded object through the identity constructor");
+    Check(trade.baseObject.moduleTypeId == kTradeModuleTypeId, "0x005F5B90 supplies the Trade AI module-type value 0x3F2");
+    CheckPrefix(trade.baseObject.name, kTradeAIName, 0x3F, "0x005F5B90 copies and zero-pads the retail Trade AI name");
+    Check(trade.baseObject.name[0x3F] == '#', "0x005F5B90 leaves the final Trade AI name byte unchanged");
+    Check(trade.ownerId == kTradeAIOwnerId, "0x005F5B90 stores its first argument as the owner identifier");
+    Check(trade.fieldF0 == 0, "0x005F5B90 clears the Trade AI component field at +0xF0");
+    Check(std::memcmp(trade.ownerName, "Unknown", sizeof("Unknown")) == 0,
+          "0x005F5B90 copies the retail Unknown owner name through the identity constructor");
+    Check(trade.field90 == 0 && trade.field94 == 0, "0x005F5B90 clears the identity fields at +0x90 and +0x94");
+    Check(trade.field98 == 0 && trade.historyLoggingEnabled == 0, "0x005F5B90 clears the identity fields at +0x98 and +0x9C");
+    Check(trade.fieldA0 == 0 && trade.fieldA4 == 0, "0x005F5B90 clears the identity fields at +0xA0 and +0xA4");
+    Check(trade.fieldE4 == 5 && trade.fieldE8 == 0x32 && trade.fieldEC == 0,
+          "0x005F5B90 initializes the identity construction fields at +0xE4 through +0xEC");
+    CheckEvent(0, "copy-base", std::string(kTradeAIName) + "|" + PointerText(trade.baseObject.name) + "|63");
+
+    ResetHistoryDependencies();
+    std::fill(reinterpret_cast<char *>(&trade), reinterpret_cast<char *>(&trade) + sizeof(trade), '#');
+    trade.vtablePointer = kCorruptAIObjectVtable;
+    trade.fieldF0 = 0xDEADBEEF;
+    // 0x005F5BF0 never reads its own second stack argument; RET 8 preserves it.
+    aoe2::pc::TradeAIComponent *alternateTradeResult = trade.Construct005F5BF0(kTradeAIAlternateOwnerId, kTradeAIUnusedArgument008);
+    Check(alternateTradeResult == &trade, "0x005F5BF0 returns the Trade AI component");
+    Check(trade.vtablePointer == kTradeAIObjectVtable, "0x005F5BF0 installs the Trade AI vtable");
+    Check(trade.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x005F5BF0 constructs the embedded object through the identity constructor");
+    Check(trade.baseObject.moduleTypeId == kTradeModuleTypeId, "0x005F5BF0 supplies the Trade AI module-type value 0x3F2");
+    CheckPrefix(trade.baseObject.name, kTradeAIName, 0x3F, "0x005F5BF0 copies and zero-pads the retail Trade AI name");
+    Check(trade.ownerId == kTradeAIAlternateOwnerId, "0x005F5BF0 stores its first argument as the owner identifier");
+    Check(trade.fieldF0 == 0, "0x005F5BF0 clears the Trade AI component field at +0xF0");
+    Check(trade.field98 == 0 && trade.historyLoggingEnabled == 0, "0x005F5BF0 clears the identity fields at +0x98 and +0x9C");
+
+    ResetHistoryDependencies();
+    SeedIdentity(trade);
+    trade.vtablePointer = kCorruptAIObjectVtable;
+    trade.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    trade.fieldF0 = 0xDEADBEEF;
+    trade.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    trade.ScalarDestroy005F5C20();
+    Check(trade.vtablePointer == kOuterAIObjectVtable,
+          "0x005F5C20 tail-jumps to the identity scalar destructor and restores the outer identity vtable");
+    Check(trade.baseObject.vtablePointer == kEmbeddedAIObjectVtable,
+          "0x005F5C20 restores the embedded vtable after closing the shared history stream");
+    Check(trade.fieldF0 == 0, "0x005F5C20 clears the Trade AI component field at +0xF0");
+    Check(CommonAIHistoryStream_00792A3C == nullptr, "0x005F5C20 clears the shared history stream");
+    Check(trade.fieldA0 == 0, "0x005F5C20 clears the identity field at +0xA0");
+    Check(freedPointers.empty(), "0x005F5C20 performs no deallocation");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}},
+          "0x005F5C20 closes the shared history stream through the identity scalar destructor");
+
+    ResetHistoryDependencies();
+    SeedIdentity(trade);
+    trade.vtablePointer = kCorruptAIObjectVtable;
+    trade.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    trade.fieldF0 = 0xDEADBEEF;
+    trade.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::TradeAIComponent *tradeFlagsZeroResult = trade.DeletingDestroy005F5BD0(0);
+    Check(tradeFlagsZeroResult == &trade, "0x005F5BD0 returns the Trade AI component with flags zero");
+    Check(trade.vtablePointer == kOuterAIObjectVtable, "0x005F5BD0 ends with the restored identity outer vtable");
+    Check(trade.fieldF0 == 0, "0x005F5BD0 clears +0xF0 through the scalar destructor");
+    Check(freedPointers.empty(), "0x005F5BD0 does not free the Trade AI component with flags zero");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}}, "0x005F5BD0 closes the stream without freeing with flags zero");
+
+    ResetHistoryDependencies();
+    SeedIdentity(trade);
+    trade.vtablePointer = kCorruptAIObjectVtable;
+    trade.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    trade.fieldF0 = 0xDEADBEEF;
+    trade.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::TradeAIComponent *tradeFlagsOneResult = trade.DeletingDestroy005F5BD0(1);
+    Check(tradeFlagsOneResult == &trade, "0x005F5BD0 returns the Trade AI component with flags one");
+    Check(trade.vtablePointer == kOuterAIObjectVtable, "0x005F5BD0 restores the identity outer vtable before freeing");
+    Check(trade.fieldF0 == 0, "0x005F5BD0 clears +0xF0 before freeing");
+    Check(freedPointers.size() == 1, "0x005F5BD0 frees only the Trade AI component when bit zero is set");
+    Check(freedPointers.at(0) == &trade, "0x005F5BD0 passes the Trade AI component to free memory");
+    Check(events ==
+              std::vector<DependencyEvent>{
+                  {"close", "stream"},
+                  {"free", PointerText(&trade)},
+              },
+          "0x005F5BD0 closes the stream before freeing the Trade AI component");
 
     ResetHistoryDependencies();
     aoe2::pc::TacticalAIComponent tactical{};

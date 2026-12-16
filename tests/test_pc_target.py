@@ -450,6 +450,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             6,
         ),
         (
+            "trade_ai_component_5f5b90_5f5c3f_disassembly.txt",
+            0x005F5B90,
+            0x005F5C40,
+            "DF472EDA1E71E4FF9D08E9D0B9C4098ABB053237106C0E662D104877F6A4CD0C",
+            68,
+        ),
+        (
             "tactical_ai_component_5f5d90_5f5def_disassembly.txt",
             0x005F5D90,
             0x005F5E20,
@@ -528,16 +535,41 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,328 build edges" in normalized_analysis
+    assert "executed 1,330 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,217 production reconstruction translation units" in normalized_analysis
-    assert "1,246" in normalized_analysis
+    assert "1,218 production reconstruction translation units" in normalized_analysis
+    assert "1,247" in normalized_analysis
     assert "29 test units comprise" in normalized_analysis
-    assert "All forty-seven promoted source units" in normalized_analysis
+    assert "All forty-eight promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
+
+
+def test_pc_trade_ai_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "trade_ai_component_5f5b90_5f5c3f.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "176 bytes, 68 instructions",
+        "DF472EDA1E71E4FF9D08E9D0B9C4098ABB053237106C0E662D104877F6A4CD0C",
+        "0x005F5B90",
+        "0x005F5BD0",
+        "0x005F5BF0",
+        "0x005F5C20",
+        "0x00648924",
+        "0x0048A344",
+        "0x0048A6E4",
+        "Trade AI component size of `0xF4` bytes",
+        "The meaning of `+0xF0` remains unknown; it is only observed to be cleared",
+        "The larger retail Trade AI-derived object beginning at `+0xF4` is not modeled",
+    ):
+        assert token in normalized_analysis, token
 
 
 def test_pc_tactical_ai_analysis_documents_evidence() -> None:
@@ -643,6 +675,37 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     performance_root = PROJECT_ROOT / "src" / "pc" / "performance"
     ai_root = PROJECT_ROOT / "src" / "pc" / "ai"
     expected_ai_sources = {
+        "trade_ai_component_5f5b90_5f5c3f.cpp": (
+            "0x005F5B90",
+            "0x005F5C3F",
+            "0x005F5BC4",
+            "0x005F5BCF",
+            "0x005F5BD0",
+            "0x005F5BEB",
+            "0x005F5BEE",
+            "0x005F5BEF",
+            "0x005F5BF0",
+            "0x005F5C1F",
+            "0x005F5C20",
+            "0x005F5C30",
+            "0x005F5C35",
+            "0x005F5C3F",
+            "0x005F61B0",
+            "0x005F6250",
+            "0x00648924",
+            "0x006137BE",
+            "0x0048A344",
+            "0x0048A6E4",
+            "kTradeAIModuleTypeId = 0x3F2",
+            '"Trade AI"',
+            "ownerId, argument008",
+            "ownerId, std::uint32_t unusedArgument008",
+            "(deletingFlags & 1U)",
+            "fieldF0 = 0",
+            "AIObjectIdentity::ScalarDestroy005F6250()",
+            "larger retail derived layout beginning at\n// +0xF4 remains pending",
+            "Byte-equivalence verification is still pending.",
+        ),
         "tactical_ai_component_5f5d90_5f5def.cpp": (
             "0x005F5D90",
             "0x005F5DEF",
@@ -1633,10 +1696,12 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ai_header_path = ai_root / "ai_object_identity.h"
     strategy_header_path = ai_root / "strategy_ai.h"
     tactical_header_path = ai_root / "tactical_ai.h"
+    trade_header_path = ai_root / "trade_ai.h"
     assert performance_header_path.is_file()
     assert ai_header_path.is_file()
     assert strategy_header_path.is_file()
     assert tactical_header_path.is_file()
+    assert trade_header_path.is_file()
     ui_header = ui_header_path.read_text(encoding="utf-8")
     performance_header = performance_header_path.read_text(
         encoding="utf-8"
@@ -1644,6 +1709,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ai_header = ai_header_path.read_text(encoding="utf-8")
     strategy_header = strategy_header_path.read_text(encoding="utf-8")
     tactical_header = tactical_header_path.read_text(encoding="utf-8")
+    trade_header = trade_header_path.read_text(encoding="utf-8")
+    for token in (
+        'struct TradeAIComponent : AIObjectIdentity',
+        'Construct005F5B90(std::uint32_t ownerId, std::uint32_t argument008)',
+        'Construct005F5BF0(std::uint32_t ownerId, std::uint32_t unusedArgument008)',
+        'DeletingDestroy005F5BD0(std::uint32_t deletingFlags)',
+        'ScalarDestroy005F5C20()',
+        'offsetof(TradeAIComponent, fieldF0) == 0x0F0',
+        'sizeof(TradeAIComponent) == 0x0F4',
+        'larger retail Trade AI-derived object begins at +0xF4',
+    ):
+        assert token in trade_header, token
     for token in (
         'struct TacticalAIComponent : AIObjectIdentity',
         'Construct005F5D90(std::uint32_t ownerId, std::uint32_t argument008)',
@@ -2521,7 +2598,11 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert ai_test_path.is_file()
     ai_test = ai_test_path.read_text(encoding="utf-8")
     for token in (
-                ['0x005F5D90',
+                        ['0x005F5B90',
+         '0x005F5BD0',
+         '0x005F5BF0',
+         '0x005F5C20',
+         '0x005F5D90',
          '0x005F5DC0',
          '0x005F5DE0',
          '0x005F5DF0',
@@ -2549,6 +2630,23 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
          'kStrategyAIArgument008 = 0x55667788',
          'kTacticalAIOwnerId = 0x22',
          'kTacticalAIArgument008 = 0x11223344',
+         'kTradeAIOwnerId = 0x11',
+         'kTradeAIArgument008 = 0xAABBCCDD',
+         'kTradeAIAlternateOwnerId = 0x19',
+         'kTradeAIUnusedArgument008 = 0x77665544',
+         'kTradeAIName[] = "Trade AI"',
+         'offsetof(aoe2::pc::TradeAIComponent, fieldF0) == 0x0F0)',
+         'sizeof(aoe2::pc::TradeAIComponent) == 0x0F4)',
+         'trade.Construct005F5B90(kTradeAIOwnerId, kTradeAIArgument008)',
+         'trade.Construct005F5BF0(kTradeAIAlternateOwnerId, kTradeAIUnusedArgument008)',
+         'trade.ScalarDestroy005F5C20()',
+         'trade.DeletingDestroy005F5BD0(0)',
+         'trade.DeletingDestroy005F5BD0(1)',
+         '0x005F5B90 supplies the Trade AI module-type value 0x3F2',
+         '0x005F5B90 stores its first argument as the owner identifier',
+         '0x005F5BF0 never reads its own second stack argument',
+         '0x005F5C20 clears the Trade AI component field at +0xF0',
+         '0x005F5BD0 closes the stream before freeing the Trade AI component',
          'kTacticalAIName[] = "TacAI"',
          'tactical.Construct005F5D90(kTacticalAIOwnerId, kTacticalAIArgument008)',
          'tactical.ScalarDestroy005F5DE0()',
