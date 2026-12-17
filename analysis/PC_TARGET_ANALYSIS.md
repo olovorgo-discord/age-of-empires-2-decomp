@@ -70,15 +70,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026, MSVC toolset
-14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,405 build edges. It
-compiled 1,236 production reconstruction translation units and 42 recovered
-and PC-native test translation units. The 42 test units comprise 14 recovered
-native tests and twenty-eight modern PC-native behavior tests. The main output is
+14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,410 build edges. It
+compiled 1,237 production reconstruction translation units and 43 recovered
+and PC-native test translation units. The 43 test units comprise 14 recovered
+native tests and twenty-nine modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All sixty-six promoted source units are 32-bit x86 reconstruction slices.
+All sixty-seven promoted source units are 32-bit x86 reconstruction slices.
 Thirty-five render-path sources use `thiscall`, including the two global-state
 setters. The AI identity source contributes three thiscall methods, with two
 plain `RET` getters and one `RET 8` setter. The Trade AI component source
@@ -158,7 +158,14 @@ equals one. The setters resolve an old target through context `+0x08`, context
 `+0x0C`, and lookup context `+0x8C`, optionally detach the resolved old target
 through slot `+0xD0`, compare the stored target again, store `-1` for null, and
 attach a non-null target through slot `+0xCC` with the owner context, low word
-`+0x04`, and zero. The ConAI serializer source contributes one `RET 4` thiscall method. It
+`+0x04`, and zero. The Move-or-Wait selector source contributes one `RET 4`
+thiscall method with one low-byte argument. It occupies slot `+0x1C` of derived
+vtable `0x006499EC` and calls action setter `0x005FE2D0` at slot `+0x5C`. It
+sends action `11`, `"Move"`, when its argument is nonzero and both `+0x20` and
+`+0x24` compare nonnegative against `0.0f`. It sends action `2`, `"Wait"`, for
+a zero argument, a negative field, or an unordered field. Negative zero follows
+the Move path, while NaN follows the Wait path. The ConAI serializer source
+contributes one `RET 4` thiscall method. It
 transfers eight fixed component fields, walks the first list, transfers the
 second count, walks the second list, and returns one. Each linked item contributes
 fifteen transfers, while the raw list counts do not control either traversal. The
@@ -254,6 +261,7 @@ remains pending.
 | `0x005FDF90` to `0x005FE06F` | 224 bytes across one 95-instruction callable with three `RET 4` paths | Correlate with PlayStation 2 `SubList::func_0013C0D0`, search the master table backward by signed count and 16-bit identifier, retain the final candidate when no player type matches, dispatch optional player plus `+0x44` and `+0x1C` events, and replace `+0x30` | `src/pc/core/sub_list_master_notification_005fdf90_005fe06f.cpp` |
 | `0x005FE070` to `0x005FE1CF` | 352 bytes across five callables and 150 linear instructions | Reconstruct the sixteen-action name dispatcher and default path with its embedded jump table, inline string scan, and dword/remainder copy, then return the three fields at `+0x20`, `+0x24`, and `+0x28` and store one byte at `+0x3C` | `src/pc/core/sub_list_action_name_accessors_005fe070_005fe1cf.cpp` |
 | `0x005FE1D0` to `0x005FE27F` | 176 bytes across four callables and 72 instructions | Resolve the two stored identifiers through the PC context chain, wrap the master and player constructors with setup one, preserve five raw constructor arguments, and install derived vtable `0x006499EC` with type `0x0C` | `src/pc/core/sub_list_target_resolvers_constructors_005fe1d0_005fe27f.cpp` |
+| `0x005FE280` to `0x005FE2CF` | 80 bytes across one callable and 35 instructions, including ten NOPs | Occupy derived vtable slot `+0x1C`, compare `+0x20` and `+0x24` with `0.0f`, and call action setter `0x005FE2D0` with action `11`, `"Move"`, only when both compare nonnegative; otherwise call it with action `2`, `"Wait"` | `src/pc/core/sub_list_move_wait_selector_005fe280.cpp` |
 | `0x005FC0C0` to `0x005FC30F` and `0x005FD640` to `0x005FD84F` | 1,120 bytes across two separated ranges | Recover the ConAI derived-object list cleanup, base and derived constructors and destructors, field accessors, equality predicate, and deleting-destructor flag semantics | `src/pc/ai/conai_object_helpers_005fc0c0_005fc30f_005fd640_005fd84f.cpp` |
 | `0x005FA470` to `0x005FA5DF` | 368 bytes including two Diplomacy AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Diplomacy AI"` name and module type `0x3EB`, install vtable `0x00649404`, clear `+0xF0`, initialize ten `+0xF4`-series and ten `+0x11C`-series fields, set ten `+0x144`-series bytes, store -1 at `+0x150`, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/diplomacy_ai_component_005fa470_005fa5df.cpp` |
 | `0x005F9FB0` to `0x005FA29F` | 752 bytes including two Emotional AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Emotional AI"` name and module type `0x3EC`, install vtable `0x00649344`, clear `+0xF0`, initialize six `+0xF4`-series fields, copy six retail stance strings into 30-byte regions, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/emotional_ai_component_005f9fb0_005fa29f.cpp` |
@@ -720,6 +728,8 @@ executable as `aoe2_pc_ai_object_identity_tests`.
 
 `src/pc/core/pc_sub_list_target_resolvers_constructors_test.cpp` defines both resolver contracts and both derived-constructor contracts. It checks negative, zero, and positive identifiers, the exact lookup context and identifier, distinct master-constructor arguments, setup one, raw assignments to `+0x20`, `+0x24`, `+0x28`, and `+0x30`, vtable `0x006499EC`, and type value `0x0C`. CTest registers this executable as `aoe2_pc_sub_list_target_resolvers_constructors_tests`.
 
+`src/pc/core/pc_sub_list_move_wait_selector_005fe280_test.cpp` records each action setter call and checks both the object pointer and exact action value. It sends `Wait` for a false argument, a negative field, or NaN at either compared field. It sends `Move` for nonnegative values, including negative zero. CTest registers this executable as `aoe2_pc_sub_list_move_wait_selector_tests`.
+
 `src/pc/ai/pc_build_ai_constructors_test.cpp` seeds both the `0xB0`-byte embedded list and the `0x5C0`-byte BuildAI component with `0xA5`. It checks the base constructor transfer, every cleared and `-1` field, the retail `"Build AI"` identity, module type `0x3E9`, one bounded `0x3F`-byte identity copy, the preserved `+0x1A0` word, cleared `+0x1A4`, the exact `""` and three `"None"` text regions, their unchanged suffixes, the five cleared `+0x5AC`-series fields, and both vtables. CTest registers this executable as `aoe2_pc_build_ai_constructors_tests`.
 
 The history formatter `0x005F63A0` has twenty direct cdecl callers across the AI
@@ -731,10 +741,10 @@ consumes the return value.
 | Corpus group | Translation-unit count |
 |---|---:|
 | Selected high-level C++ sources | 1,256 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,236 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,237 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 66 |
-| Modern PC-native behavior test units | 28 |
+| Promoted PC-native production source units | 67 |
+| Modern PC-native behavior test units | 29 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |

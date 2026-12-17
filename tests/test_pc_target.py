@@ -562,6 +562,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             72,
         ),
         (
+            "sub_list_move_wait_selector_005fe280_disassembly.txt",
+            0x5FE280,
+            0x5FE2D0,
+            "F304F9B05C30F81609ACB57C3E987A61AE9C5F99AC93BE3AECF6DDDB925989E6",
+            35,
+        ),
+        (
             "diplomacy_ai_component_005fa470_005fa5df_disassembly.txt",
             0x5FA470,
             0x5FA5E0,
@@ -675,14 +682,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,405 build edges" in normalized_analysis
+    assert "executed 1,410 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,236 production reconstruction translation units" in normalized_analysis
+    assert "1,237 production reconstruction translation units" in normalized_analysis
     assert "1,256" in normalized_analysis
-    assert "42 test units comprise" in normalized_analysis
-    assert "All sixty-six promoted source units" in normalized_analysis
+    assert "43 test units comprise" in normalized_analysis
+    assert "All sixty-seven promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -1108,6 +1115,56 @@ def test_pc_sub_list_action_name_accessors_analysis_documents_evidence() -> None
         "changes only the one byte at `+0x3C`",
         "fatal error LNK1120: 5 unresolved externals",
         "PASS: SubList action-name and field accessors at 0x005FE070 through 0x005FE1CF",
+        "Final linked-image placement and byte equivalence remain pending.",
+    ):
+        assert token in normalized_analysis, token
+
+
+def test_pc_sub_list_move_wait_selector_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "sub_list_move_wait_selector_005fe280.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FE280",
+        "0x005FE2CF",
+        "0x005FE2AF",
+        "0x005FE2B9",
+        "0x005FE2C3",
+        "0x005FE2C6",
+        "0x006499EC",
+        "0x006499A08",
+        "0x006499A48",
+        "0x005FE2D0",
+        "0x006355C8",
+        "80 bytes",
+        "35",
+        "25",
+        "10",
+        "F304F9B05C30F81609ACB57C3E987A61AE9C5F99AC93BE3AECF6DDDB925989E6",
+        "095A8E9C601984EE5E5A07E38E30C7844274B6F4",
+        "MOV AL, BYTE PTR [ESP + 4]",
+        "FCOMP DWORD PTR [0x006355C8]",
+        "a field less than zero or an unordered field",
+        "including negative zero",
+        "NaN must select the common Wait path",
+        '"Wait"',
+        '"Move"',
+        "stores the low byte of its stack argument at `+0x0C`",
+        "The first build-script list omitted the new executable",
+        "The new fixture initially omitted `pc_sub_list_test_virtuals.h`",
+        "unresolved external symbol",
+        "SubList::SelectMoveOrWait_005FE280(unsigned char)",
+        "fatal error LNK1120: 1 unresolved externals",
+        "std::isgreaterequal(m_field20_float, 0.0f)",
+        "std::isgreaterequal(m_field24_float, 0.0f)",
+        "100% tests passed, 0 tests failed out of 28",
+        "Every case calls the action seam exactly once",
+        "The original performs a virtual call through vtable slot `+0x5C`",
+        "The original does not explicitly set a return value",
         "Final linked-image placement and byte equivalence remain pending.",
     ):
         assert token in normalized_analysis, token
@@ -3254,6 +3311,21 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "m_field3C = value;",
             "Byte-equivalence verification is still pending.",
         ),
+        "sub_list_move_wait_selector_005fe280.cpp": (
+            "0x005FE280",
+            "0x005FE2CF",
+            "0x006499EC",
+            "0x005FE2D0",
+            "0x006355C8",
+            "FCOMP DWORD PTR [0x006355C8]",
+            "The constant is 0.0f",
+            "allows negative zero",
+            "rejecting values less than zero and unordered values",
+            "std::isgreaterequal(m_field20_float, 0.0f)",
+            "std::isgreaterequal(m_field24_float, 0.0f)",
+            "CallSubListSetAction_005FE2D0(this, canMove ? 11 : 2)",
+            "Byte-equivalence verification is still pending.",
+        ),
         "sub_list_target_resolvers_constructors_005fe1d0_005fe27f.cpp": (
             "0x005FE1D0",
             "0x005FE27F",
@@ -5256,6 +5328,44 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in sub_list_target_resolvers_test, token
 
+    sub_list_move_wait_test_path = core_root / "pc_sub_list_move_wait_selector_005fe280_test.cpp"
+    assert sub_list_move_wait_test_path.is_file()
+    sub_list_move_wait_test = sub_list_move_wait_test_path.read_text(encoding="utf-8")
+    for token in (
+        "// Native behavior coverage for the Move-or-Wait selector at 0x005FE280.",
+        "constexpr std::uint8_t kWait = 2;",
+        "constexpr std::uint8_t kMove = 11;",
+        "struct SetActionEvent",
+        "void CallSubListSetAction_005FE2D0(SubList *self, std::int32_t action)",
+        "void Select(SubList &object, std::uint8_t argument, std::int32_t expectedAction, const char *what)",
+        "Check(setActionEvents.size() == 1, what)",
+        "Check(setActionEvents[0].self == &object, what)",
+        "Check(setActionEvents[0].action == expectedAction, what)",
+        "offsetof(SubList, m_field20) == 0x20",
+        "offsetof(SubList, m_field24) == 0x24",
+        'Select(object, 0, kWait, "0x005FE280 sends Wait when its argument is false")',
+        'object.m_field20_float = -0.0f',
+        'Select(object, 1, kMove, "0x005FE280 treats negative zero as nonnegative")',
+        'object.m_field20_float = 1.0f',
+        'object.m_field24_float = 1.0f',
+        'Select(object, 1, kMove, "0x005FE280 sends Move for two positive fields")',
+        'object.m_field20_float = -1.0f',
+        'Select(object, 1, kWait, "0x005FE280 sends Wait for a negative field at +0x20")',
+        'object.m_field20_float = 1.0f',
+        'object.m_field24_float = -1.0f',
+        'Select(object, 1, kWait, "0x005FE280 sends Wait for a negative field at +0x24")',
+        'object.m_field20_float = nan',
+        'Select(object, 1, kWait, "0x005FE280 sends Wait for NaN at +0x20")',
+        'object.m_field20_float = 1.0f',
+        'object.m_field24_float = nan',
+        'Select(object, 1, kWait, "0x005FE280 sends Wait for NaN at +0x24")',
+        'object.m_field20_float = nan',
+        'object.m_field24_float = nan',
+        'Select(object, 1, kWait, "0x005FE280 sends Wait for NaN at both compared fields")',
+        'PASS: SubList Move-or-Wait selector at 0x005FE280',
+    ):
+        assert token in sub_list_move_wait_test, token
+
     sub_list_header_path = PROJECT_ROOT / "include" / "sub_list.h"
     assert sub_list_header_path.is_file()
     sub_list_header = sub_list_header_path.read_text(encoding="utf-8")
@@ -5307,11 +5417,13 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "void CallSubListEventMethod44_005FDF90(SubList *self, void *world, void *currentMaster, void *masterRecord);",
         "void CallSubListCollectionEventMethod1C_005FDF90(void *list, void *world, void *currentMaster, void *masterRecord);",
         "void CallPlayerNotificationMethod4C_005FDF90(void *player, std::int32_t notification);",
+        "void CallSubListSetAction_005FE2D0(SubList *self, std::int32_t action);",
         "void GetActionName_005FE070(void *destination);",
         "float GetField20Float_005FE190();",
         "float GetField24Float_005FE1A0();",
         "float GetField28Float_005FE1B0();",
         "void SetField3C_005FE1C0(std::uint8_t value);",
+        "void SelectMoveOrWait_005FE280(std::uint8_t argument);",
         "void *ResolveField18Target_005FE1D0();",
         "void *ResolveField1CTarget_005FE1F0();",
         "SubList *ConstructDerivedSubList_005FE210(void *argument04, void *argument08);",
@@ -5558,6 +5670,21 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "aoe2_pc_sub_list_target_resolvers_constructors_test)"
         in cmake
     )
+    assert "add_executable(aoe2_pc_sub_list_move_wait_selector_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_sub_list_move_wait_selector_test)"
+        in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_sub_list_move_wait_selector_test PRIVATE "
+        "aoe2_pc_promoted)"
+        in cmake
+    )
+    assert (
+        "add_test(NAME aoe2_pc_sub_list_move_wait_selector_tests COMMAND "
+        "aoe2_pc_sub_list_move_wait_selector_test)"
+        in cmake
+    )
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
     assert "add_test(NAME aoe2_pc_render_tests COMMAND aoe2_pc_render_test)" in cmake
@@ -5746,7 +5873,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_sub_list_master_notification_test'",
         "'aoe2_pc_sub_list_action_name_accessors_test'",
         "'aoe2_pc_sub_list_target_resolvers_constructors_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests|aoe2_pc_sub_list_collection_tests|aoe2_pc_sub_list_targets_tests|aoe2_pc_sub_list_master_notification_tests|aoe2_pc_sub_list_action_name_accessors_tests|aoe2_pc_sub_list_target_resolvers_constructors_tests)$",
+        "'aoe2_pc_sub_list_move_wait_selector_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests|aoe2_pc_sub_list_collection_tests|aoe2_pc_sub_list_targets_tests|aoe2_pc_sub_list_master_notification_tests|aoe2_pc_sub_list_action_name_accessors_tests|aoe2_pc_sub_list_target_resolvers_constructors_tests|aoe2_pc_sub_list_move_wait_selector_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

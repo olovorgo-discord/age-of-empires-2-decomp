@@ -338,6 +338,7 @@ public:
     float GetField24Float_005FE1A0();
     float GetField28Float_005FE1B0();
     void SetField3C_005FE1C0(std::uint8_t value);
+    void SelectMoveOrWait_005FE280(std::uint8_t argument);
     void *ResolveField18Target_005FE1D0();
     void *ResolveField1CTarget_005FE1F0();
     SubList *ConstructDerivedSubList_005FE210(void *argument04, void *argument08);
@@ -369,6 +370,7 @@ extern "C" {
     void CallSubListEventMethod44_005FDF90(SubList *self, void *world, void *currentMaster, void *masterRecord);
     void CallSubListCollectionEventMethod1C_005FDF90(void *list, void *world, void *currentMaster, void *masterRecord);
     void CallPlayerNotificationMethod4C_005FDF90(void *player, std::int32_t notification);
+    void CallSubListSetAction_005FE2D0(SubList *self, std::int32_t action);
     void CallSubListConstruct005FD970(SubList *self, void *argument04, void *argument08, std::uint32_t argument00C);
     void CallSubListConstruct005FD9D0(SubList *self, void *argument04, std::uint32_t argument008);
     int func_0013B8A0(SubList *self, void *stream, void *player);

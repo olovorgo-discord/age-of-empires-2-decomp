@@ -1,0 +1,35 @@
+005FE280 8a442404  mov     al, byte ptr [esp + 4]
+005FE284 84c0  test    al, al
+005FE286 7434  je      0x5fe2bc
+005FE288 d94120  fld     dword ptr [ecx + 0x20]
+005FE28B d81dc8556300  fcomp   dword ptr [0x6355c8]
+005FE291 dfe0  fnstsw  ax
+005FE293 f6c401  test    ah, 1
+005FE296 751a  jne     0x5fe2b2
+005FE298 d94124  fld     dword ptr [ecx + 0x24]
+005FE29B d81dc8556300  fcomp   dword ptr [0x6355c8]
+005FE2A1 dfe0  fnstsw  ax
+005FE2A3 f6c401  test    ah, 1
+005FE2A6 750a  jne     0x5fe2b2
+005FE2A8 8b01  mov     eax, dword ptr [ecx]
+005FE2AA 6a0b  push    0xb
+005FE2AC ff505c  call    dword ptr [eax + 0x5c]
+005FE2AF c20400  ret     4
+005FE2B2 8b11  mov     edx, dword ptr [ecx]
+005FE2B4 6a02  push    2
+005FE2B6 ff525c  call    dword ptr [edx + 0x5c]
+005FE2B9 c20400  ret     4
+005FE2BC 8b01  mov     eax, dword ptr [ecx]
+005FE2BE 6a02  push    2
+005FE2C0 ff505c  call    dword ptr [eax + 0x5c]
+005FE2C3 c20400  ret     4
+005FE2C6 90  nop
+005FE2C7 90  nop
+005FE2C8 90  nop
+005FE2C9 90  nop
+005FE2CA 90  nop
+005FE2CB 90  nop
+005FE2CC 90  nop
+005FE2CD 90  nop
+005FE2CE 90  nop
+005FE2CF 90  nop

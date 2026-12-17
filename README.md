@@ -19,18 +19,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,405 Ninja build edges, compiled 1,236 production reconstruction translation
-units, and compiled 42 test translation units. The 42 test units comprise 14
-recovered native tests and twenty-eight modern PC-native behavior tests. The build
-promotes sixty-six PC-native source units, including thirty-five render-path
+1,410 Ninja build edges, compiled 1,237 production reconstruction translation
+units, and compiled 43 test translation units. The 43 test units comprise 14
+recovered native tests and twenty-nine modern PC-native behavior tests. The build
+promotes sixty-seven PC-native source units, including thirty-five render-path
 sources, nineteen AI sources covering identity, construction, lifecycle, history,
 and the ConAI, BuildAI, Diplomacy, Emotional, Resource, Trade, Tactical,
 Strategy, and InfAI components, object helpers, plan updater, serializer, plan
-loader, query methods, position lookups, and embedded list initialization, seven
+loader, query methods, position lookups, and embedded list initialization, eight
 core sources covering game-world accessors, SubList lifecycle, SubList
 collection, SubList targets, SubList master notification, SubList
-action-name and field accessors, and SubList target resolvers and derived
-constructors, two UI
+action-name and field accessors, SubList target resolvers and derived
+constructors, and the SubList Move-or-Wait selector, two UI
 sources, one performance source, and two memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -260,6 +260,18 @@ evidence is in
 [`analysis/sub_list_target_resolvers_constructors_005fe1d0_005fe27f.md`](analysis/sub_list_target_resolvers_constructors_005fe1d0_005fe27f.md).
 
 
+The SubList Move-or-Wait selector is `0x005FE280` through `0x005FE2CF`. Its
+80 bytes contain 35 instructions, including ten trailing NOP bytes, and hash to
+`F304F9B05C30F81609ACB57C3E987A61AE9C5F99AC93BE3AECF6DDDB925989E6`. The method
+occupies slot `+0x1C` of derived vtable `0x006499EC` and calls action setter
+`0x005FE2D0` at slot `+0x5C`. It sends action `11`, `"Move"`, when its argument
+is nonzero and both `+0x20` and `+0x24` compare nonnegative against `0.0f`. It
+sends action `2`, `"Wait"`, for a zero argument, a negative field, or an
+unordered field. Negative zero follows the Move path, while NaN follows the Wait
+path. Detailed evidence is in
+[`analysis/sub_list_move_wait_selector_005fe280.md`](analysis/sub_list_move_wait_selector_005fe280.md).
+
+
 The Diplomacy AI component is at `0x005FA470`, `0x005FA4E0`,
 `0x005FA500`, and `0x005FA5C0`. Both constructors supply the retail
 `"Diplomacy AI"` name and module type `0x3EB`, clear `+0xF0`, install vtable
@@ -463,6 +475,8 @@ the SubList action-name and field-accessor notes are in
 [`analysis/sub_list_action_name_accessors_005fe070_005fe1cf.md`](analysis/sub_list_action_name_accessors_005fe070_005fe1cf.md),
 the SubList target-resolver and derived-constructor notes are in
 [`analysis/sub_list_target_resolvers_constructors_005fe1d0_005fe27f.md`](analysis/sub_list_target_resolvers_constructors_005fe1d0_005fe27f.md),
+the SubList Move-or-Wait selector notes are in
+[`analysis/sub_list_move_wait_selector_005fe280.md`](analysis/sub_list_move_wait_selector_005fe280.md),
 the Diplomacy AI component notes are in
 [`analysis/diplomacy_ai_component_005fa470_005fa5df.md`](analysis/diplomacy_ai_component_005fa470_005fa5df.md),
 the Emotional AI component notes are in
