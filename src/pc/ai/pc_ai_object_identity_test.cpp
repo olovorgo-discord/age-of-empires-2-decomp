@@ -31,6 +31,7 @@
 // History globals are 0x00792A3C and 0x00680A3C.
 
 #include "ai_object_identity.h"
+#include "emotional_ai.h"
 #include "inf_ai.h"
 #include "resource_ai.h"
 #include "strategy_ai.h"
@@ -75,6 +76,16 @@ constexpr std::uint32_t kTradeAIOwnerId = 0x11;
 constexpr std::uint32_t kTradeAIArgument008 = 0xAABBCCDD;
 constexpr std::uint32_t kTradeAIAlternateOwnerId = 0x19;
 constexpr std::uint32_t kTradeAIUnusedArgument008 = 0x77665544;
+constexpr std::uint32_t kEmotionalAIModuleTypeId = 0x3EC;
+constexpr std::uint32_t kEmotionalAIOwnerId = 0x66;
+constexpr std::uint32_t kEmotionalAIArgument008 = 0x77665544;
+constexpr std::uint32_t kEmotionalAIDefaultFieldF4 = 0x31;
+constexpr std::uint32_t kEmotionalAIAlternateOwnerId = 0x77;
+constexpr std::uint32_t kEmotionalAITransferredFieldF4 = 9;
+constexpr char kEmotionalAIName[] = "Emotional AI";
+constexpr const char *kEmotionalAIStanceNames[6] = {
+    "Aggressive", "Compassionate", "Defensive", "Friendly", "Passive", "Vengeful",
+};
 constexpr std::uint32_t kInfAIModuleTypeId = 0x3ED;
 constexpr std::uint32_t kInfAIOwnerId = 0x44;
 constexpr std::uint32_t kInfAIArgument008 = 0x1234ABCD;
@@ -105,6 +116,7 @@ void *kStrategyAIObjectVtable = reinterpret_cast<void *>(0x00648BA0);
 void *kTacticalAIObjectVtable = reinterpret_cast<void *>(0x00648AE4);
 void *kTradeAIObjectVtable = reinterpret_cast<void *>(0x00648924);
 void *kInfAIObjectVtable = reinterpret_cast<void *>(0x00649100);
+void *kEmotionalAIObjectVtable = reinterpret_cast<void *>(0x00649344);
 void *kResourceAIObjectVtable = reinterpret_cast<void *>(0x0063996C);
 void *kCorruptAIObjectVtable = reinterpret_cast<void *>(0x00BAD00);
 constexpr char kAIHistoryIdOnlyFormat[] = "P#%d\n";
@@ -156,6 +168,18 @@ void CheckPrefix(const char *actual, std::string_view expected, std::size_t span
     Check(prefixMatches, what);
 }
 
+void CheckEmotionalStanceStrings(aoe2::pc::EmotionalAIComponent &emotional) {
+    for (std::size_t index = 0; index < 6; ++index) {
+        const char *expected = kEmotionalAIStanceNames[index];
+        const std::size_t copiedLength = std::strlen(expected) + 1;
+        const char *actual = emotional.field10C[index];
+
+        Check(std::memcmp(actual, expected, copiedLength) == 0, "the Emotional AI constructor copies each retail stance string and its terminator");
+        Check(std::all_of(actual + copiedLength, actual + sizeof(emotional.field10C[index]), [](char value) { return value == '#'; }),
+              "each Emotional AI stance buffer preserves its uncopied tail");
+    }
+}
+
 std::string PointerText(const void *pointer) {
     return std::to_string(reinterpret_cast<std::uintptr_t>(pointer));
 }
@@ -186,6 +210,12 @@ void VerifyLayoutContracts() {
     static_assert(sizeof(aoe2::pc::AIObjectIdentity) == 0x0F0);
     static_assert(offsetof(aoe2::pc::TradeAIComponent, fieldF0) == 0x0F0);
     static_assert(sizeof(aoe2::pc::TradeAIComponent) == 0x0F4);
+    static_assert(offsetof(aoe2::pc::EmotionalAIComponent, fieldF0) == 0x0F0);
+    static_assert(offsetof(aoe2::pc::EmotionalAIComponent, fieldF4) == 0x0F4);
+    static_assert(sizeof(aoe2::pc::EmotionalAIComponent::fieldF4) == 0x18);
+    static_assert(offsetof(aoe2::pc::EmotionalAIComponent, field10C) == 0x10C);
+    static_assert(sizeof(aoe2::pc::EmotionalAIComponent::field10C) == 0xB4);
+    static_assert(sizeof(aoe2::pc::EmotionalAIComponent) == 0x1C0);
 }
 
 void SeedIdentity(aoe2::pc::AIObjectIdentity &identity) {
@@ -442,6 +472,119 @@ int main() {
                   {"free", PointerText(&resource)},
               },
           "0x0048A070 closes the stream before freeing the Resource AI component");
+
+    ResetHistoryDependencies();
+    aoe2::pc::EmotionalAIComponent emotional{};
+    std::fill(reinterpret_cast<char *>(&emotional), reinterpret_cast<char *>(&emotional) + sizeof(emotional), '#');
+    emotional.vtablePointer = kCorruptAIObjectVtable;
+    aoe2::pc::EmotionalAIComponent *emotionalResult = emotional.Construct005F9FB0(kEmotionalAIOwnerId, kEmotionalAIArgument008);
+    Check(emotionalResult == &emotional, "0x005F9FB0 returns the Emotional AI component");
+    Check(emotional.vtablePointer == kEmotionalAIObjectVtable, "0x005F9FB0 installs the Emotional AI vtable");
+    Check(emotional.baseObject.vtablePointer == kEmbeddedAIObjectVtable,
+          "0x005F9FB0 constructs the embedded object through the identity constructor");
+    Check(emotional.baseObject.moduleTypeId == kEmotionalAIModuleTypeId, "0x005F9FB0 supplies the Emotional AI module-type value 0x3EC");
+    CheckPrefix(emotional.baseObject.name, kEmotionalAIName, 0x3F, "0x005F9FB0 copies and zero-pads the retail Emotional AI name");
+    Check(emotional.ownerId == kEmotionalAIOwnerId, "0x005F9FB0 stores its first argument as the owner identifier");
+    Check(emotional.fieldF0 == nullptr, "0x005F9FB0 clears the field at +0xF0");
+    Check(std::all_of(emotional.fieldF4, emotional.fieldF4 + sizeof(emotional.fieldF4) / sizeof(emotional.fieldF4[0]),
+                      [](std::uint32_t value) { return value == kEmotionalAIDefaultFieldF4; }),
+          "0x005F9FB0 initializes all six +0xF4-series fields to 0x31");
+    CheckEmotionalStanceStrings(emotional);
+    Check(std::memcmp(emotional.ownerName, "Unknown", sizeof("Unknown")) == 0,
+          "0x005F9FB0 copies the retail Unknown owner name through the identity constructor");
+    Check(emotional.field90 == 0 && emotional.field94 == 0, "0x005F9FB0 clears the identity fields at +0x90 and +0x94");
+    Check(emotional.field98 == 0 && emotional.historyLoggingEnabled == 0, "0x005F9FB0 clears the identity fields at +0x98 and +0x9C");
+    Check(emotional.fieldA0 == 0 && emotional.fieldA4 == 0, "0x005F9FB0 clears the identity fields at +0xA0 and +0xA4");
+    Check(emotional.fieldE4 == 5 && emotional.fieldE8 == 0x32 && emotional.fieldEC == 0,
+          "0x005F9FB0 initializes the identity construction fields at +0xE4 through +0xEC");
+    CheckEvent(0, "copy-base", std::string(kEmotionalAIName) + "|" + PointerText(emotional.baseObject.name) + "|63");
+    Check(events.size() == 1, "0x005F9FB0 does not call the guarded transfer helper");
+
+    ResetHistoryDependencies();
+    std::fill(reinterpret_cast<char *>(&emotional), reinterpret_cast<char *>(&emotional) + sizeof(emotional), '#');
+    emotional.vtablePointer = kCorruptAIObjectVtable;
+    aoe2::pc::EmotionalAIComponent *alternateEmotionalResult =
+        emotional.Construct005FA110(kEmotionalAIAlternateOwnerId, &kEmotionalAITransferredFieldF4);
+    Check(alternateEmotionalResult == &emotional, "0x005FA110 returns the Emotional AI component");
+    Check(emotional.vtablePointer == kEmotionalAIObjectVtable, "0x005FA110 installs the Emotional AI vtable");
+    Check(emotional.baseObject.vtablePointer == kEmbeddedAIObjectVtable,
+          "0x005FA110 constructs the embedded object through the identity constructor");
+    Check(emotional.baseObject.moduleTypeId == kEmotionalAIModuleTypeId, "0x005FA110 supplies the Emotional AI module-type value 0x3EC");
+    CheckPrefix(emotional.baseObject.name, kEmotionalAIName, 0x3F, "0x005FA110 copies and zero-pads the retail Emotional AI name");
+    Check(emotional.ownerId == kEmotionalAIAlternateOwnerId, "0x005FA110 stores its first argument as the owner identifier");
+    Check(emotional.fieldF0 == nullptr, "0x005FA110 clears the field at +0xF0");
+    Check(std::all_of(emotional.fieldF4, emotional.fieldF4 + sizeof(emotional.fieldF4) / sizeof(emotional.fieldF4[0]),
+                      [](std::uint32_t value) { return value == kEmotionalAITransferredFieldF4; }),
+          "0x005FA110 copies its second argument into all six +0xF4-series fields");
+    CheckEmotionalStanceStrings(emotional);
+    CheckEvent(0, "copy-base", std::string(kEmotionalAIName) + "|" + PointerText(emotional.baseObject.name) + "|63");
+    for (std::size_t index = 0; index < 6; ++index) {
+        CheckEvent(index + 1, "transfer-resource",
+                   PointerText(&kEmotionalAITransferredFieldF4) + "|" + PointerText(&emotional.fieldF4[index]) + "|4");
+    }
+    Check(events.size() == 7, "0x005FA110 calls the guarded transfer helper exactly six times");
+
+    ResetHistoryDependencies();
+    SeedIdentity(emotional);
+    emotional.vtablePointer = kCorruptAIObjectVtable;
+    emotional.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    emotional.fieldF0 = &emotional;
+    std::fill(emotional.fieldF4, emotional.fieldF4 + 6, 0x77);
+    emotional.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    emotional.ScalarDestroy005FA280();
+    Check(emotional.vtablePointer == kOuterAIObjectVtable,
+          "0x005FA280 tail-jumps to the identity scalar destructor and restores the outer identity vtable");
+    Check(emotional.baseObject.vtablePointer == kEmbeddedAIObjectVtable,
+          "0x005FA280 restores the embedded vtable after closing the shared history stream");
+    Check(emotional.fieldF0 == nullptr, "0x005FA280 clears the field at +0xF0");
+    Check(std::all_of(emotional.fieldF4, emotional.fieldF4 + 6, [](std::uint32_t value) { return value == 0x77; }),
+          "0x005FA280 preserves all six +0xF4-series fields");
+    Check(CommonAIHistoryStream_00792A3C == nullptr, "0x005FA280 clears the shared history stream");
+    Check(emotional.fieldA0 == 0, "0x005FA280 clears the identity field at +0xA0");
+    Check(freedPointers.empty(), "0x005FA280 performs no deallocation");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}},
+          "0x005FA280 closes the shared history stream through the identity scalar destructor");
+
+    ResetHistoryDependencies();
+    SeedIdentity(emotional);
+    emotional.vtablePointer = kCorruptAIObjectVtable;
+    emotional.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    emotional.fieldF0 = &emotional;
+    std::fill(emotional.fieldF4, emotional.fieldF4 + 6, 0x88);
+    emotional.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::EmotionalAIComponent *emotionalFlagsZeroResult = emotional.DeletingDestroy005FA0F0(0);
+    Check(emotionalFlagsZeroResult == &emotional, "0x005FA0F0 returns the Emotional AI component with flags zero");
+    Check(emotional.vtablePointer == kOuterAIObjectVtable, "0x005FA0F0 ends with the restored identity outer vtable");
+    Check(emotional.fieldF0 == nullptr, "0x005FA0F0 clears +0xF0 through the scalar destructor");
+    Check(std::all_of(emotional.fieldF4, emotional.fieldF4 + 6, [](std::uint32_t value) { return value == 0x88; }),
+          "0x005FA0F0 preserves all six +0xF4-series fields");
+    Check(freedPointers.empty(), "0x005FA0F0 does not free the Emotional AI component with flags zero");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}}, "0x005FA0F0 closes the stream without freeing with flags zero");
+
+    ResetHistoryDependencies();
+    SeedIdentity(emotional);
+    emotional.vtablePointer = kCorruptAIObjectVtable;
+    emotional.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    emotional.fieldF0 = &emotional;
+    std::fill(emotional.fieldF4, emotional.fieldF4 + 6, 0x99);
+    emotional.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::EmotionalAIComponent *emotionalFlagsOneResult = emotional.DeletingDestroy005FA0F0(1);
+    Check(emotionalFlagsOneResult == &emotional, "0x005FA0F0 returns the Emotional AI component with flags one");
+    Check(emotional.vtablePointer == kOuterAIObjectVtable, "0x005FA0F0 restores the identity outer vtable before freeing");
+    Check(emotional.fieldF0 == nullptr, "0x005FA0F0 clears +0xF0 before freeing");
+    Check(std::all_of(emotional.fieldF4, emotional.fieldF4 + 6, [](std::uint32_t value) { return value == 0x99; }),
+          "0x005FA0F0 preserves all six +0xF4-series fields before freeing");
+    Check(freedPointers.size() == 1, "0x005FA0F0 frees only the Emotional AI component when bit zero is set");
+    Check(freedPointers.at(0) == &emotional, "0x005FA0F0 passes the Emotional AI component to free memory");
+    Check(events ==
+              std::vector<DependencyEvent>{
+                  {"close", "stream"},
+                  {"free", PointerText(&emotional)},
+              },
+          "0x005FA0F0 closes the stream before freeing the Emotional AI component");
 
     ResetHistoryDependencies();
     aoe2::pc::InfAIComponent inf{};

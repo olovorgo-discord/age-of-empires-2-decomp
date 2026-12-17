@@ -450,6 +450,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             6,
         ),
         (
+            "emotional_ai_component_005f9fb0_005fa29f_disassembly.txt",
+            0x5F9FB0,
+            0x5FA2A0,
+            "C0C9ACCC7637F5B991D50B94CCCF63514DA86ACD7CD3D8291FA3840C9F1B9E97",
+            279,
+        ),
+        (
             "resource_ai_component_0048a030_0048a11f_disassembly.txt",
             0x0048A030,
             0x0048A120,
@@ -549,16 +556,50 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,334 build edges" in normalized_analysis
+    assert "executed 1,336 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,220 production reconstruction translation units" in normalized_analysis
-    assert "1,249" in normalized_analysis
+    assert "1,221 production reconstruction translation units" in normalized_analysis
+    assert "1,250" in normalized_analysis
     assert "29 test units comprise" in normalized_analysis
-    assert "All fifty promoted source units" in normalized_analysis
+    assert "All fifty-one promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
+
+
+def test_pc_emotional_ai_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "emotional_ai_component_005f9fb0_005fa29f.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "752 bytes, 279 instructions",
+        "C0C9ACCC7637F5B991D50B94CCCF63514DA86ACD7CD3D8291FA3840C9F1B9E97",
+        "0x005F9FB0",
+        "0x005FA0F0",
+        "0x005FA110",
+        "0x005FA280",
+        "0x00649344",
+        "0x0048A2DA",
+        "0x0048A68A",
+        "0x0048AA01",
+        "RET 8 establishes two four-byte stack arguments",
+        "writes `0x31` to all six `+0xF4`-series fields",
+        "passes one unchanged source pointer to all six helper calls",
+        '"Aggressive"',
+        '"Compassionate"',
+        '"Defensive"',
+        '"Friendly"',
+        '"Passive"',
+        '"Vengeful"',
+        "Emotional AI component size of `0x1C0` bytes",
+        "The larger retail Emotional AI-derived object beginning at `+0x1C0` is not modeled",
+    ):
+        assert token in normalized_analysis, token
 
 
 def test_pc_resource_ai_analysis_documents_evidence() -> None:
@@ -742,6 +783,40 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     performance_root = PROJECT_ROOT / "src" / "pc" / "performance"
     ai_root = PROJECT_ROOT / "src" / "pc" / "ai"
     expected_ai_sources = {
+        "emotional_ai_component_005f9fb0_005fa29f.cpp": (
+            "0x005F9FB0",
+            "0x005FA29F",
+            "0x005FA0E7",
+            "0x005FA10B",
+            "0x005FA27C",
+            "0x005FA290",
+            "0x005F61B0",
+            "0x005F6250",
+            "0x00542850",
+            "0x00649344",
+            "0x006137BE",
+            "0x0048A2DA",
+            "0x0048A68A",
+            "0x005FA0F3",
+            "0x0048AA01",
+            "kEmotionalAIModuleTypeId = 0x3EC",
+            '"Emotional AI"',
+            '"Aggressive"',
+            '"Compassionate"',
+            '"Defensive"',
+            '"Friendly"',
+            '"Passive"',
+            '"Vengeful"',
+            "ownerId, std::uint32_t argument008",
+            "ownerId, const void *fieldF4Source",
+            "kEmotionalAIDefaultFieldF4 = 0x31",
+            "TransferGuardedBytes_00542850(fieldF4Source, &field, sizeof(field))",
+            "CopyCString(field10C[index], kEmotionalAIStanceNames[index])",
+            "AIObjectIdentity::ScalarDestroy005F6250()",
+            "Any larger retail Emotional AI-derived",
+            "fields are not modeled and may begin at or after",
+            "Byte-equivalence verification is still pending.",
+        ),
         "resource_ai_component_0048a030_0048a11f.cpp": (
             "0x0048A030",
             "0x0048A11F",
@@ -1821,6 +1896,7 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     tactical_header_path = ai_root / "tactical_ai.h"
     trade_header_path = ai_root / "trade_ai.h"
     inf_header_path = ai_root / "inf_ai.h"
+    emotional_header_path = ai_root / "emotional_ai.h"
     resource_header_path = ai_root / "resource_ai.h"
     assert performance_header_path.is_file()
     assert ai_header_path.is_file()
@@ -1828,6 +1904,7 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert tactical_header_path.is_file()
     assert trade_header_path.is_file()
     assert inf_header_path.is_file()
+    assert emotional_header_path.is_file()
     assert resource_header_path.is_file()
     ui_header = ui_header_path.read_text(encoding="utf-8")
     performance_header = performance_header_path.read_text(
@@ -1838,7 +1915,24 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     tactical_header = tactical_header_path.read_text(encoding="utf-8")
     trade_header = trade_header_path.read_text(encoding="utf-8")
     inf_header = inf_header_path.read_text(encoding="utf-8")
+    emotional_header = emotional_header_path.read_text(encoding="utf-8")
     resource_header = resource_header_path.read_text(encoding="utf-8")
+    for token in (
+        'struct EmotionalAIComponent : AIObjectIdentity',
+        'Construct005F9FB0(std::uint32_t ownerId, std::uint32_t argument008)',
+        'DeletingDestroy005FA0F0(std::uint32_t deletingFlags)',
+        'Construct005FA110(std::uint32_t ownerId, const void *fieldF4Source)',
+        'ScalarDestroy005FA280()',
+        'offsetof(EmotionalAIComponent, fieldF0) == 0x0F0',
+        'offsetof(EmotionalAIComponent, fieldF4) == 0x0F4',
+        'sizeof(EmotionalAIComponent::fieldF4) == 0x18',
+        'offsetof(EmotionalAIComponent, field10C) == 0x10C',
+        'sizeof(EmotionalAIComponent::field10C) == 0xB4',
+        'sizeof(EmotionalAIComponent) == 0x1C0',
+        'Any larger retail Emotional AI-derived',
+        'fields are not modeled and may begin at or after',
+    ):
+        assert token in emotional_header, token
     for token in (
         'struct ResourceAIComponent : AIObjectIdentity',
         'Construct0048A030(std::uint32_t ownerId, std::uint32_t fieldF4Value, std::uint32_t unreadArgument00C,',
@@ -2789,6 +2883,25 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
          'kTradeAIAlternateOwnerId = 0x19',
          'kTradeAIUnusedArgument008 = 0x77665544',
          'kTradeAIName[] = "Trade AI"',
+         'kEmotionalAIModuleTypeId = 0x3EC',
+         'kEmotionalAIOwnerId = 0x66',
+         'kEmotionalAIArgument008 = 0x77665544',
+         'kEmotionalAIDefaultFieldF4 = 0x31',
+         'kEmotionalAIAlternateOwnerId = 0x77',
+         'kEmotionalAITransferredFieldF4 = 9',
+         'kEmotionalAIName[] = "Emotional AI"',
+         'emotional.Construct005F9FB0(kEmotionalAIOwnerId, kEmotionalAIArgument008)',
+         'emotional.Construct005FA110(kEmotionalAIAlternateOwnerId, &kEmotionalAITransferredFieldF4)',
+         'emotional.ScalarDestroy005FA280()',
+         'emotional.DeletingDestroy005FA0F0(0)',
+         'emotional.DeletingDestroy005FA0F0(1)',
+         '0x005F9FB0 initializes all six +0xF4-series fields to 0x31',
+         '0x005FA110 copies its second argument into all six +0xF4-series fields',
+         '0x005FA110 calls the guarded transfer helper exactly six times',
+         '0x005FA280 clears the field at +0xF0',
+         '0x005FA280 preserves all six +0xF4-series fields',
+         '0x005FA0F0 clears +0xF0 through the scalar destructor',
+         '0x005FA0F0 closes the stream before freeing the Emotional AI component',
          'kResourceAIModuleTypeId = 0x3EF',
          'kResourceAIOwnerId = 0x55',
          'kResourceAIFieldF4Value = 0x1C',
