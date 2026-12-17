@@ -308,6 +308,7 @@ def test_binary_input_is_hashed_into_the_run(repo: Path, fake_agy: str, monkeypa
     result = run_profile(repo, fake_agy, "binary-analysis", {"binary": BINARY})
     meta = json.loads((Path(result["run_dir"]) / "meta.json").read_text(encoding="utf-8"))
     binary_input = next(item for item in meta["inputs"] if item["name"] == "binary")
+    assert Path(binary_input["value"]).resolve() == (repo / BINARY).resolve()
     assert binary_input["sha256"] == hashlib.sha256(BINARY_BYTES).hexdigest()
 
 
@@ -320,10 +321,10 @@ def test_prompt_contains_the_rendered_input(repo: Path, fake_agy: str, monkeypat
 @pytest.mark.parametrize(("profile_name", "inputs", "expected_payload"), [
     ("research", {"question": "Do not modify func_0021B880 at 0x21B880."},
      ("Do not modify func_0021B880 at 0x21B880.",)),
-    ("binary-analysis", {"binary": BINARY}, (BINARY,)),
+    ("binary-analysis", {"binary": BINARY}, ("age2.icd",)),
     ("fetch-official", {"version": "AGE2", "file_name": "age2.exe", "expected_sha1": "a" * 40},
      ("AGE2", "age2.exe")),
-    ("splat-split", {"version": "AGE2", "binary": BINARY}, ("AGE2", BINARY)),
+    ("splat-split", {"version": "AGE2", "binary": BINARY}, ("AGE2", "age2.icd")),
     ("doc-draft", {"topic": "Exact match", "target": "docs/new.md", "findings": "Not verified: 0x21B880."},
      ("Exact match", "docs/new.md", "Not verified: 0x21B880.")),
 ])

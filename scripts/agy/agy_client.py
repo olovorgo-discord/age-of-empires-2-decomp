@@ -10,6 +10,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -18,6 +19,13 @@ from profiles import Profile
 
 AGY_ENV_VAR = "AGY_BIN"
 DEFAULT_GRACE_SECONDS = 120
+
+
+def _windows_python_command(command: list[str]) -> list[str]:
+    """Expand a Python launcher into an executable command on Windows."""
+    if os.name != "nt" or Path(command[0]).suffix.casefold() != ".py":
+        return command
+    return [sys.executable, *command]
 
 
 @dataclass(frozen=True)
@@ -84,7 +92,7 @@ def run_agy(command: list[str], cwd: Path, timeout_seconds: int, grace_seconds: 
     """Run `command` in `cwd` and return its output, or a timed-out marker."""
     try:
         completed = subprocess.run(
-            command,
+            _windows_python_command(command),
             cwd=cwd,
             capture_output=True,
             text=True,

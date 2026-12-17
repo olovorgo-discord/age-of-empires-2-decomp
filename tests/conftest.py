@@ -1,6 +1,7 @@
 """Shared fixtures: a throwaway git repository and a fake agy executable."""
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -39,8 +40,12 @@ def repo(tmp_path: Path) -> Path:
 @pytest.fixture
 def fake_agy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> str:
     """An executable that runs tests/agy_stub.py with the current interpreter."""
-    launcher = tmp_path / "agy"
-    launcher.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{TESTS_DIR / "agy_stub.py"}" "$@"\n', encoding="utf-8")
+    stub = TESTS_DIR / "agy_stub.py"
+    launcher = tmp_path / ("agy.py" if os.name == "nt" else "agy")
+    if os.name == "nt":
+        launcher.write_text(f'#!"{sys.executable}"\nimport runpy\nrunpy.run_path(r"{stub}", run_name="__main__")\n', encoding="utf-8")
+    else:
+        launcher.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{stub}" "$@"\n', encoding="utf-8")
     launcher.chmod(0o755)
     log = tmp_path / "invocations.jsonl"
     monkeypatch.setenv("AGY_STUB_LOG", str(log))

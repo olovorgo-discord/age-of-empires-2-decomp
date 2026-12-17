@@ -7,9 +7,14 @@ the main checkout, so a promotion (which writes into the main checkout) waits
 until no run is observing it.
 """
 
-import fcntl
 import shutil
 import subprocess
+
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+    import msvcrt
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
@@ -50,13 +55,23 @@ def file_lock(repo_root: Path, lock_name: str, exclusive: bool) -> Iterator[None
     """Hold an advisory lock on `build/agy/<lock_name>` for the block."""
     lock_dir = repo_root / RUNS_SUBDIR
     lock_dir.mkdir(parents=True, exist_ok=True)
-    mode = fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH
     with (lock_dir / lock_name).open("w") as handle:
-        fcntl.flock(handle, mode)
-        try:
-            yield
-        finally:
-            fcntl.flock(handle, fcntl.LOCK_UN)
+        if fcntl is not None:
+            mode = fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH
+            fcntl.flock(handle, mode)
+            try:
+                yield
+            finally:
+                fcntl.flock(handle, fcntl.LOCK_UN)
+        else:
+            # msvcrt has no shared-lock mode. Exclusive locking here is safe
+            # because these locks only serialize work creation and promotion.
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+            try:
+                yield
+            finally:
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def create_worktree(repo_root: Path, name: str, base_sha: str) -> Path:
