@@ -464,6 +464,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             428,
         ),
         (
+            "conai_component_plan_helpers_005fbc10_005fbe0f_disassembly.txt",
+            0x5FBC10,
+            0x5FBE10,
+            "302A78D92E1E3C867114F045F076B10F65C0784EA83347D54888D6AC3CD51106",
+            156,
+        ),
+        (
             "conai_derived_object_005fc0c0_005fc30f_disassembly.txt",
             0x5FC0C0,
             0x5FC310,
@@ -591,14 +598,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,350 build edges" in normalized_analysis
+    assert "executed 1,355 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,225 production reconstruction translation units" in normalized_analysis
-    assert "1,254" in normalized_analysis
-    assert "31 test units comprise" in normalized_analysis
-    assert "All fifty-five promoted source units" in normalized_analysis
+    assert "1,226 production reconstruction translation units" in normalized_analysis
+    assert "1,255" in normalized_analysis
+    assert "32 test units comprise" in normalized_analysis
+    assert "All fifty-six promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -851,6 +858,61 @@ def test_pc_conai_component_serialize_analysis_documents_evidence() -> None:
         "Getter-result transfers are checked by value and order",
         "The required red state was reproduced before implementation.",
         "exactly one unresolved external",
+        "Final linked-image placement and byte equivalence remain pending.",
+    ):
+        assert token in normalized_analysis, token
+
+
+def test_pc_conai_plan_helpers_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "conai_plan_helpers_005fbc10_005fbe0f.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FBC10",
+        "0x005FBC20",
+        "0x005FBE0F",
+        "0x005FBDFE",
+        "0x0045A4C6",
+        "0x0048B7A5",
+        "0x005FB978",
+        "0x006355D0",
+        "0x006355C8",
+        "0x00635978",
+        "512 bytes",
+        "156",
+        "302A78D92E1E3C867114F045F076B10F65C0784EA83347D54888D6AC3CD51106",
+        "Nine NOP bytes occupy",
+        "`RET 0x14` therefore identifies a thiscall helper with five stack arguments.",
+        "`GetText005FBC10` and `UpdateFirstList005FBC20` are observational",
+        "All five values are stored before validation.",
+        "The first two arguments are signed 32-bit integers.",
+        "equality and unordered values take the rejection path",
+        "visits every linked item",
+        "The second list at `+0x178` and its count at `+0x174` remain untouched.",
+        "component-offset `+0x160`.",
+        "`+0xF0` does not bound the loop.",
+        "`0x005FD840`, `0x005FD850`, and `0x005FD860`.",
+        "Translated `+0x50` minus half of `+0x5C` is below zero.",
+        "Translated `+0x54` plus half of `+0x60` exceeds the second signed integer minus one.",
+        "Equality is retained.",
+        "The signed count at `+0xF0` is decremented once with raw 32-bit `DEC`",
+        "An `INT_MIN` count therefore wraps to `INT_MAX`.",
+        "Traversal resumes at the removed item's former successor.",
+        "It can become negative if it was already inconsistent with the linked ring,",
+        "and an `INT_MIN` count wraps to `INT_MAX` after one removal.",
+        "wraps that count to `INT_MAX`",
+        "links eight items while storing a deliberate count of nine",
+        "Exact lower-X equality.",
+        "Exact upper-Y equality.",
+        "producing twenty-four setter calls for eight items",
+        "The count changes from nine to six, proving it is not a loop bound.",
+        "leaves the second list unchanged.",
+        "exactly two unresolved external methods",
+        "func_0013EEF0",
         "Final linked-image placement and byte equivalence remain pending.",
     ):
         assert token in normalized_analysis, token
@@ -1123,6 +1185,41 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "item != &field178 && item != nullptr",
             "Neither count controls its corresponding loop.",
             "does not add a new bound",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "conai_plan_helpers_005fbc10_005fbe0f.cpp": (
+            "0x005FBC10",
+            "0x005FBC20",
+            "0x005FBE0F",
+            "0x005FBDFE",
+            "0x0045A4C6",
+            "0x0048B7A5",
+            "0x005FB978",
+            "0x006355D0",
+            "0x006355C8",
+            "0x00635978",
+            "kHalf = 0.5;",
+            "kZero = 0.0;",
+            "kDeletingFlagBit = 1U",
+            "ConAIVirtualDestroy",
+            "IsBelowLowerBound",
+            "ExceedsUpperBound",
+            "TranslateItem",
+            "ShouldRemoveItem",
+            "static_cast<double>",
+            "CallConAIObjectSetter005FD840",
+            "CallConAIObjectSetter005FD850",
+            "CallConAIObjectSetter005FD860",
+            "GetField50_005FD7D0",
+            "GetField54_005FD7E0",
+            "GetField58_005FD7F0",
+            "void DecrementCount(std::int32_t &count)",
+            "DecrementCount(fieldF0);",
+            "previous->field6C = next;",
+            "next->field70 = previous;",
+            "InvokeFirstVirtualDestroy(item, kDeletingFlagBit);",
+            "item = next;",
+            "does not add cycle protection",
             "Byte-equivalence verification is still pending.",
         ),
         "conai_object_helpers_005fc0c0_005fc30f_005fd640_005fd84f.cpp": (
@@ -3801,6 +3898,47 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in conai_serialize_test, token
 
+    conai_plan_helpers_test_path = ai_root / "pc_conai_plan_helpers_test.cpp"
+    assert conai_plan_helpers_test_path.is_file()
+    conai_plan_helpers_test = conai_plan_helpers_test_path.read_text(encoding="utf-8")
+    for token in (
+        "// Native behavior coverage for 0x005FBC10 through 0x005FBE0F.",
+        "0x005FD840",
+        "0x005FD850",
+        "0x005FD860",
+        "ConAIObject items[8];",
+        "component.fieldF0 = 9;",
+        "component.fieldF0 = -2147483647 - 1;",
+        '"0x005FBC20 wraps an INT_MIN count to INT_MAX on removal"',
+        "component.UpdateFirstList005FBC20(100, 80, 10.0f, 20.0f, 30.0f);",
+        '"0x005FBC20 translates the safe item by all three deltas"',
+        '"0x005FBC20 translates the lower-bound-failure item before removing it"',
+        '"0x005FBC20 retains an item whose translated X is exactly half its width"',
+        '"0x005FBC20 retains an item whose translated Y is exactly half its height"',
+        '"0x005FBC20 retains an item whose translated right edge equals extent X minus one"',
+        '"0x005FBC20 retains an item whose translated lower edge equals extent Y minus one"',
+        '"0x005FBC20 removes exactly the three out-of-bounds items"',
+        '"0x005FBC20 deletes the lower-bound-failure item first with flags value one"',
+        '"0x005FBC20 deletes the height-overflow item second with flags value one"',
+        '"0x005FBC20 deletes the width-overflow item third with flags value one"',
+        '"0x005FBC20 decrements the count once per removed item"',
+        "component.fieldF0 == 6",
+        '"0x005FBC20 leaves the five retained items in one bidirectional ring"',
+        "setterCalls.size() == 24",
+        '{10, 20, 0, 1, 2}',
+        '{10, 20, 1, 0, 2}',
+        '{10, 20, 2, 1, 2}',
+        '{10, 20, 1, 3, 2}',
+        "16777217",
+        "16777216.0f",
+        '"0x005FBC20 compares the signed 32-bit extent before rounding it to float"',
+        "16777220",
+        "16777219.0f",
+        '"0x005FBC20 compares the upper bound against the exact signed extent minus one"',
+        '"invalid 0x005FBC20 arguments leave item translation fields unchanged"',
+    ):
+        assert token in conai_plan_helpers_test, token
+
     cmake = (PROJECT_ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
     assert re.search(r"^    pc$", cmake, re.MULTILINE) is not None
     assert "add_library(aoe2_pc_promoted STATIC ${PC_PROMOTED_SOURCES})" in cmake
@@ -3842,6 +3980,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert (
         "add_test(NAME aoe2_pc_conai_component_serialize_tests COMMAND "
         "aoe2_pc_conai_component_serialize_test)"
+    ) in cmake
+    assert "add_executable(aoe2_pc_conai_plan_helpers_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_conai_plan_helpers_test)" in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_conai_plan_helpers_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_conai_plan_helpers_tests COMMAND "
+        "aoe2_pc_conai_plan_helpers_test)"
     ) in cmake
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
@@ -4020,7 +4170,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_ai_object_identity_test'",
         "'aoe2_pc_conai_object_helpers_test'",
         "'aoe2_pc_conai_component_serialize_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests)$",
+        "'aoe2_pc_conai_plan_helpers_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

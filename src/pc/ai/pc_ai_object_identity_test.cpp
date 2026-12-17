@@ -826,8 +826,7 @@ int main() {
     Check(std::all_of(conai.field1F8 + 1, conai.field1F8 + sizeof(conai.field1F8), [](char value) { return value == '#'; }),
           "0x005FADA0 leaves the remainder of the 0x104-byte field at +0x1F8 unchanged");
     Check(conai.field2FC == -1.0f && conai.field300 == -1.0f && conai.field304 == -1.0f, "0x005FADA0 stores -1.0f at +0x2FC, +0x300, and +0x304");
-    Check(conai.field308 == 0xFFFFFFFFu && conai.field30C == 0xFFFFFFFFu && conai.field310 == 0,
-          "0x005FADA0 stores -1 at +0x308 and +0x30C and zero at +0x310");
+    Check(conai.field308 == -1 && conai.field30C == -1 && conai.field310 == 0, "0x005FADA0 stores -1 at +0x308 and +0x30C and zero at +0x310");
     Check(std::memcmp(conai.ownerName, "Unknown", sizeof("Unknown")) == 0,
           "0x005FADA0 copies the retail Unknown owner name through the identity constructor");
     Check(conai.field90 == 0 && conai.field94 == 0, "0x005FADA0 clears the identity fields at +0x90 and +0x94");
@@ -929,7 +928,7 @@ int main() {
     conai.field300 = -3.0f;
     conai.field304 = -4.0f;
     conai.field308 = 0x12345678;
-    conai.field30C = 0x9ABCDEF0;
+    conai.field30C = static_cast<std::int32_t>(0x9ABCDEF0);
     conai.field310 = 0xCAFEBABE;
     conai.historyLoggingEnabled = 1;
     CommonAIHistoryStream_00792A3C = &fakeStream;
@@ -947,7 +946,7 @@ int main() {
     Check(conai.field1F8[0] == 'C' && conai.field1F8[0x103] == 'N', "0x005FB3D0 preserves the field at +0x1F8");
     Check(conai.field2FC == -2.0f && conai.field300 == -3.0f && conai.field304 == -4.0f,
           "0x005FB3D0 preserves the float fields at +0x2FC through +0x304");
-    Check(conai.field308 == 0x12345678 && conai.field30C == 0x9ABCDEF0 && conai.field310 == 0xCAFEBABE,
+    Check(conai.field308 == 0x12345678 && conai.field30C == static_cast<std::int32_t>(0x9ABCDEF0) && conai.field310 == 0xCAFEBABE,
           "0x005FB3D0 preserves the fields at +0x308 through +0x310");
     Check(CommonAIHistoryStream_00792A3C == nullptr, "0x005FB3D0 clears the shared history stream");
     Check(conai.fieldA0 == 0, "0x005FB3D0 clears the identity field at +0xA0");

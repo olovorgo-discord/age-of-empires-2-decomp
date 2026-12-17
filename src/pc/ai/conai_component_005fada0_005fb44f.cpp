@@ -74,7 +74,7 @@ namespace {
 
 constexpr std::uint32_t kConAIModuleTypeId = 0x3EA;
 constexpr char kConAIName[] = "ConAI";
-constexpr std::uint32_t kConAIDestroyedListMarker = 0xFFFFFFFFu;
+constexpr std::int32_t kConAIDestroyedListMarker = -1;
 
 } // namespace
 

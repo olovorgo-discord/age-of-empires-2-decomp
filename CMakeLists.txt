@@ -150,6 +150,11 @@ add_executable(aoe2_pc_conai_component_serialize_test
 configure_reconstruction_target(aoe2_pc_conai_component_serialize_test)
 target_link_libraries(aoe2_pc_conai_component_serialize_test PRIVATE aoe2_pc_promoted)
 add_test(NAME aoe2_pc_conai_component_serialize_tests COMMAND aoe2_pc_conai_component_serialize_test)
+add_executable(aoe2_pc_conai_plan_helpers_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/ai/pc_conai_plan_helpers_test.cpp")
+configure_reconstruction_target(aoe2_pc_conai_plan_helpers_test)
+target_link_libraries(aoe2_pc_conai_plan_helpers_test PRIVATE aoe2_pc_promoted)
+add_test(NAME aoe2_pc_conai_plan_helpers_tests COMMAND aoe2_pc_conai_plan_helpers_test)
 add_executable(aoe2_pc_render_test
     "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/render/pc_render_test.cpp")
 configure_reconstruction_target(aoe2_pc_render_test)

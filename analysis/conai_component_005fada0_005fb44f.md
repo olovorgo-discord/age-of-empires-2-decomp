@@ -56,8 +56,8 @@ components. Beyond that base, the observed ConAI layout is:
 | `+0x2FC` | 4 | `float field2FC` | Initialized to `-1.0f` |
 | `+0x300` | 4 | `float field300` | Initialized to `-1.0f` |
 | `+0x304` | 4 | `float field304` | Initialized to `-1.0f` |
-| `+0x308` | 4 | `std::uint32_t field308` | Initialized to `0xFFFFFFFF`; alternate constructor reads this field |
-| `+0x30C` | 4 | `std::uint32_t field30C` | Initialized to `0xFFFFFFFF`; alternate constructor reads this field |
+| `+0x308` | 4 | `std::int32_t field308` | Initialized to `0xFFFFFFFF`; alternate constructor reads this field |
+| `+0x30C` | 4 | `std::int32_t field30C` | Initialized to `0xFFFFFFFF`; alternate constructor reads this field |
 | `+0x310` | 4 | `std::uint32_t field310` | Initialized to zero and not read by the alternate constructor |
 
 The `ConAIObject` subobject is `0x80` bytes:
@@ -366,6 +366,15 @@ source count to 54, the production reconstruction translation-unit count to
 1,224, the recovered and PC-native test translation-unit count to 30, and the
 registered PC-native CTest executable count to 15. All 15 registered CTest
 executables and both retail-data checks passed.
+
+The plan-helper slice at `0x005FBC10` and `0x005FBC20` adds
+`src/pc/ai/conai_plan_helpers_005fbc10_005fbe0f.cpp` and
+`src/pc/ai/pc_conai_plan_helpers_test.cpp`, bringing the current totals to 56
+promoted PC-native source units, 1,226 production reconstruction translation
+units, 32 recovered and PC-native test translation units, and 17 registered
+PC-native CTest executables. All 17 registered CTest executables and both
+retail-data checks passed. The detailed plan-helper evidence is in
+[`conai_plan_helpers_005fbc10_005fbe0f.md`](conai_plan_helpers_005fbc10_005fbe0f.md).
 
 The serializer slice at `0x005FB450` subsequently adds
 `src/pc/ai/conai_component_serialize_005fb450_005fb92f.cpp` and

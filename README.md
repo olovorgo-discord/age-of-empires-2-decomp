@@ -1,6 +1,6 @@
 # Age of Empires II The Conquerors reversal
 
-## Local PC status on December 16 2026
+## Local PC status on December 17 2026
 
 The local PC target now uses three verified 1.0c files under
 `orig/AGE2_X1_1_0C_EN`. The expansion-folder `age2_x1.exe` is the 344 KB
@@ -19,13 +19,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,350 Ninja build edges, compiled 1,225 production reconstruction translation
-units, and compiled 31 test translation units. The 31 test units comprise 14
-recovered native tests and seventeen modern PC-native behavior tests. The build
-promotes fifty-five PC-native source units, including thirty-five render-path
-sources, fourteen AI sources covering identity, construction, lifecycle, history,
+1,355 Ninja build edges, compiled 1,226 production reconstruction translation
+units, and compiled 32 test translation units. The 32 test units comprise 14
+recovered native tests and eighteen modern PC-native behavior tests. The build
+promotes fifty-six PC-native source units, including thirty-five render-path
+sources, fifteen AI sources covering identity, construction, lifecycle, history,
 and the ConAI, Diplomacy, Emotional, Resource, Trade, Tactical, Strategy, and
-InfAI components, helper methods, and serializer, one
+InfAI components, object helpers, plan updater, and serializer, one
 game-world source, two UI sources, one performance source, and two memory
 helpers.
 
@@ -101,6 +101,14 @@ and fifteen transfers for every linked item. Neither stored count controls its
 corresponding loop. The native fixture uses a first-list count of two with three
 linked items and a second-list count of zero with two linked items, producing
 eighty-four transfers.
+
+The ConAI plan helpers are `0x005FBC10` and `0x005FBC20`. The first returns the
+component text at `+0x1F8`. The five-argument updater stores two signed extents
+and three float offsets, rejects four invalid argument classes, translates every
+visited first-list item, and removes items outside the observed bounds. Equality
+is retained at all four bounds, each removal decrements the count once, and the
+count never bounds traversal. The native fixture links eight items with a
+stored count of nine, removes three, and retains five.
 
 The ConAI helper ranges are `0x005FC0C0` through `0x005FC30F` and
 `0x005FD640` through `0x005FD84F`. They recover the base-object default,

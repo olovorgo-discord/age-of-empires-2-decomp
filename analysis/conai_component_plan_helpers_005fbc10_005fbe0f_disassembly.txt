@@ -1,0 +1,156 @@
+005FBC10 8d81f8010000          lea     eax, [ecx + 0x1f8]
+005FBC16 c3                    ret
+005FBC17 90                    nop
+005FBC18 90                    nop
+005FBC19 90                    nop
+005FBC1A 90                    nop
+005FBC1B 90                    nop
+005FBC1C 90                    nop
+005FBC1D 90                    nop
+005FBC1E 90                    nop
+005FBC1F 90                    nop
+005FBC20 d944240c              fld     dword ptr [esp + 0xc]
+005FBC24 8b442404              mov     eax, dword ptr [esp + 4]
+005FBC28 53                    push    ebx
+005FBC29 dc1dd0556300          fcomp   qword ptr [0x6355d0]
+005FBC2F 55                    push    ebp
+005FBC30 56                    push    esi
+005FBC31 57                    push    edi
+005FBC32 8bf9                  mov     edi, ecx
+005FBC34 8b4c2418              mov     ecx, dword ptr [esp + 0x18]
+005FBC38 8b54241c              mov     edx, dword ptr [esp + 0x1c]
+005FBC3C 898708030000          mov     dword ptr [edi + 0x308], eax
+005FBC42 8b442420              mov     eax, dword ptr [esp + 0x20]
+005FBC46 898700030000          mov     dword ptr [edi + 0x300], eax
+005FBC4C 898f0c030000          mov     dword ptr [edi + 0x30c], ecx
+005FBC52 8b4c2424              mov     ecx, dword ptr [esp + 0x24]
+005FBC56 8997fc020000          mov     dword ptr [edi + 0x2fc], edx
+005FBC5C dfe0                  fnstsw  ax
+005FBC5E 898f04030000          mov     dword ptr [edi + 0x304], ecx
+005FBC64 f6c441                test    ah, 0x41
+005FBC67 0f8594010000          jne     0x5fbe01
+005FBC6D d9442420              fld     dword ptr [esp + 0x20]
+005FBC71 dc1dd0556300          fcomp   qword ptr [0x6355d0]
+005FBC77 dfe0                  fnstsw  ax
+005FBC79 f6c441                test    ah, 0x41
+005FBC7C 0f857f010000          jne     0x5fbe01
+005FBC82 db442414              fild    dword ptr [esp + 0x14]
+005FBC86 d85c241c              fcomp   dword ptr [esp + 0x1c]
+005FBC8A dfe0                  fnstsw  ax
+005FBC8C f6c441                test    ah, 0x41
+005FBC8F 0f856c010000          jne     0x5fbe01
+005FBC95 db442418              fild    dword ptr [esp + 0x18]
+005FBC99 d85c2420              fcomp   dword ptr [esp + 0x20]
+005FBC9D dfe0                  fnstsw  ax
+005FBC9F f6c441                test    ah, 0x41
+005FBCA2 0f8559010000          jne     0x5fbe01
+005FBCA8 8bb760010000          mov     esi, dword ptr [edi + 0x160]
+005FBCAE 8daff4000000          lea     ebp, [edi + 0xf4]
+005FBCB4 3bf5                  cmp     esi, ebp
+005FBCB6 0f844c010000          je      0x5fbe08
+005FBCBC 85f6                  test    esi, esi
+005FBCBE 0f8444010000          je      0x5fbe08
+005FBCC4 8bce                  mov     ecx, esi
+005FBCC6 e8051b0000            call    0x5fd7d0
+005FBCCB d844241c              fadd    dword ptr [esp + 0x1c]
+005FBCCF 51                    push    ecx
+005FBCD0 8bce                  mov     ecx, esi
+005FBCD2 d91c24                fstp    dword ptr [esp]
+005FBCD5 e8661b0000            call    0x5fd840
+005FBCDA 8bce                  mov     ecx, esi
+005FBCDC e8ff1a0000            call    0x5fd7e0
+005FBCE1 d8442420              fadd    dword ptr [esp + 0x20]
+005FBCE5 51                    push    ecx
+005FBCE6 8bce                  mov     ecx, esi
+005FBCE8 d91c24                fstp    dword ptr [esp]
+005FBCEB e8601b0000            call    0x5fd850
+005FBCF0 8bce                  mov     ecx, esi
+005FBCF2 e8f91a0000            call    0x5fd7f0
+005FBCF7 d8442424              fadd    dword ptr [esp + 0x24]
+005FBCFB 51                    push    ecx
+005FBCFC 8bce                  mov     ecx, esi
+005FBCFE d91c24                fstp    dword ptr [esp]
+005FBD01 e85a1b0000            call    0x5fd860
+005FBD06 8bce                  mov     ecx, esi
+005FBD08 e8c31a0000            call    0x5fd7d0
+005FBD0D d95c2414              fstp    dword ptr [esp + 0x14]
+005FBD11 8bce                  mov     ecx, esi
+005FBD13 e8e81a0000            call    0x5fd800
+005FBD18 d80d78596300          fmul    dword ptr [0x635978]
+005FBD1E d86c2414              fsubr   dword ptr [esp + 0x14]
+005FBD22 d81dc8556300          fcomp   dword ptr [0x6355c8]
+005FBD28 dfe0                  fnstsw  ax
+005FBD2A f6c401                test    ah, 1
+005FBD2D 0f8596000000          jne     0x5fbdc9
+005FBD33 8bce                  mov     ecx, esi
+005FBD35 e8a61a0000            call    0x5fd7e0
+005FBD3A d95c2414              fstp    dword ptr [esp + 0x14]
+005FBD3E 8bce                  mov     ecx, esi
+005FBD40 e8cb1a0000            call    0x5fd810
+005FBD45 d80d78596300          fmul    dword ptr [0x635978]
+005FBD4B d86c2414              fsubr   dword ptr [esp + 0x14]
+005FBD4F d81dc8556300          fcomp   dword ptr [0x6355c8]
+005FBD55 dfe0                  fnstsw  ax
+005FBD57 f6c401                test    ah, 1
+005FBD5A 756d                  jne     0x5fbdc9
+005FBD5C 8bce                  mov     ecx, esi
+005FBD5E e89d1a0000            call    0x5fd800
+005FBD63 d80d78596300          fmul    dword ptr [0x635978]
+005FBD69 8bce                  mov     ecx, esi
+005FBD6B d95c2414              fstp    dword ptr [esp + 0x14]
+005FBD6F e85c1a0000            call    0x5fd7d0
+005FBD74 8b9708030000          mov     edx, dword ptr [edi + 0x308]
+005FBD7A d8442414              fadd    dword ptr [esp + 0x14]
+005FBD7E 4a                    dec     edx
+005FBD7F 89542414              mov     dword ptr [esp + 0x14], edx
+005FBD83 db442414              fild    dword ptr [esp + 0x14]
+005FBD87 ded9                  fcompp
+005FBD89 dfe0                  fnstsw  ax
+005FBD8B f6c401                test    ah, 1
+005FBD8E 7539                  jne     0x5fbdc9
+005FBD90 8bce                  mov     ecx, esi
+005FBD92 e8791a0000            call    0x5fd810
+005FBD97 d80d78596300          fmul    dword ptr [0x635978]
+005FBD9D 8bce                  mov     ecx, esi
+005FBD9F d95c2414              fstp    dword ptr [esp + 0x14]
+005FBDA3 e8381a0000            call    0x5fd7e0
+005FBDA8 8b870c030000          mov     eax, dword ptr [edi + 0x30c]
+005FBDAE d8442414              fadd    dword ptr [esp + 0x14]
+005FBDB2 48                    dec     eax
+005FBDB3 89442414              mov     dword ptr [esp + 0x14], eax
+005FBDB7 db442414              fild    dword ptr [esp + 0x14]
+005FBDBB ded9                  fcompp
+005FBDBD dfe0                  fnstsw  ax
+005FBDBF f6c401                test    ah, 1
+005FBDC2 7505                  jne     0x5fbdc9
+005FBDC4 8b766c                mov     esi, dword ptr [esi + 0x6c]
+005FBDC7 eb29                  jmp     0x5fbdf2
+005FBDC9 8b8ff0000000          mov     ecx, dword ptr [edi + 0xf0]
+005FBDCF 6a01                  push    1
+005FBDD1 49                    dec     ecx
+005FBDD2 898ff0000000          mov     dword ptr [edi + 0xf0], ecx
+005FBDD8 8b4e70                mov     ecx, dword ptr [esi + 0x70]
+005FBDDB 8b5e6c                mov     ebx, dword ptr [esi + 0x6c]
+005FBDDE 89596c                mov     dword ptr [ecx + 0x6c], ebx
+005FBDE1 8b566c                mov     edx, dword ptr [esi + 0x6c]
+005FBDE4 8b4670                mov     eax, dword ptr [esi + 0x70]
+005FBDE7 8bce                  mov     ecx, esi
+005FBDE9 894270                mov     dword ptr [edx + 0x70], eax
+005FBDEC 8b16                  mov     edx, dword ptr [esi]
+005FBDEE ff12                  call    dword ptr [edx]
+005FBDF0 8bf3                  mov     esi, ebx
+005FBDF2 3bf5                  cmp     esi, ebp
+005FBDF4 0f85c2feffff          jne     0x5fbcbc
+005FBDFA 5f                    pop     edi
+005FBDFB 5e                    pop     esi
+005FBDFC 5d                    pop     ebp
+005FBDFD 5b                    pop     ebx
+005FBDFE c21400                ret     0x14
+005FBE01 8bcf                  mov     ecx, edi
+005FBE03 e8b8020000            call    0x5fc0c0
+005FBE08 5f                    pop     edi
+005FBE09 5e                    pop     esi
+005FBE0A 5d                    pop     ebp
+005FBE0B 5b                    pop     ebx
+005FBE0C c21400                ret     0x14
+005FBE0F 90                    nop
