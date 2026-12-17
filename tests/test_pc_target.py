@@ -534,6 +534,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             212,
         ),
         (
+            "sub_list_targets_005fddf0_005fdf8f_disassembly.txt",
+            0x5FDDF0,
+            0x5FDF90,
+            "BCD3EEDF2E67DDDBCAC4E92C8EAFB1EAC328A7673704FDB40D88F4862209E5BF",
+            204,
+        ),
+        (
             "diplomacy_ai_component_005fa470_005fa5df_disassembly.txt",
             0x5FA470,
             0x5FA5E0,
@@ -647,14 +654,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,385 build edges" in normalized_analysis
+    assert "executed 1,390 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,232 production reconstruction translation units" in normalized_analysis
+    assert "1,233 production reconstruction translation units" in normalized_analysis
     assert "1,256" in normalized_analysis
-    assert "38 test units comprise" in normalized_analysis
-    assert "All sixty-two promoted source units" in normalized_analysis
+    assert "39 test units comprise" in normalized_analysis
+    assert "All sixty-three promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -941,6 +948,62 @@ def test_pc_sub_list_collection_analysis_documents_evidence() -> None:
         "recorded sequence showed both transfers with size four",
         "FAIL: 0x005FDCA0 emits the +0x38 reference identifier after collection serialization",
         "uses the retail immediate size two",
+        "Final linked-image placement and byte equivalence remain pending.",
+    ):
+        assert token in normalized_analysis, token
+
+
+def test_pc_sub_list_targets_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "sub_list_targets_005fddf0_005fdf8f.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FDDF0",
+        "0x005FDDF2",
+        "0x005FDDFF",
+        "0x005FDE00",
+        "0x005FDE32",
+        "0x005FDE3F",
+        "0x005FDE40",
+        "0x005FDE89",
+        "0x005FDE8F",
+        "0x005FDE90",
+        "0x005FDEFF",
+        "0x005FDF0F",
+        "0x005FDF10",
+        "0x005FDF7F",
+        "0x005FDF8F",
+        "0x00649908",
+        "416 bytes",
+        "204",
+        "BCD3EEDF2E67DDDBCAC4E92C8EAFB1EAC328A7673704FDB40D88F4862209E5BF",
+        "CBF9116E065CCB5B03246E9EE7E207A52765B97A",
+        "always returns false",
+        "removes eight stack bytes",
+        "unsigned byte",
+        "target `+0x48`",
+        "below seven",
+        "virtual slot at `+0x54`",
+        "through virtual slot `+0x58`",
+        "always returns true",
+        "without testing `+0x34` for null",
+        "byte `+0x0C` equals one",
+        "no explicit collection length or cycle guard",
+        "`SubList +0x08`",
+        "Pointer at context `+0x0C`",
+        "Pointer at that object `+0x8C`",
+        "`0x00411460`",
+        "virtual slot `+0xD0`",
+        "virtual slot `+0xCC`",
+        "Low word at `SubList +0x04`",
+        "compares the stored target field with the proposed target again",
+        "No synthetic null guard is added",
+        "fatal error LNK1120: 5 unresolved externals",
+        "FAIL: 0x005FDE90 attaches the new target with context, +0x04, and zero",
         "Final linked-image placement and byte equivalence remain pending.",
     ):
         assert token in normalized_analysis, token
@@ -2955,6 +3018,39 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "m_field1C = static_cast<int>(referencedObject->identifier);",
             "Byte-equivalence verification is still pending.",
         ),
+        "sub_list_targets_005fddf0_005fdf8f.cpp": (
+            "0x005FDDF0",
+            "0x005FDF8F",
+            "0x005FDE00",
+            "0x005FDE40",
+            "0x005FDE90",
+            "0x005FDF10",
+            "0x00649908",
+            "0x00411460",
+            "kMinimumInvalidTargetState = 7",
+            "kNullTargetIdentifier = -1",
+            "std::int32_t TargetField(void *target)",
+            "void *TargetPointer(std::int32_t fieldValue)",
+            "bool TargetIsEligibleForInvalidation(void *target)",
+            "void *ResolveStoredTarget(PCSubListStreamContext *context, std::int32_t identifier)",
+            "void StoreTarget(std::int32_t &targetField, std::int32_t &identifierField, void *target, void *context, std::uint16_t word04)",
+            "bool SubList::ReturnFalseTwoArguments_005FDDF0(void *, void *)",
+            "bool SubList::InvalidateTargets_005FDE00()",
+            "bool SubList::InvalidateTargetsAndEvaluateCollection_005FDE40()",
+            "void SubList::SetField10_005FDE90(void *target)",
+            "void SubList::SetField14_005FDF10(void *target)",
+            "CallSubListSetField10Method_005FDE90(this, nullptr)",
+            "CallSubListSetField14Method_005FDF10(this, nullptr)",
+            "ResolveTargetById_00411460(resolverSource->lookupContextAt8C, identifier)",
+            "InvokeTargetDetachMethodD0(resolvedTarget, m_field8)",
+            "InvokeTargetAttachMethodCC(target, context, word04, 0)",
+            "TargetIsEligibleForInvalidation(TargetPointer(m_field10))",
+            "TargetIsEligibleForInvalidation(TargetPointer(m_field14))",
+            "CallSubListFirstCollectionItemMethod_005FDE40(collection->firstItemAt08)",
+            "StoreTarget(m_field10, m_field18, target, m_field8, m_field4_short)",
+            "StoreTarget(m_field14, m_field1C, target, m_field8, m_field4_short)",
+            "Byte-equivalence verification is still pending.",
+        ),
         "game_world_accessors_43e320.cpp": (
             "0x0043E320",
             "0x0043E367",
@@ -4785,6 +4881,56 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in sub_list_collection_test, token
 
+    sub_list_targets_test_path = core_root / "pc_sub_list_targets_test.cpp"
+    assert sub_list_targets_test_path.is_file()
+    sub_list_targets_test = sub_list_targets_test_path.read_text(encoding="utf-8")
+    for token in (
+        "// Native behavior coverage for 0x005FDDF0, 0x005FDE00, 0x005FDE40,",
+        "0x005FDE90, and 0x005FDF10.",
+        "offsetof(PCSubListResolverSource, lookupContextAt8C) == 0x8C",
+        "offsetof(PCSubListTarget, identifier) == 0x04",
+        "offsetof(PCSubListTarget, stateAt48) == 0x48",
+        "object.ReturnFalseTwoArguments_005FDDF0(&ignoredOne, &ignoredTwo) == false",
+        '"0x005FDDF0 returns false and ignores both arguments"',
+        "object.ReturnFalseTwoArguments_005FDDF0(nullptr, nullptr) == false",
+        '"0x005FDDF0 also returns false for null arguments"',
+        "targetA.stateAt48 = 7",
+        "ineligibleTarget.stateAt48 = 6",
+        "object.InvalidateTargets_005FDE00() == true",
+        '"0x005FDE00 clears +0x10 when its target state is at least seven"',
+        '"0x005FDE00 gives +0x10 a null target and -1 identifier"',
+        '"0x005FDE00 leaves +0x14 unchanged when its target state is below seven"',
+        "events.size() == 3",
+        '"0x005FDE00 invokes only the eligible +0x10 setter"',
+        '"0x005FDE00 reaches the +0x10 setter through the observed virtual slot"',
+        '"0x005FDE00 returns true on the reverse eligibility case"',
+        '"0x005FDE00 clears +0x14 when its target state is at least seven"',
+        '"0x005FDE00 invokes only the eligible +0x14 setter"',
+        '"0x005FDE00 reaches the +0x14 setter through the observed virtual slot"',
+        "object.InvalidateTargetsAndEvaluateCollection_005FDE40() == true",
+        '"0x005FDE40 conditionally clears both targets"',
+        '"0x005FDE40 evaluates the collection\'s first item after clearing both targets"',
+        '"0x005FDE40 returns true when the collection is empty and +0x0C is one"',
+        '"0x005FDE40 makes no virtual or dependency calls for empty ineligible targets"',
+        '"0x005FDE40 returns false when the collection is empty and +0x0C is zero"',
+        "object.SetField10_005FDE90(&targetA)",
+        '"0x005FDE90 stores a new non-null target at +0x10"',
+        '"0x005FDE90 does not resolve an old target when +0x10 is null"',
+        '"0x005FDE90 attaches the new target with context, +0x04, and zero"',
+        "object.SetField10_005FDE90(&targetB)",
+        '"0x005FDE90 resolves, detaches, and attaches when both targets differ"',
+        "object.SetField10_005FDE90(nullptr)",
+        '"0x005FDE90 stores -1 at +0x18 for a null target"',
+        '"0x005FDE90 performs no dependency calls when the target is equal"',
+        "object.SetField14_005FDF10(&targetB)",
+        '"0x005FDF10 stores a new non-null target at +0x14"',
+        "object.SetField14_005FDF10(nullptr)",
+        '"0x005FDF10 stores -1 at +0x1C for a null target"',
+        '"0x005FDF10 performs no dependency calls when the target is equal"',
+        "PASS: SubList targets at 0x005FDDF0 through 0x005FDF8F",
+    ):
+        assert token in sub_list_targets_test, token
+
     sub_list_header_path = PROJECT_ROOT / "include" / "sub_list.h"
     assert sub_list_header_path.is_file()
     sub_list_header = sub_list_header_path.read_text(encoding="utf-8")
@@ -4817,6 +4963,17 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "void *ResolveReferencedObject_004D1380(void *context, void *reference);",
         "void TransferSerializationData_00542AA0(std::uint32_t serializer, const void *source, "
         "std::uint32_t size);",
+        "bool ReturnFalseTwoArguments_005FDDF0(void *argument04, void *argument08);",
+        "bool InvalidateTargets_005FDE00();",
+        "bool InvalidateTargetsAndEvaluateCollection_005FDE40();",
+        "void SetField10_005FDE90(void *target);",
+        "void SetField14_005FDF10(void *target);",
+        "void CallSubListSetField10Method_005FDE90(SubList *self, void *target);",
+        "void CallSubListSetField14Method_005FDF10(SubList *self, void *target);",
+        "bool CallSubListFirstCollectionItemMethod_005FDE40(void *item);",
+        "void *ResolveTargetById_00411460(void *lookupContext, std::int32_t identifier);",
+        "void InvokeTargetDetachMethodD0(void *target, void *context);",
+        "void InvokeTargetAttachMethodCC(void *target, void *context, std::uint16_t word04, std::uint32_t flags);",
     ):
         assert token in sub_list_header, token
 
@@ -4995,6 +5152,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert (
         "add_test(NAME aoe2_pc_sub_list_collection_tests COMMAND "
         "aoe2_pc_sub_list_collection_test)"
+    ) in cmake
+    assert "add_executable(aoe2_pc_sub_list_targets_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_sub_list_targets_test)" in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_sub_list_targets_test PRIVATE aoe2_pc_promoted)"
+        in cmake
+    )
+    assert (
+        "add_test(NAME aoe2_pc_sub_list_targets_tests COMMAND "
+        "aoe2_pc_sub_list_targets_test)"
     ) in cmake
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
@@ -5180,7 +5349,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_build_ai_constructors_test'",
         "'aoe2_pc_sub_list_lifecycle_test'",
         "'aoe2_pc_sub_list_collection_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests|aoe2_pc_sub_list_collection_tests)$",
+        "'aoe2_pc_sub_list_targets_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests|aoe2_pc_sub_list_collection_tests|aoe2_pc_sub_list_targets_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

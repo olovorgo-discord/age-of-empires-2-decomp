@@ -185,6 +185,11 @@ add_executable(aoe2_pc_sub_list_collection_test
 configure_reconstruction_target(aoe2_pc_sub_list_collection_test)
 target_link_libraries(aoe2_pc_sub_list_collection_test PRIVATE aoe2_pc_promoted)
 add_test(NAME aoe2_pc_sub_list_collection_tests COMMAND aoe2_pc_sub_list_collection_test)
+add_executable(aoe2_pc_sub_list_targets_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/core/pc_sub_list_targets_test.cpp")
+configure_reconstruction_target(aoe2_pc_sub_list_targets_test)
+target_link_libraries(aoe2_pc_sub_list_targets_test PRIVATE aoe2_pc_promoted)
+add_test(NAME aoe2_pc_sub_list_targets_tests COMMAND aoe2_pc_sub_list_targets_test)
 add_executable(aoe2_pc_render_test
     "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/render/pc_render_test.cpp")
 configure_reconstruction_target(aoe2_pc_render_test)

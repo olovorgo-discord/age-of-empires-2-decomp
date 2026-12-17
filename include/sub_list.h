@@ -55,6 +55,17 @@ struct PCSubListEntityGroup {
     void *field00;
     void **entitiesAt04;
 };
+struct PCSubListResolverSource {
+    unsigned char field00[0x8C];
+    void *lookupContextAt8C;
+};
+
+struct PCSubListTarget {
+    unsigned char identifierPadding04[4];
+    std::uint32_t identifier;
+    unsigned char padding08[0x48 - 0x08];
+    unsigned char stateAt48;
+};
 struct WorldContainer {
     char pad_00[0x6C];
     int m_count;
@@ -290,6 +301,11 @@ public:
     void ResolveReferencesAndRefreshItems_005FDC50();
     void Serialize_005FDCA0(void *serializer);
     short GetField4LowWord_005FDDD0();
+    bool ReturnFalseTwoArguments_005FDDF0(void *argument04, void *argument08);
+    bool InvalidateTargets_005FDE00();
+    bool InvalidateTargetsAndEvaluateCollection_005FDE40();
+    void SetField10_005FDE90(void *target);
+    void SetField14_005FDF10(void *target);
 };
 
 extern "C" {
@@ -307,6 +323,12 @@ extern "C" {
     void SerializeSubListCollection_006015A0(ListItem *list, std::uint32_t serializer);
     void *ResolveReferencedObject_004D1380(void *context, void *reference);
     void TransferSerializationData_00542AA0(std::uint32_t serializer, const void *source, std::uint32_t size);
+    void CallSubListSetField10Method_005FDE90(SubList *self, void *target);
+    void CallSubListSetField14Method_005FDF10(SubList *self, void *target);
+    bool CallSubListFirstCollectionItemMethod_005FDE40(void *item);
+    void *ResolveTargetById_00411460(void *lookupContext, std::int32_t identifier);
+    void InvokeTargetDetachMethodD0(void *target, void *context);
+    void InvokeTargetAttachMethodCC(void *target, void *context, std::uint16_t word04, std::uint32_t flags);
     int func_0013B8A0(SubList *self, void *stream, void *player);
     int func_0013BA60(SubList *self, void *player);
     void* func_0013BAD0(SubList *self);
