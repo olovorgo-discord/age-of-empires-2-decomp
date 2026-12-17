@@ -70,15 +70,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026, MSVC toolset
-14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,375 build edges. It
-compiled 1,230 production reconstruction translation units and 36 recovered
-and PC-native test translation units. The 36 test units comprise 14 recovered
-native tests and twenty-two modern PC-native behavior tests. The main output is
+14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,380 build edges. It
+compiled 1,231 production reconstruction translation units and 37 recovered
+and PC-native test translation units. The 37 test units comprise 14 recovered
+native tests and twenty-three modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All sixty promoted source units are 32-bit x86 reconstruction slices.
+All sixty-one promoted source units are 32-bit x86 reconstruction slices.
 Thirty-five render-path sources use `thiscall`, including the two global-state
 setters. The AI identity source contributes three thiscall methods, with two
 plain `RET` getters and one `RET 8` setter. The Trade AI component source
@@ -119,7 +119,23 @@ two lists, and inserts each item into a two-way ring using `+0x6C` from older to
 newer and `+0x70` from newer to older. The scalar destructor clears the signed
 counts at `+0xF0` and `+0x174` and resets both inline objects. Direct wrappers at
 `0x004A60B0` and `0x004A6100` clear `+0x314` after each constructor call,
-fixing the ConAI component size at `0x314` bytes. The ConAI plan-loader source contributes one `RET 0x18` six-stack-argument thiscall method. It forwards bounds to `0x005FBC20`, clears both lists, copies the plan name, distinguishes `"NONE"` and empty names, logs through `0x005F63A0`, opens and parses a text plan, skips `//` comments, adds the three plan offsets to the first three parsed floats while preserving the fourth, suppresses duplicate rows through `0x005FBFD0`, constructs `0x80`-byte items, and passes a copied name containing `".tmp"` to `0x006146B8`. The ConAI plan-helper source contributes one plain-`RET` text getter and one `RET 0x14` five-argument thiscall updater. The updater stores its arguments, rejects four invalid argument classes, translates every linked first-list item, and removes items outside the observed bounds while decrementing the count once per removal. The ConAI query-method source contributes three first-list search methods. One updates the first matching item's `+0x78`, one searches with a query object, and one searches by two direct coordinates. The latter two clear `+0x74` and `+0x78`, call getter `0x005812D0`, pass `-1` to method `0x005CA680`, conditionally decrement `+0x7C`, and return `+0x0C` or `-1`. The ConAI position-lookup source contributes four callables. The two `RET 0xC` vtable wrappers pass coordinates to shared lookup `0x005FBFD0`, test the lookup result for null, and apply a positive signed repeat count to `+0x7C` through `0x005FC2D0` or `0x005FC2E0`. Lookup `0x005FBFD0` searches the first list and then the second list, while `0x005FC070` searches only the second list. The BuildAI constructor source contributes one `RET 8` thiscall constructor and one plain-`RET` embedded-list constructor. The outer constructor supplies the retail `"Build AI"` name and module type `0x3E9`, passes its first argument as both the owner ID and the identity constructor's unread fourth argument, initializes the `0xB0`-byte embedded object at `+0x0F0` through `0x005FD350`, leaves `+0x1A0` unchanged, clears `+0x1A4`, copies `""` into the first 257-byte text region and `"None"` into the other three, clears the five dwords from `+0x5AC` through `+0x5BC`, and installs vtable `0x006496A4`. Its direct caller at `0x004A6C40` stores zero at `+0x5C0`, proving the BuildAI component is `0x5C0` bytes and that `+0x5C0` belongs to the enclosing object. The embedded constructor invokes `0x005FD640`, installs vtable `0x00649780`, clears its links and selected derived fields, stores `-1` at six positional fields, and leaves `+0x1A0` untouched by the inner constructor. The ConAI serializer source contributes one `RET 4` thiscall method. It
+fixing the ConAI component size at `0x314` bytes. The ConAI plan-loader source contributes one `RET 0x18` six-stack-argument thiscall method. It forwards bounds to `0x005FBC20`, clears both lists, copies the plan name, distinguishes `"NONE"` and empty names, logs through `0x005F63A0`, opens and parses a text plan, skips `//` comments, adds the three plan offsets to the first three parsed floats while preserving the fourth, suppresses duplicate rows through `0x005FBFD0`, constructs `0x80`-byte items, and passes a copied name containing `".tmp"` to `0x006146B8`. The ConAI plan-helper source contributes one plain-`RET` text getter and one `RET 0x14` five-argument thiscall updater. The updater stores its arguments, rejects four invalid argument classes, translates every linked first-list item, and removes items outside the observed bounds while decrementing the count once per removal. The ConAI query-method source contributes three first-list search methods. One updates the first matching item's `+0x78`, one searches with a query object, and one searches by two direct coordinates. The latter two clear `+0x74` and `+0x78`, call getter `0x005812D0`, pass `-1` to method `0x005CA680`, conditionally decrement `+0x7C`, and return `+0x0C` or `-1`. The ConAI position-lookup source contributes four callables. The two `RET 0xC` vtable wrappers pass coordinates to shared lookup `0x005FBFD0`, test the lookup result for null, and apply a positive signed repeat count to `+0x7C` through `0x005FC2D0` or `0x005FC2E0`. Lookup `0x005FBFD0` searches the first list and then the second list, while `0x005FC070` searches only the second list. The BuildAI constructor source contributes one `RET 8` thiscall constructor and one plain-`RET` embedded-list constructor. The outer constructor supplies the retail `"Build AI"` name and module type `0x3E9`, passes its first argument as both the owner ID and the identity constructor's unread fourth argument, initializes the `0xB0`-byte embedded object at `+0x0F0` through `0x005FD350`, leaves `+0x1A0` unchanged, clears `+0x1A4`, copies `""` into the first 257-byte text region and `"None"` into the other three, clears the five dwords from `+0x5AC` through `+0x5BC`, and installs vtable `0x006496A4`. Its direct caller at `0x004A6C40` stores zero at `+0x5C0`, proving the BuildAI component is `0x5C0` bytes and that `+0x5C0` belongs to the enclosing object. The embedded constructor invokes `0x005FD640`, installs vtable `0x00649780`, clears its links and selected derived fields, stores `-1` at six positional fields, and leaves `+0x1A0` untouched by the inner constructor. The SubList lifecycle source contributes two `RET 8` thiscall initializers,
+one `RET 4` deleting destructor, one plain-`RET` scalar teardown method, the
+`RET 8` streaming setup method `0x005FDA30`, and the `RET 4` non-streaming
+setup method `0x005FDB90`. The initializers store `-1` at `+0x18` and
+`+0x1C`, clear `+0x3D`, install vtable `0x00649908`, and conditionally call the
+recovered setup methods. Streaming setup ignores its first argument, stores its
+second argument at `+0x08`, calls vtable slot 3 `0x005FDBE0`, performs thirteen
+guarded reads, converts `-1` streamed values at `+0x10` and `+0x14` to zero,
+selects `+0x30` through context `+0x08`, world `+0xFC`, holder `+0x04`, and a
+signed index, and resolves `+0x38` through `0x004D13A0`. Non-streaming setup
+clears its in-memory fields and preserves the `+0x18` and `+0x1C` sentinels.
+The scalar teardown calls vtable slots 21 and 22 through `0x005FDE90` and
+`0x005FDF10`, destroys a non-null `+0x34` item through its first vtable slot
+with flags value one, and clears `+0x34`. The deleting destructor calls that
+scalar teardown, honors only bit zero of its flags, and optionally calls
+`0x006137BE`. PC vtable `0x00649908` and the PS2 `SubList` corpus independently
+establish the family and teardown order. The ConAI serializer source contributes one `RET 4` thiscall method. It
 transfers eight fixed component fields, walks the first list, transfers the
 second count, walks the second list, and returns one. Each linked item contributes
 fifteen transfers, while the raw list counts do not control either traversal. The
@@ -209,6 +225,7 @@ remains pending.
 | `0x005FB450` to `0x005FB92F` | 1,248 bytes including seven trailing NOP bytes | Emit eight fixed component transfers, walk the first list, transfer the second-list count, walk the second list, emit fifteen transfers per item, and return one without mutating the component | `src/pc/ai/conai_component_serialize_005fb450_005fb92f.cpp` |
 | `0x005FC310` to `0x005FC44F` | 320 bytes including twelve trailing NOP bytes | Construct the `0x5C0`-byte BuildAI component, preserve `+0x1A0`, copy `""` and three `"None"` strings into four 257-byte regions, clear five trailing dwords, and install vtable `0x006496A4` | `src/pc/ai/build_ai_constructors_005fc310_005fc44f_005fd350_005fd3bf.cpp` |
 | `0x005FD350` to `0x005FD3BF` | 112 bytes including two trailing NOP bytes | Construct the `0xB0`-byte embedded BuildAI list object through the `ConAIObject` base constructor, clear its links and selected fields, and store `-1` at six positional fields | `src/pc/ai/build_ai_constructors_005fc310_005fc44f_005fd350_005fd3bf.cpp` |
+| `0x005FD970` to `0x005FDBDF` | 624 bytes across six contiguous callables and 252 instructions | Initialize, stream-load, or in-memory-initialize a `SubList`, resolve `+0x30` and `+0x38`, invoke teardown slots 21 and 22 in order, destroy a non-null `+0x34` item with flags one, and honor only deleting-destructor bit zero | `src/pc/core/sub_list_lifecycle_005fd970_005fdbdf.cpp` |
 | `0x005FC0C0` to `0x005FC30F` and `0x005FD640` to `0x005FD84F` | 1,120 bytes across two separated ranges | Recover the ConAI derived-object list cleanup, base and derived constructors and destructors, field accessors, equality predicate, and deleting-destructor flag semantics | `src/pc/ai/conai_object_helpers_005fc0c0_005fc30f_005fd640_005fd84f.cpp` |
 | `0x005FA470` to `0x005FA5DF` | 368 bytes including two Diplomacy AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Diplomacy AI"` name and module type `0x3EB`, install vtable `0x00649404`, clear `+0xF0`, initialize ten `+0xF4`-series and ten `+0x11C`-series fields, set ten `+0x144`-series bytes, store -1 at `+0x150`, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/diplomacy_ai_component_005fa470_005fa5df.cpp` |
 | `0x005F9FB0` to `0x005FA29F` | 752 bytes including two Emotional AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Emotional AI"` name and module type `0x3EC`, install vtable `0x00649344`, clear `+0xF0`, initialize six `+0xF4`-series fields, copy six retail stance strings into 30-byte regions, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/emotional_ai_component_005f9fb0_005fa29f.cpp` |
@@ -646,7 +663,7 @@ caller-established `0x314` component size, Diplomacy's ten `+0xF4`-series fields
 six retail stance strings, and cleared `+0xF0`, Trade's two constructor
 conventions and cleared `+0xF0` field, tail
 transfer to the identity scalar destructor, close-before-free ordering, and
-both deleting-destructor flag outcomes for each component. It checks the
+flags outcomes zero, one, and two for each component. It checks the
 embedded constructor with non-null and null names, the module-type values,
 both exact `0x3F` bounded copies, preservation of the final name bytes, the
 unread fourth outer-constructor argument, the `"Unknown"` owner copy, and every
@@ -663,6 +680,8 @@ records, the failed-open path, repeated enabling, both disable paths, owner
 filtering, null-stream suppression, and record flushing. CTest registers this
 executable as `aoe2_pc_ai_object_identity_tests`.
 
+`src/pc/core/pc_sub_list_lifecycle_test.cpp` defines the shared `SubList` virtual methods and records the indirect slot-3, teardown, item-destruction, guarded-read, list-loading, and reference-resolution calls. It checks all thirteen streaming reads, the two `-1` sentinel conversions, the exact `+0x30` reference chain, both enabled and disabled setup paths, direct scalar teardown, and flags outcomes zero, one, and two. CTest registers this executable as `aoe2_pc_sub_list_lifecycle_tests`.
+
 `src/pc/ai/pc_build_ai_constructors_test.cpp` seeds both the `0xB0`-byte embedded list and the `0x5C0`-byte BuildAI component with `0xA5`. It checks the base constructor transfer, every cleared and `-1` field, the retail `"Build AI"` identity, module type `0x3E9`, one bounded `0x3F`-byte identity copy, the preserved `+0x1A0` word, cleared `+0x1A4`, the exact `""` and three `"None"` text regions, their unchanged suffixes, the five cleared `+0x5AC`-series fields, and both vtables. CTest registers this executable as `aoe2_pc_build_ai_constructors_tests`.
 
 The history formatter `0x005F63A0` has twenty direct cdecl callers across the AI
@@ -674,10 +693,10 @@ consumes the return value.
 | Corpus group | Translation-unit count |
 |---|---:|
 | Selected high-level C++ sources | 1,256 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,230 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,231 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 60 |
-| Modern PC-native behavior test units | 22 |
+| Promoted PC-native production source units | 61 |
+| Modern PC-native behavior test units | 23 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |
@@ -693,7 +712,7 @@ byte-identical replacement game executable is still pending. The broader
 native-Windows pytest corpus is not a green baseline because one agy wrapper
 imports Unix-only `fcntl` and because several historical matcher suites assume
 a different compiler, Docker, or symlink-capable environment. The clean MSVC
-x86 build and its twenty-one PC-native CTest executables remain the primary modern
+x86 build and its twenty-two PC-native CTest executables remain the primary modern
 gate. Many
 target-specific symbols remain unresolved and several reconstructed translation
 units still overlap at source boundaries. A trusted PC function-name map is

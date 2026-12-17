@@ -520,6 +520,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             28,
         ),
         (
+            "sub_list_lifecycle_005fd970_005fdbdf_disassembly.txt",
+            0x5FD970,
+            0x5FDBE0,
+            "8B121BD182EF365F60B4498F1026D4D610407D6055D35990010FEB346541721C",
+            252,
+        ),
+        (
             "diplomacy_ai_component_005fa470_005fa5df_disassembly.txt",
             0x5FA470,
             0x5FA5E0,
@@ -633,14 +640,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,375 build edges" in normalized_analysis
+    assert "executed 1,380 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,230 production reconstruction translation units" in normalized_analysis
+    assert "1,231 production reconstruction translation units" in normalized_analysis
     assert "1,256" in normalized_analysis
-    assert "36 test units comprise" in normalized_analysis
-    assert "All sixty promoted source units" in normalized_analysis
+    assert "37 test units comprise" in normalized_analysis
+    assert "All sixty-one promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -809,6 +816,66 @@ def test_pc_build_ai_constructors_analysis_documents_evidence() -> None:
         "The second stack argument of `0x005FC310` is not read",
         "`+0x1A0` remains uninitialized by retail code",
         "The alternate constructor at `0x005FC450` and its remaining family remain unreconstructed",
+        "Final linked-image placement and byte equivalence remain pending.",
+    ):
+        assert token in normalized_analysis, token
+
+
+def test_pc_sub_list_lifecycle_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "sub_list_lifecycle_005fd970_005fdbdf.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FD970",
+        "0x005FD9AF",
+        "0x005FD9B0",
+        "0x005FD9CF",
+        "0x005FD9D0",
+        "0x005FD9FF",
+        "0x005FDA00",
+        "0x005FDA2F",
+        "0x005FDA30",
+        "0x005FDB8F",
+        "0x005FDB90",
+        "0x005FDBDF",
+        "0x005FDBE0",
+        "0x005FDE90",
+        "0x005FDF10",
+        "0x00649908",
+        "0x006137BE",
+        "624 bytes",
+        "252",
+        "8B121BD182EF365F60B4498F1026D4D610407D6055D35990010FEB346541721C",
+        "A104544A3D4095697C3F662A764D4BCA92F37027",
+        "SubList::func_0013B710",
+        "SubList::func_0013B740",
+        "func_0013B770",
+        "func_0013B820",
+        "slots 21 and 22",
+        "stores `-1` at `+0x18` and `+0x1C`",
+        "clears the byte at `+0x3D`",
+        "tests only bit zero of its flags argument",
+        "invokes that object's first vtable slot with flags value one",
+        "clears `+0x34`",
+        "first argument is presently unread",
+        "returns one",
+        "thirteen guarded reads",
+        "-1` as an explicit null marker",
+        "11.76f",
+        "9.92f",
+        "low word equal to `0xFFFF`",
+        "Context at `+0x08`",
+        "`0x004D13A0`",
+        "`CallSubListItemDeletingDestroy`",
+        "`CallSubListCreateSubList_005FDBE0`",
+        "native-fixture calling adapter",
+        "fatal error LNK1120: 4 unresolved externals",
+        "fatal error LNK1120: 2 unresolved externals",
+        "FAIL: SubList +0x18 has the setup-dependent expected value",
         "Final linked-image placement and byte equivalence remain pending.",
     ):
         assert token in normalized_analysis, token
@@ -2748,6 +2815,49 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     }
 
     expected_core_sources = {
+        "sub_list_lifecycle_005fd970_005fdbdf.cpp": (
+            "0x005FD970",
+            "0x005FDBDF",
+            "0x005FD970",
+            "0x005FD9B0",
+            "0x005FD9D0",
+            "0x005FDA00",
+            "0x005FDA30",
+            "0x005FDB90",
+            "0x005FDBE0",
+            "0x005FDE90",
+            "0x005FDF10",
+            "0x00649908",
+            "0x006137BE",
+            "0x00542850",
+            "0x00601510",
+            "0x004D13A0",
+            "SubList *SubList::Construct005FD970",
+            "SubList *SubList::Construct005FD9D0",
+            "void SubList::Teardown005FDA00()",
+            "SubList *SubList::DeletingDestroy005FD9B0",
+            "int SubList::StreamSetup005FDA30",
+            "int SubList::PlayerSetup005FDB90",
+            "CallSubListCreateSubList_005FDBE0",
+            "CallSubListField10Method_005FDE90",
+            "CallSubListField14Method_005FDF10",
+            "CallSubListItemDeletingDestroy",
+            "ReadGuardedBytes_00542850",
+            "LoadSubListItems_00601510",
+            "ResolveEntityByIndex_004D13A0",
+            "kUnsetValue = -1",
+            "kDeletingFlagBit = 1U",
+            "kItemDeletingFlags = 1U",
+            "11.76f",
+            "9.92f",
+            "m_field18 = kUnsetValue;",
+            "m_field1C = kUnsetValue;",
+            "m_field3D = 0;",
+            "m_field34 = nullptr;",
+            "m_field10 = field10 == -1 ? 0 : field10;",
+            "m_field14 = field14 == -1 ? 0 : field14;",
+            "Byte-equivalence verification is still pending.",
+        ),
         "game_world_accessors_43e320.cpp": (
             "0x0043E320",
             "0x0043E367",
@@ -4458,6 +4568,113 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in conai_position_test, token
 
+    sub_list_test_path = core_root / "pc_sub_list_lifecycle_test.cpp"
+    assert sub_list_test_path.is_file()
+    sub_list_test = sub_list_test_path.read_text(encoding="utf-8")
+    for token in (
+        "// Native behavior coverage for 0x005FD970, 0x005FD970's setup callees,",
+        "0x005FD9B0, 0x005FD9D0, 0x005FDA00, 0x005FDA30, and 0x005FDB90.",
+        "offsetof(SubList, m_field18) == 0x18",
+        "offsetof(SubList, m_field1C) == 0x1C",
+        "offsetof(SubList, m_field34) == 0x34",
+        "offsetof(SubList, m_field3D) == 0x3D",
+        "CallSubListCreateSubList_005FDBE0",
+        "CallSubListField10Method_005FDE90",
+        "CallSubListField14Method_005FDF10",
+        "CallSubListItemDeletingDestroy",
+        "FreeMemory_006137BE",
+        "ReadGuardedBytes_00542850",
+        "LoadSubListItems_00601510",
+        "ResolveEntityByIndex_004D13A0",
+        'object.StreamSetup005FDA30(nullptr, &serializationContext) == 1',
+        '"0x005FDA30 returns one"',
+        '"0x005FDA30 clears +0x04"',
+        '"0x005FDA30 stores its second argument at +0x08"',
+        '"0x005FDA30 reads one byte into +0x0C"',
+        '"0x005FDA30 reads +0x10"',
+        '"0x005FDA30 reads +0x14"',
+        '"0x005FDA30 reads +0x18"',
+        '"0x005FDA30 reads +0x1C"',
+        '"0x005FDA30 reads +0x20"',
+        '"0x005FDA30 reads +0x24"',
+        '"0x005FDA30 reads +0x28"',
+        '"0x005FDA30 reads +0x2C"',
+        '"0x005FDA30 reads or clears +0x3D according to the retail comparison"',
+        '"0x005FDA30 reads +0x3C"',
+        '"0x005FDA30 stores virtual slot 3\'s result at +0x34"',
+        '"0x005FDA30 resolves +0x30 through context +0x08, world +0xFC, holder +0x04, and the read index"',
+        '"0x005FDA30 resolves +0x38 through 0x004D13A0"',
+        '"0x005FDA30 calls 0x00601510 once"',
+        '"0x005FDA30 calls 0x004D13A0 once"',
+        '"0x005FDA30 passes its serialization context to 0x004D13A0"',
+        '"0x005FDA30 passes the final two-byte stream value to 0x004D13A0"',
+        '"0x005FDA30 loads the collection at +0x34"',
+        'readEvents.size() == 13',
+        '"0x005FDA30 performs thirteen guarded reads"',
+        '"0x005FDA30 returns one on the sentinel path"',
+        '"0x005FDA30 converts the -1 +0x10 stream value to zero"',
+        '"0x005FDA30 converts the -1 +0x14 stream value to zero"',
+        'object.PlayerSetup005FDB90(context) == 1',
+        '"0x005FDB90 returns one"',
+        '"0x005FDB90 clears +0x04"',
+        '"0x005FDB90 stores its argument at +0x08"',
+        '"0x005FDB90 clears +0x0C"',
+        '"0x005FDB90 clears +0x10"',
+        '"0x005FDB90 clears +0x14"',
+        '"0x005FDB90 preserves +0x18"',
+        '"0x005FDB90 preserves +0x1C"',
+        '"0x005FDB90 clears +0x20 through +0x30"',
+        '"0x005FDB90 stores virtual slot 3\'s result at +0x34"',
+        '"0x005FDB90 clears +0x38"',
+        '"0x005FDB90 clears +0x3C"',
+        '"0x005FDB90 clears +0x3D"',
+        'object.Construct005FD970(ignoredFirst, serializationContext, 1) == &object',
+        '"0x005FD970 calls 0x005FDA30, whose virtual slot 3 receives the serialization context"',
+        'object.Construct005FD970(ignoredFirst, serializationContext, 0) == &object',
+        '"0x005FD970 skips 0x005FDA30 when its third argument is zero"',
+        'object.Construct005FD9D0(serializationContext, 1) == &object',
+        '"0x005FD9D0 calls 0x005FDB90, whose virtual slot 3 receives its first argument"',
+        'object.Construct005FD9D0(serializationContext, 0) == &object',
+        '"0x005FD9D0 skips 0x005FDB90 when its second argument is zero"',
+        "object.Teardown005FDA00();",
+        '"0x005FDA00 calls both +0x10 and +0x14 methods before destroying +0x34 with flags one"',
+        "object.DeletingDestroy005FD9B0(0) == &object",
+        '"0x005FD9B0 tears down without freeing when bit zero is clear"',
+        "object.DeletingDestroy005FD9B0(1) == &object",
+        '"0x005FD9B0 frees the object after teardown when bit zero is set"',
+        "object.DeletingDestroy005FD9B0(2) == &object",
+        '"0x005FD9B0 does not free when only a bit above bit zero is set"',
+        "PASS: SubList lifecycle at 0x005FD970 through 0x005FDBDF",
+    ):
+        assert token in sub_list_test, token
+
+    sub_list_header_path = PROJECT_ROOT / "include" / "sub_list.h"
+    assert sub_list_header_path.is_file()
+    sub_list_header = sub_list_header_path.read_text(encoding="utf-8")
+    for token in (
+        "struct PCSubListStreamContext",
+        "struct PCSubListWorld",
+        "struct PCSubListEntityGroup",
+        "SubList *Construct005FD970(void *argument04, void *argument08, std::uint32_t argument00C);",
+        "SubList *Construct005FD9D0(void *argument04, std::uint32_t argument008);",
+        "SubList *DeletingDestroy005FD9B0(std::uint32_t deletingFlags);",
+        "int StreamSetup005FDA30(void *argument04, void *argument08);",
+        "int PlayerSetup005FDB90(void *argument04);",
+        "void Teardown005FDA00();",
+        "void *CallSubListCreateSubList_005FDBE0(SubList *self, void *argument);",
+        "void CallSubListField10Method_005FDE90(SubList *self, void *argument04);",
+        "void CallSubListField14Method_005FDF10(SubList *self, void *argument04);",
+        "void CallSubListItemDeletingDestroy(void *item, std::uint32_t deletingFlags);",
+        "void FreeMemory_006137BE(void *pointer);",
+        "void ReadGuardedBytes_00542850(void *serializationContext, void *destination, std::uint32_t count);",
+        "void LoadSubListItems_00601510(ListItem *list, void *serializationContext);",
+        "void *ResolveEntityByIndex_004D13A0(void *serializationContext, std::uint16_t index);",
+    ):
+        assert token in sub_list_header, token
+
+    assert "CallSubListStreamSetup_005FDA30" not in sub_list_header
+    assert "CallSubListPlayerSetup_005FDB90" not in sub_list_header
+
     build_ai_test_path = ai_root / "pc_build_ai_constructors_test.cpp"
     assert build_ai_test_path.is_file()
     build_ai_test = build_ai_test_path.read_text(encoding="utf-8")
@@ -4606,6 +4823,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert (
         "add_test(NAME aoe2_pc_build_ai_constructors_tests COMMAND "
         "aoe2_pc_build_ai_constructors_test)"
+    ) in cmake
+    assert "add_executable(aoe2_pc_sub_list_lifecycle_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_sub_list_lifecycle_test)" in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_sub_list_lifecycle_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_sub_list_lifecycle_tests COMMAND "
+        "aoe2_pc_sub_list_lifecycle_test)"
     ) in cmake
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
@@ -4789,7 +5018,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_conai_plan_loader_test'",
         "'aoe2_pc_conai_position_lookup_test'",
         "'aoe2_pc_build_ai_constructors_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests)$",
+        "'aoe2_pc_sub_list_lifecycle_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

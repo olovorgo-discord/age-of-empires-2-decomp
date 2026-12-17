@@ -3,6 +3,8 @@
 
 #include "base_list.h"
 
+#include <cstdint>
+
 #define V_SLOT_10(base) \
     virtual void* v##base##0(); virtual void* v##base##1(); virtual void* v##base##2(); virtual void* v##base##3(); virtual void* v##base##4(); \
     virtual void* v##base##5(); virtual void* v##base##6(); virtual void* v##base##7(); virtual void* v##base##8(); virtual void* v##base##9();
@@ -38,6 +40,21 @@ struct ScaleInfo {
     float m_scale;
 };
 
+struct PCSubListStreamContext {
+    void *field04;
+    void *worldAt08;
+    void *entitySourceAt0C;
+};
+
+struct PCSubListWorld {
+    unsigned char field00[0xFC];
+    void *entityGroupsAtFC;
+};
+
+struct PCSubListEntityGroup {
+    void *field00;
+    void **entitiesAt04;
+};
 struct WorldContainer {
     char pad_00[0x6C];
     int m_count;
@@ -263,9 +280,23 @@ public:
     void func_0013B710(void *param1, void *param2, int do_setup);
     void func_0013B740(void *param1, int do_setup);
     void func_0013B820();
+    SubList *Construct005FD970(void *argument04, void *argument08, std::uint32_t argument00C);
+    SubList *Construct005FD9D0(void *argument04, std::uint32_t argument008);
+    SubList *DeletingDestroy005FD9B0(std::uint32_t deletingFlags);
+    int StreamSetup005FDA30(void *argument04, void *argument08);
+    int PlayerSetup005FDB90(void *argument04);
+    void Teardown005FDA00();
 };
 
 extern "C" {
+    void *CallSubListCreateSubList_005FDBE0(SubList *self, void *argument);
+    void CallSubListField10Method_005FDE90(SubList *self, void *argument04);
+    void CallSubListField14Method_005FDF10(SubList *self, void *argument04);
+    void CallSubListItemDeletingDestroy(void *item, std::uint32_t deletingFlags);
+    void FreeMemory_006137BE(void *pointer);
+    void ReadGuardedBytes_00542850(void *serializationContext, void *destination, std::uint32_t count);
+    void LoadSubListItems_00601510(ListItem *list, void *serializationContext);
+    void *ResolveEntityByIndex_004D13A0(void *serializationContext, std::uint16_t index);
     int func_0013B8A0(SubList *self, void *stream, void *player);
     int func_0013BA60(SubList *self, void *player);
     void* func_0013BAD0(SubList *self);

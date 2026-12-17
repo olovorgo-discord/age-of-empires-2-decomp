@@ -19,16 +19,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,375 Ninja build edges, compiled 1,230 production reconstruction translation
-units, and compiled 36 test translation units. The 36 test units comprise 14
-recovered native tests and twenty-two modern PC-native behavior tests. The build
-promotes sixty PC-native source units, including thirty-five render-path
+1,380 Ninja build edges, compiled 1,231 production reconstruction translation
+units, and compiled 37 test translation units. The 37 test units comprise 14
+recovered native tests and twenty-three modern PC-native behavior tests. The build
+promotes sixty-one PC-native source units, including thirty-five render-path
 sources, nineteen AI sources covering identity, construction, lifecycle, history,
 and the ConAI, BuildAI, Diplomacy, Emotional, Resource, Trade, Tactical,
 Strategy, and InfAI components, object helpers, plan updater, serializer, plan
-loader, query methods, position lookups, and embedded list initialization, one
-game-world source, two UI sources, one performance source, and two memory
-helpers.
+loader, query methods, position lookups, and embedded list initialization, two
+core sources covering game-world accessors and SubList lifecycle, two UI
+sources, one performance source, and two memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
 `0x004187F0`, its scalar destructor at `0x00418810`, its node-chain cleanup
@@ -160,6 +160,24 @@ reconstructed `ConAIObject` base constructor at `0x005FD640`, installs vtable
 `0x00649780`, clears its links and selected fields, and stores `-1` at six
 positional fields. Detailed evidence is in
 [`analysis/build_ai_constructors_005fc310_005fc44f_005fd350_005fd3bf.md`](analysis/build_ai_constructors_005fc310_005fc44f_005fd350_005fd3bf.md).
+
+
+The SubList lifecycle and setup methods span `0x005FD970` through
+`0x005FDBDF`. The six callables cover 624 bytes, 252 instructions, and raw
+SHA-256 `8B121BD182EF365F60B4498F1026D4D610407D6055D35990010FEB346541721C`.
+The initializers at `0x005FD970` and `0x005FD9D0` store `-1` at `+0x18` and
+`+0x1C`, clear `+0x3D`, install vtable `0x00649908`, and conditionally call
+`0x005FDA30` or `0x005FDB90`. Streaming setup `0x005FDA30` ignores its first
+argument, keeps its second argument at `+0x08`, invokes virtual slot 3 through
+`0x005FDBE0`, performs thirteen guarded reads, converts two `-1` values at
+`+0x10` and `+0x14` to zero, and resolves `+0x30` and `+0x38` through context
+references. Non-streaming setup `0x005FDB90` clears the in-memory fields while
+preserving the two `-1` sentinels. The deleting destructor at `0x005FD9B0`
+calls scalar teardown `0x005FDA00`, honors only bit zero, and optionally calls
+`0x006137BE`. Scalar teardown calls `0x005FDE90` and then `0x005FDF10`,
+destroys a non-null `+0x34` item through its first vtable slot with flags
+value one, and clears `+0x34`. Detailed evidence is in
+[`analysis/sub_list_lifecycle_005fd970_005fdbdf.md`](analysis/sub_list_lifecycle_005fd970_005fdbdf.md).
 
 
 The Diplomacy AI component is at `0x005FA470`, `0x005FA4E0`,
@@ -353,6 +371,8 @@ the ConAI position lookup notes are in
 [`analysis/conai_position_lookups_005fbf70_005fc0bf.md`](analysis/conai_position_lookups_005fbf70_005fc0bf.md),
 the BuildAI constructor notes are in
 [`analysis/build_ai_constructors_005fc310_005fc44f_005fd350_005fd3bf.md`](analysis/build_ai_constructors_005fc310_005fc44f_005fd350_005fd3bf.md),
+the SubList lifecycle notes are in
+[`analysis/sub_list_lifecycle_005fd970_005fdbdf.md`](analysis/sub_list_lifecycle_005fd970_005fdbdf.md),
 the Diplomacy AI component notes are in
 [`analysis/diplomacy_ai_component_005fa470_005fa5df.md`](analysis/diplomacy_ai_component_005fa470_005fa5df.md),
 the Emotional AI component notes are in
