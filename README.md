@@ -19,17 +19,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,400 Ninja build edges, compiled 1,235 production reconstruction translation
-units, and compiled 41 test translation units. The 41 test units comprise 14
-recovered native tests and twenty-seven modern PC-native behavior tests. The build
-promotes sixty-five PC-native source units, including thirty-five render-path
+1,405 Ninja build edges, compiled 1,236 production reconstruction translation
+units, and compiled 42 test translation units. The 42 test units comprise 14
+recovered native tests and twenty-eight modern PC-native behavior tests. The build
+promotes sixty-six PC-native source units, including thirty-five render-path
 sources, nineteen AI sources covering identity, construction, lifecycle, history,
 and the ConAI, BuildAI, Diplomacy, Emotional, Resource, Trade, Tactical,
 Strategy, and InfAI components, object helpers, plan updater, serializer, plan
-loader, query methods, position lookups, and embedded list initialization, six
+loader, query methods, position lookups, and embedded list initialization, seven
 core sources covering game-world accessors, SubList lifecycle, SubList
-collection, SubList targets, SubList master notification, and SubList
-action-name and field accessors, two UI
+collection, SubList targets, SubList master notification, SubList
+action-name and field accessors, and SubList target resolvers and derived
+constructors, two UI
 sources, one performance source, and two memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -245,6 +246,20 @@ Detailed evidence is in
 [`analysis/sub_list_action_name_accessors_005fe070_005fe1cf.md`](analysis/sub_list_action_name_accessors_005fe070_005fe1cf.md).
 
 
+The SubList target-resolver and derived-constructor slice is `0x005FE1D0`
+through `0x005FE27F`. Its 176 bytes contain 72 instructions and hash to
+`3978D813E561277A8F758D38195E1A1BA80459A566D079A17F443383494AE3E5`.
+`0x005FE1D0` and `0x005FE1F0` return null for negative identifiers at `+0x18`
+and `+0x1C`, and otherwise resolve through context `+0x08`, context `+0x0C`,
+source `+0x8C`, and `0x00411460`. `0x005FE210` passes its two arguments and
+setup one to master constructor `0x005FD970`. `0x005FE240` passes its first
+argument and setup one to player constructor `0x005FD9D0`, then stores raw
+arguments two through five at `+0x30`, `+0x20`, `+0x24`, and `+0x28`. Both
+constructors install vtable `0x006499EC` and store `0x0C` at `+0x04`. Detailed
+evidence is in
+[`analysis/sub_list_target_resolvers_constructors_005fe1d0_005fe27f.md`](analysis/sub_list_target_resolvers_constructors_005fe1d0_005fe27f.md).
+
+
 The Diplomacy AI component is at `0x005FA470`, `0x005FA4E0`,
 `0x005FA500`, and `0x005FA5C0`. Both constructors supply the retail
 `"Diplomacy AI"` name and module type `0x3EB`, clear `+0xF0`, install vtable
@@ -446,6 +461,8 @@ the SubList master-notification notes are in
 [`analysis/sub_list_master_notification_005fdf90_005fe06f.md`](analysis/sub_list_master_notification_005fdf90_005fe06f.md),
 the SubList action-name and field-accessor notes are in
 [`analysis/sub_list_action_name_accessors_005fe070_005fe1cf.md`](analysis/sub_list_action_name_accessors_005fe070_005fe1cf.md),
+the SubList target-resolver and derived-constructor notes are in
+[`analysis/sub_list_target_resolvers_constructors_005fe1d0_005fe27f.md`](analysis/sub_list_target_resolvers_constructors_005fe1d0_005fe27f.md),
 the Diplomacy AI component notes are in
 [`analysis/diplomacy_ai_component_005fa470_005fa5df.md`](analysis/diplomacy_ai_component_005fa470_005fa5df.md),
 the Emotional AI component notes are in

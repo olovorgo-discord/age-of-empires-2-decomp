@@ -1,0 +1,72 @@
+005FE1D0 8b4118              mov     eax, dword ptr [ecx + 0x18]
+005FE1D3 85c0                test    eax, eax
+005FE1D5 7c13                jl      0x5fe1ea
+005FE1D7 50                  push    eax
+005FE1D8 8b4108              mov     eax, dword ptr [ecx + 8]
+005FE1DB 8b480c              mov     ecx, dword ptr [eax + 0xc]
+005FE1DE 8b898c000000        mov     ecx, dword ptr [ecx + 0x8c]
+005FE1E4 e87732e1ff          call    0x411460
+005FE1E9 c3                  ret
+005FE1EA 33c0                xor     eax, eax
+005FE1EC c3                  ret
+005FE1ED 90                  nop
+005FE1EE 90                  nop
+005FE1EF 90                  nop
+005FE1F0 8b411c              mov     eax, dword ptr [ecx + 0x1c]
+005FE1F3 85c0                test    eax, eax
+005FE1F5 7c13                jl      0x5fe20a
+005FE1F7 50                  push    eax
+005FE1F8 8b4108              mov     eax, dword ptr [ecx + 8]
+005FE1FB 8b480c              mov     ecx, dword ptr [eax + 0xc]
+005FE1FE 8b898c000000        mov     ecx, dword ptr [ecx + 0x8c]
+005FE204 e85732e1ff          call    0x411460
+005FE209 c3                  ret
+005FE20A 33c0                xor     eax, eax
+005FE20C c3                  ret
+005FE20D 90                  nop
+005FE20E 90                  nop
+005FE20F 90                  nop
+005FE210 8b442408            mov     eax, dword ptr [esp + 8]
+005FE214 56                  push    esi
+005FE215 8bf1                mov     esi, ecx
+005FE217 6a01                push    1
+005FE219 8b4c240c            mov     ecx, dword ptr [esp + 0xc]
+005FE21D 50                  push    eax
+005FE21E 51                  push    ecx
+005FE21F 8bce                mov     ecx, esi
+005FE221 e84af7ffff          call    0x5fd970
+005FE226 c706ec996400        mov     dword ptr [esi], 0x6499ec
+005FE22C 66c746040c00        mov     word ptr [esi + 4], 0xc
+005FE232 8bc6                mov     eax, esi
+005FE234 5e                  pop     esi
+005FE235 c20800              ret     8
+005FE238 90                  nop
+005FE239 90                  nop
+005FE23A 90                  nop
+005FE23B 90                  nop
+005FE23C 90                  nop
+005FE23D 90                  nop
+005FE23E 90                  nop
+005FE23F 90                  nop
+005FE240 8b442404            mov     eax, dword ptr [esp + 4]
+005FE244 56                  push    esi
+005FE245 6a01                push    1
+005FE247 8bf1                mov     esi, ecx
+005FE249 50                  push    eax
+005FE24A e881f7ffff          call    0x5fd9d0
+005FE24F 8b4c240c            mov     ecx, dword ptr [esp + 0xc]
+005FE253 8b442414            mov     eax, dword ptr [esp + 0x14]
+005FE257 8b542410            mov     edx, dword ptr [esp + 0x10]
+005FE25B 894e30              mov     dword ptr [esi + 0x30], ecx
+005FE25E 8b4c2418            mov     ecx, dword ptr [esp + 0x18]
+005FE262 894624              mov     dword ptr [esi + 0x24], eax
+005FE265 c706ec996400        mov     dword ptr [esi], 0x6499ec
+005FE26B 66c746040c00        mov     word ptr [esi + 4], 0xc
+005FE271 895620              mov     dword ptr [esi + 0x20], edx
+005FE274 894e28              mov     dword ptr [esi + 0x28], ecx
+005FE277 8bc6                mov     eax, esi
+005FE279 5e                  pop     esi
+005FE27A c21400              ret     0x14
+005FE27D 90                  nop
+005FE27E 90                  nop
+005FE27F 90                  nop

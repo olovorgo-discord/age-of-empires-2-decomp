@@ -555,6 +555,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             150,
         ),
         (
+            "sub_list_target_resolvers_constructors_005fe1d0_005fe27f_disassembly.txt",
+            0x5FE1D0,
+            0x5FE280,
+            "3978D813E561277A8F758D38195E1A1BA80459A566D079A17F443383494AE3E5",
+            72,
+        ),
+        (
             "diplomacy_ai_component_005fa470_005fa5df_disassembly.txt",
             0x5FA470,
             0x5FA5E0,
@@ -668,14 +675,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,400 build edges" in normalized_analysis
+    assert "executed 1,405 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,235 production reconstruction translation units" in normalized_analysis
+    assert "1,236 production reconstruction translation units" in normalized_analysis
     assert "1,256" in normalized_analysis
-    assert "41 test units comprise" in normalized_analysis
-    assert "All sixty-five promoted source units" in normalized_analysis
+    assert "42 test units comprise" in normalized_analysis
+    assert "All sixty-six promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -1101,6 +1108,47 @@ def test_pc_sub_list_action_name_accessors_analysis_documents_evidence() -> None
         "changes only the one byte at `+0x3C`",
         "fatal error LNK1120: 5 unresolved externals",
         "PASS: SubList action-name and field accessors at 0x005FE070 through 0x005FE1CF",
+        "Final linked-image placement and byte equivalence remain pending.",
+    ):
+        assert token in normalized_analysis, token
+
+
+def test_pc_sub_list_target_resolvers_constructors_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "sub_list_target_resolvers_constructors_005fe1d0_005fe27f.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FE1D0",
+        "0x005FE27F",
+        "0x005FE1E9",
+        "0x005FE1EC",
+        "0x005FE209",
+        "0x005FE20C",
+        "0x005FE210",
+        "0x005FE235",
+        "0x005FE240",
+        "0x005FE27A",
+        "0x00411460",
+        "0x005FD970",
+        "0x005FD9D0",
+        "0x006499EC",
+        "func_0013C470",
+        "func_0013C4B0",
+        "176 bytes",
+        "72",
+        "3978D813E561277A8F758D38195E1A1BA80459A566D079A17F443383494AE3E5",
+        "938F34F9523361A39635E869A42D3AEACB2669FD",
+        "Identifier zero is valid",
+        "distinct pointers for both arguments",
+        "Arguments two through five remain raw 32-bit values",
+        "fatal error LNK1120: 4 unresolved externals",
+        "FAIL: 0x005FE1D0 resolves one positive identifier",
+        "FAIL: 0x005FE240 passes its first argument and setup one to the player constructor",
+        "PASS: SubList target resolvers and derived constructors at 0x005FE1D0 through 0x005FE27F",
         "Final linked-image placement and byte equivalence remain pending.",
     ):
         assert token in normalized_analysis, token
@@ -3206,6 +3254,30 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "m_field3C = value;",
             "Byte-equivalence verification is still pending.",
         ),
+        "sub_list_target_resolvers_constructors_005fe1d0_005fe27f.cpp": (
+            "0x005FE1D0",
+            "0x005FE27F",
+            "func_0013C470",
+            "func_0013C4B0",
+            "0x00411460",
+            "0x005FD970",
+            "0x005FD9D0",
+            "0x006499EC",
+            "void *ResolveStoredTarget(WorldContainer *contextField, std::int32_t identifier)",
+            "ResolveTargetById_00411460(resolverSource->lookupContextAt8C, identifier)",
+            "void *SubList::ResolveField18Target_005FE1D0()",
+            "void *SubList::ResolveField1CTarget_005FE1F0()",
+            "SubList *SubList::ConstructDerivedSubList_005FE210(void *argument04, void *argument08)",
+            "CallSubListConstruct005FD970(this, argument04, argument08, 1)",
+            "SubList *SubList::ConstructDerivedParameterSubList_005FE240(void *argument04, std::uint32_t argument008, std::uint32_t argument00C,",
+            "std::uint32_t argument010, std::uint32_t argument014)",
+            "CallSubListConstruct005FD9D0(this, argument04, 1)",
+            "m_field30 = reinterpret_cast<void *>(static_cast<std::uintptr_t>(argument008));",
+            "m_field24 = static_cast<std::int32_t>(argument010);",
+            "m_field20 = static_cast<std::int32_t>(argument00C);",
+            "m_field28 = static_cast<std::int32_t>(argument014);",
+            "Byte-equivalence verification is still pending.",
+        ),
         "game_world_accessors_43e320.cpp": (
             "0x0043E320",
             "0x0043E367",
@@ -5151,6 +5223,39 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in sub_list_action_name_test, token
 
+    sub_list_target_resolvers_test_path = core_root / "pc_sub_list_target_resolvers_constructors_test.cpp"
+    assert sub_list_target_resolvers_test_path.is_file()
+    sub_list_target_resolvers_test = sub_list_target_resolvers_test_path.read_text(encoding="utf-8")
+    for token in (
+        "0x005FE1D0, 0x005FE1F0, 0x005FE210, and",
+        "0x005FE240.",
+        "constexpr std::uintptr_t kDerivedVtable = 0x006499EC;",
+        "void CallSubListConstruct005FD970(SubList *self, void *argument04, void *argument08, std::uint32_t argument00C)",
+        "void CallSubListConstruct005FD9D0(SubList *self, void *argument04, std::uint32_t argument008)",
+        "object.ResolveField18Target_005FE1D0() == nullptr",
+        '"0x005FE1D0 returns null for a negative +0x18 identifier"',
+        "object.ResolveField18Target_005FE1D0() == resolvedTarget",
+        '"0x005FE1D0 resolves identifier zero through 0x00411460"',
+        '"0x005FE1D0 follows context +0x08, context +0x0C, and source +0x8C"',
+        '"0x005FE1D0 passes +0x18 to 0x00411460"',
+        "object.ResolveField1CTarget_005FE1F0() == nullptr",
+        '"0x005FE1F0 returns null for a negative +0x1C identifier"',
+        "object.ResolveField1CTarget_005FE1F0() == resolvedTarget",
+        '"0x005FE1F0 resolves identifier zero through 0x00411460"',
+        '"0x005FE1F0 passes +0x1C to 0x00411460"',
+        "object.ConstructDerivedSubList_005FE210(masterFirst, masterSecond) == &object",
+        '"0x005FE210 passes both arguments to the master constructor and enables setup"',
+        '"0x005FE210 installs derived vtable 0x006499EC"',
+        "object.ConstructDerivedParameterSubList_005FE240(parameterContext, argument008, argument00C, argument010, argument014) == &object",
+        '"0x005FE240 passes its first argument and setup one to the player constructor"',
+        '"0x005FE240 stores argument two at +0x30"',
+        '"0x005FE240 stores argument three at +0x20"',
+        '"0x005FE240 stores argument four at +0x24"',
+        '"0x005FE240 stores argument five at +0x28"',
+        "PASS: SubList target resolvers and derived constructors at 0x005FE1D0 through 0x005FE27F",
+    ):
+        assert token in sub_list_target_resolvers_test, token
+
     sub_list_header_path = PROJECT_ROOT / "include" / "sub_list.h"
     assert sub_list_header_path.is_file()
     sub_list_header = sub_list_header_path.read_text(encoding="utf-8")
@@ -5207,6 +5312,13 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "float GetField24Float_005FE1A0();",
         "float GetField28Float_005FE1B0();",
         "void SetField3C_005FE1C0(std::uint8_t value);",
+        "void *ResolveField18Target_005FE1D0();",
+        "void *ResolveField1CTarget_005FE1F0();",
+        "SubList *ConstructDerivedSubList_005FE210(void *argument04, void *argument08);",
+        "SubList *ConstructDerivedParameterSubList_005FE240(void *argument04, std::uint32_t argument008, std::uint32_t argument00C,",
+        " std::uint32_t argument010, std::uint32_t argument014);",
+        "void CallSubListConstruct005FD970(SubList *self, void *argument04, void *argument08, std::uint32_t argument00C);",
+        "void CallSubListConstruct005FD9D0(SubList *self, void *argument04, std::uint32_t argument008);",
     ):
         assert token in sub_list_header, token
 
@@ -5430,6 +5542,22 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "aoe2_pc_sub_list_action_name_accessors_test)"
         in cmake
     )
+    assert "add_executable(aoe2_pc_sub_list_target_resolvers_constructors_test" in cmake
+    assert (
+        "configure_reconstruction_target("
+        "aoe2_pc_sub_list_target_resolvers_constructors_test)"
+        in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_sub_list_target_resolvers_constructors_test PRIVATE "
+        "aoe2_pc_promoted)"
+        in cmake
+    )
+    assert (
+        "add_test(NAME aoe2_pc_sub_list_target_resolvers_constructors_tests COMMAND "
+        "aoe2_pc_sub_list_target_resolvers_constructors_test)"
+        in cmake
+    )
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
     assert "add_test(NAME aoe2_pc_render_tests COMMAND aoe2_pc_render_test)" in cmake
@@ -5617,7 +5745,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_sub_list_targets_test'",
         "'aoe2_pc_sub_list_master_notification_test'",
         "'aoe2_pc_sub_list_action_name_accessors_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests|aoe2_pc_sub_list_collection_tests|aoe2_pc_sub_list_targets_tests|aoe2_pc_sub_list_master_notification_tests|aoe2_pc_sub_list_action_name_accessors_tests)$",
+        "'aoe2_pc_sub_list_target_resolvers_constructors_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests|aoe2_pc_sub_list_collection_tests|aoe2_pc_sub_list_targets_tests|aoe2_pc_sub_list_master_notification_tests|aoe2_pc_sub_list_action_name_accessors_tests|aoe2_pc_sub_list_target_resolvers_constructors_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):
