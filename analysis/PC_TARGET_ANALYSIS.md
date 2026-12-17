@@ -70,15 +70,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026, MSVC toolset
-14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,340 build edges. It
-compiled 1,223 production reconstruction translation units and 29 recovered
-and PC-native test translation units. The 29 test units comprise 14 recovered
-native tests and fifteen modern PC-native behavior tests. The main output is
+14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,345 build edges. It
+compiled 1,224 production reconstruction translation units and 30 recovered
+and PC-native test translation units. The 30 test units comprise 14 recovered
+native tests and sixteen modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All fifty-three promoted source units are 32-bit x86 reconstruction slices.
+All fifty-four promoted source units are 32-bit x86 reconstruction slices.
 Thirty-five render-path sources use `thiscall`, including the two global-state
 setters. The AI identity source contributes three thiscall methods, with two
 plain `RET` getters and one `RET 8` setter. The Trade AI component source
@@ -199,6 +199,7 @@ remains pending.
 | `0x005F6100` to `0x005F615F` | 96 bytes including the embedded constructor and four trailing NOP bytes | Store the module-type value at `+0x08`, install the embedded vtable, copy `0x3F` name bytes into `+0x0C`, and return the embedded object | `src/pc/ai/ai_object_construction_5f6100_5f6240.cpp` |
 | `0x005F61B0` to `0x005F624F` | 160 bytes including the outer constructor and thirteen trailing NOP bytes | Construct the embedded object, store the owner ID at `+0x4C`, clear selected fields, initialize `+0xE4` through `+0xEC`, install the outer vtable, and copy `"Unknown"` to `+0x50` | `src/pc/ai/ai_object_construction_5f6100_5f6240.cpp` |
 | `0x005FADA0` to `0x005FB44F` | 1712 bytes including both ConAI constructors, deleting destructor, scalar destructor, and symbol-group padding | Supply the retail `"ConAI"` name and module type `0x3EA`, construct two 0x80-byte inline objects, reconstruct the alternate constructor's 39 guarded-read call sites and two serialized list rings, initialize the serialized float and integer fields, reset both lists on scalar destruction, and preserve the `0x314` component extent | `src/pc/ai/conai_component_005fada0_005fb44f.cpp` |
+| `0x005FC0C0` to `0x005FC30F` and `0x005FD640` to `0x005FD84F` | 1,120 bytes across two separated ranges | Recover the ConAI derived-object list cleanup, base and derived constructors and destructors, field accessors, equality predicate, and deleting-destructor flag semantics | `src/pc/ai/conai_object_helpers_005fc0c0_005fc30f_005fd640_005fd84f.cpp` |
 | `0x005FA470` to `0x005FA5DF` | 368 bytes including two Diplomacy AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Diplomacy AI"` name and module type `0x3EB`, install vtable `0x00649404`, clear `+0xF0`, initialize ten `+0xF4`-series and ten `+0x11C`-series fields, set ten `+0x144`-series bytes, store -1 at `+0x150`, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/diplomacy_ai_component_005fa470_005fa5df.cpp` |
 | `0x005F9FB0` to `0x005FA29F` | 752 bytes including two Emotional AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Emotional AI"` name and module type `0x3EC`, install vtable `0x00649344`, clear `+0xF0`, initialize six `+0xF4`-series fields, copy six retail stance strings into 30-byte regions, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/emotional_ai_component_005f9fb0_005fa29f.cpp` |
 | `0x0048A030` to `0x0048A11F` | 240 bytes including two Resource AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Resource AI"` and `"ResAI"` names and module type `0x3EF`, install vtable `0x0063996C`, store constructor argument two at `+0xF4`, move four alternate-constructor source bytes through `0x00542850`, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/resource_ai_component_0048a030_0048a11f.cpp` |
@@ -660,11 +661,11 @@ consumes the return value.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,252 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,223 |
+| Selected high-level C++ sources | 1,253 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,224 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 53 |
-| Modern PC-native behavior test units | 15 |
+| Promoted PC-native production source units | 54 |
+| Modern PC-native behavior test units | 16 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |

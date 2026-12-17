@@ -457,6 +457,20 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             535,
         ),
         (
+            "conai_derived_object_005fc0c0_005fc30f_disassembly.txt",
+            0x5FC0C0,
+            0x5FC310,
+            "08BED94AEB0D9C8CE82206E7F21C96517543F1B7126D507AA3F31D72415685F2",
+            299,
+        ),
+        (
+            "conai_base_object_005fd640_005fd84f_disassembly.txt",
+            0x5FD640,
+            0x5FD850,
+            "596078372C11DCA4D5AEE664F25E839A902DC1DE3E97EF402554695749A2D638",
+            288,
+        ),
+        (
             "diplomacy_ai_component_005fa470_005fa5df_disassembly.txt",
             0x5FA470,
             0x5FA5E0,
@@ -570,14 +584,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,340 build edges" in normalized_analysis
+    assert "executed 1,345 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,223 production reconstruction translation units" in normalized_analysis
-    assert "1,252" in normalized_analysis
-    assert "29 test units comprise" in normalized_analysis
-    assert "All fifty-three promoted source units" in normalized_analysis
+    assert "1,224 production reconstruction translation units" in normalized_analysis
+    assert "1,253" in normalized_analysis
+    assert "30 test units comprise" in normalized_analysis
+    assert "All fifty-four promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -687,6 +701,84 @@ def test_pc_conai_analysis_documents_evidence() -> None:
         "Thirteen four-byte values",
         "Neither item loop bounds the serialized text length",
         "ConAI component size of `0x314` bytes",
+    ):
+        assert token in normalized_analysis, token
+
+
+def test_pc_conai_object_helpers_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "conai_object_helpers_005fc0c0_005fd84f.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FC0C0",
+        "0x005FC110",
+        "0x005FC160",
+        "0x005FC190",
+        "0x005FC1B0",
+        "0x005FC210",
+        "0x005FC250",
+        "0x005FC270",
+        "0x005FC2A0",
+        "0x005FC2B0",
+        "0x005FC2C0",
+        "0x005FC2D0",
+        "0x005FC2E0",
+        "0x005FC300",
+        "0x005FD640",
+        "0x005FD6A0",
+        "0x005FD6C0",
+        "0x005FD730",
+        "0x005FD7B0",
+        "0x005FD7C0",
+        "0x005FD7D0",
+        "0x005FD7E0",
+        "0x005FD7F0",
+        "0x005FD800",
+        "0x005FD810",
+        "0x005FD820",
+        "0x005FD830",
+        "0x005FD840",
+        "592 bytes",
+        "299 x86 instructions",
+        "08BED94AEB0D9C8CE82206E7F21C96517543F1B7126D507AA3F31D72415685F2",
+        "528 bytes",
+        "288 x86 instructions",
+        "596078372C11DCA4D5AEE664F25E839A902DC1DE3E97EF402554695749A2D638",
+        "The two ranges are separated by unrelated AI code",
+        "the `ConAIObject` sentinel's `+0x6C` link",
+        "Pushes `1` as the one stack argument",
+        "Calls the first vtable slot.",
+        "newest-to-older direction, while `+0x6C` is the oldest-to-newest direction",
+        "`+0x6C` is the oldest-to-newest direction",
+        "A negative count still visits the same list as a positive count",
+        "Only zero is treated as the empty-list special case",
+        "Initialize three identifiers to `-1`",
+        "clear six floats and `+0x68`",
+        "install base vtable `0x00649804`",
+        "terminate `+0x10`",
+        "leaves 63 of the 64 text bytes unchanged",
+        "receives ten arguments",
+        "It uses bounded-text helper `0x00614D60` with count `0x3F`",
+        "clears the integer field at `+0x68`",
+        "copies and zero-pads 63 text bytes",
+        "leaves the final text byte at `+0x4F` unchanged",
+        "copies only the source text plus its terminating byte",
+        "does not zero-pad the remaining text buffer",
+        "install base vtable `0x00649804`",
+        "first installs the derived vtable",
+        "changes the final observed vtable to the base vtable",
+        "do not reinitialize the base identifiers, floats, or text buffer",
+        "Compare `+0x50` and `+0x54`",
+        "returns true only when both compare equal",
+        "clamping a negative result to zero",
+        "parts of one reconstructed object family",
+        "Cross-slice relationships",
+        "flags value of one",
+        "The list cleanup helpers trust the linked-list invariants"
     ):
         assert token in normalized_analysis, token
 
@@ -924,6 +1016,66 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "ReadGuardedBytes_00542850(streamDescriptor, &local13c, sizeof(local13c))",
             "The alternate constructor does not bound either serialized text length.",
             "cleanup traversal starts at the sentinel's oldest link at +0x6C",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "conai_object_helpers_005fc0c0_005fc30f_005fd640_005fd84f.cpp": (
+            "0x005FC0C0",
+            "0x005FC30F",
+            "0x005FD640",
+            "0x005FD84F",
+            "0x005FC160",
+            "0x005FC190",
+            "0x005FC1B0",
+            "0x005FC210",
+            "0x005FC250",
+            "0x005FC270",
+            "0x005FC2A0",
+            "0x005FC2B0",
+            "0x005FC2C0",
+            "0x005FC2D0",
+            "0x005FC2E0",
+            "0x005FC300",
+            "0x005FD640",
+            "0x005FD6A0",
+            "0x005FD6C0",
+            "0x005FD730",
+            "0x005FD7B0",
+            "0x005FD7C0",
+            "0x005FD7D0",
+            "0x005FD7E0",
+            "0x005FD7F0",
+            "0x005FD800",
+            "0x005FD810",
+            "0x005FD820",
+            "0x005FD830",
+            "0x005FD840",
+            "kConAIBaseObjectVtable",
+            "kConAIDerivedObjectVtable",
+            "kConAIIdentifierDefaultValue",
+            "kConAITextCopyLength",
+            "kConAIDeletingFlagBit",
+            "DestroyConAIList(ConAIObject &sentinel, std::int32_t *count)",
+            "ConAIObject::Construct005FD640",
+            "ConAIObject::DeletingDestroy005FD6A0",
+            "ConAIObject::Construct005FD6C0",
+            "ConAIObject::ConstructCopy005FD730",
+            "ConAIObject::ScalarDestroy005FD7B0",
+            "ConAIObject::Construct005FC160",
+            "ConAIObject::DeletingDestroy005FC190",
+            "ConAIObject::Construct005FC1B0",
+            "ConAIObject::ConstructCopy005FC210",
+            "ConAIObject::ScalarDestroy005FC250",
+            "ConAIObject::AreFieldsEqual005FC270",
+            "ConAIObject::GetField7C_005FC2A0",
+            "ConAIObject::SetField74_005FC2B0",
+            "ConAIObject::SetField78_005FC2C0",
+            "ConAIObject::IncrementField7C_005FC2D0",
+            "ConAIObject::DecrementField7C_005FC2E0",
+            "ConAIObject::SetField7C_005FC300",
+            "ConAIComponent::DestroyFirstList005FC0C0",
+            "ConAIComponent::DestroySecondList005FC110",
+            "CopyBoundedText_00614D60(field10, text, kConAITextCopyLength)",
+            "FreeMemory_006137BE(this)",
             "Byte-equivalence verification is still pending.",
         ),
         "diplomacy_ai_component_005fa470_005fa5df.cpp": (
@@ -2097,11 +2249,11 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     resource_header = resource_header_path.read_text(encoding="utf-8")
     for token in (
         'struct ConAIObject',
-        'offsetof(ConAIObject, field6C) == 0x6C',
-        'offsetof(ConAIObject, field70) == 0x70',
-        'offsetof(ConAIObject, field74) == 0x74',
-        'offsetof(ConAIObject, field78) == 0x78',
-        'offsetof(ConAIObject, field7C) == 0x7C',
+        'offsetof(ConAIObject, field6C) == 0x06C',
+        'offsetof(ConAIObject, field70) == 0x070',
+        'offsetof(ConAIObject, field74) == 0x074',
+        'offsetof(ConAIObject, field78) == 0x078',
+        'offsetof(ConAIObject, field7C) == 0x07C',
         'sizeof(ConAIObject) == 0x80',
         'struct ConAIComponent : AIObjectIdentity',
         'Construct005FADA0(std::uint32_t ownerId, std::uint32_t argument008)',
@@ -3435,6 +3587,84 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in memory_helper_test, token
 
+    conai_helpers_test_path = ai_root / "pc_conai_object_helpers_test.cpp"
+    assert conai_helpers_test_path.is_file()
+    conai_helpers_test = conai_helpers_test_path.read_text(encoding="utf-8")
+    for token in (
+        "0x005FC0C0",
+        "0x005FC110",
+        "0x005FC160",
+        "0x005FC190",
+        "0x005FC1B0",
+        "0x005FC210",
+        "0x005FC250",
+        "0x005FC270",
+        "0x005FC2A0",
+        "0x005FC2B0",
+        "0x005FC2C0",
+        "0x005FC2D0",
+        "0x005FC2E0",
+        "0x005FC300",
+        "0x005FD640",
+        "0x005FD6A0",
+        "0x005FD6C0",
+        "0x005FD730",
+        "0x005FD7B0",
+        "0x005FD7C0",
+        "0x005FD7D0",
+        "0x005FD7E0",
+        "0x005FD7F0",
+        "0x005FD800",
+        "0x005FD810",
+        "0x005FD820",
+        "0x005FD830",
+        "0x005FD840",
+        "kBaseVtable",
+        "kDerivedVtable",
+        "object.Construct005FD640()",
+        "object.DeletingDestroy005FD6A0(0)",
+        "object.DeletingDestroy005FD6A0(1)",
+        "object.Construct005FD6C0(0x11, 0x22, 0x33, \"Alpha\", 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f)",
+        "object.ConstructCopy005FD730(&source)",
+        "object.ScalarDestroy005FD7B0()",
+        "object.GetText005FD7C0()",
+        "object.GetField50_005FD7D0()",
+        "object.GetField54_005FD7E0()",
+        "object.GetField58_005FD7F0()",
+        "object.GetField5C_005FD800()",
+        "object.GetField60_005FD810()",
+        "object.GetField64_005FD820()",
+        "object.GetField68_005FD830()",
+        "object.SetField50_005FD840(8.0f)",
+        "object.Construct005FC160()",
+        "object.DeletingDestroy005FC190(0)",
+        "object.DeletingDestroy005FC190(1)",
+        "object.Construct005FC1B0(14.0f, 15.0f, 16.0f, 17.0f, 18.0f, 19.0f, 0x77, \"Delta\")",
+        "object.ConstructCopy005FC210(&source)",
+        "object.ScalarDestroy005FC250()",
+        "ConAIObject::AreFieldsEqual005FC270",
+        "object.GetField7C_005FC2A0()",
+        "object.SetField74_005FC2B0(9)",
+        "object.SetField78_005FC2C0(10)",
+        "object.IncrementField7C_005FC2D0()",
+        "object.DecrementField7C_005FC2E0()",
+        "object.SetField7C_005FC300(11)",
+        "component.DestroyFirstList005FC0C0()",
+        "component.DestroySecondList005FC110()",
+        "0x005FD640 returns the base object",
+        "0x005FD6C0 returns the base object",
+        "0x005FD730 returns the destination base object",
+        "0x005FD7B0 returns the base object",
+        "0x005FC160 returns the derived object",
+        "0x005FC1B0 returns the derived object",
+        "0x005FC210 returns the derived destination object",
+        "0x005FC250 tail-transfers to the base scalar destructor and restores the base vtable",
+        "0x005FC0C0 destroys all three first-list nodes",
+        "0x005FC110 destroys all three second-list nodes",
+        "0x005FC110 leaves the second-list sentinel unchanged when its count is zero",
+    ):
+        assert token in conai_helpers_test, token
+
     cmake = (PROJECT_ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
     assert re.search(r"^    pc$", cmake, re.MULTILINE) is not None
     assert "add_library(aoe2_pc_promoted STATIC ${PC_PROMOTED_SOURCES})" in cmake
@@ -3450,6 +3680,19 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert (
         "add_test(NAME aoe2_pc_ai_object_identity_tests COMMAND "
         "aoe2_pc_ai_object_identity_test)"
+    ) in cmake
+    assert "add_executable(aoe2_pc_conai_object_helpers_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_conai_object_helpers_test)"
+        in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_conai_object_helpers_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_conai_object_helpers_tests COMMAND "
+        "aoe2_pc_conai_object_helpers_test)"
     ) in cmake
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
@@ -3626,7 +3869,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_one_button_tech_tree_state_test'",
         "'aoe2_pc_game_session_performance_test'",
         "'aoe2_pc_ai_object_identity_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests)$",
+        "'aoe2_pc_conai_object_helpers_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

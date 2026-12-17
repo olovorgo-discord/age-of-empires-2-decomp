@@ -87,15 +87,15 @@ ConAIComponent *ConAIComponent::Construct005FADA0(std::uint32_t ownerId, std::ui
     field174 = 0;
     ConstructConAIObject_005FC160(&field178);
 
-    fieldF4.field74 = nullptr;
-    fieldF4.field78 = nullptr;
-    fieldF4.field7C = nullptr;
+    fieldF4.field74 = 0;
+    fieldF4.field78 = 0;
+    fieldF4.field7C = 0;
     fieldF4.field6C = &fieldF4;
     fieldF4.field70 = &fieldF4;
 
-    field178.field74 = nullptr;
-    field178.field78 = nullptr;
-    field178.field7C = nullptr;
+    field178.field74 = 0;
+    field178.field78 = 0;
+    field178.field7C = 0;
     field178.field6C = &field178;
     field178.field70 = &field178;
 
@@ -120,15 +120,15 @@ ConAIComponent *ConAIComponent::Construct005FAEC0(std::uint32_t ownerId, std::ui
     field174 = 0;
     ConstructConAIObject_005FC160(&field178);
 
-    fieldF4.field74 = nullptr;
-    fieldF4.field78 = nullptr;
-    fieldF4.field7C = nullptr;
+    fieldF4.field74 = 0;
+    fieldF4.field78 = 0;
+    fieldF4.field7C = 0;
     fieldF4.field6C = &fieldF4;
     fieldF4.field70 = &fieldF4;
 
-    field178.field74 = nullptr;
-    field178.field78 = nullptr;
-    field178.field7C = nullptr;
+    field178.field74 = 0;
+    field178.field78 = 0;
+    field178.field7C = 0;
     field178.field6C = &field178;
     field178.field70 = &field178;
 

@@ -345,14 +345,22 @@ The native test checks:
 - The two-ring orientation: each sentinel's `+0x6C` points to its oldest item,
   its `+0x70` points to its newest item, each item's `+0x6C` points toward the
   newer item, and each item's `+0x70` points toward the older item.
+- The derived and base helper internals at `0x005FC0C0`, `0x005FC110`,
+  `0x005FC160`, `0x005FC190`, `0x005FC1B0`, `0x005FC210`, `0x005FC250`,
+  `0x005FD640`, `0x005FD6A0`, `0x005FD6C0`, `0x005FD730`, `0x005FD7B0`,
+  `0x005FD7C0`, `0x005FD7D0`, `0x005FD7E0`, `0x005FD7F0`, `0x005FD800`,
+  `0x005FD810`, `0x005FD820`, `0x005FD830`, and `0x005FD840`.
 
 An MSVC x86 AddressSanitizer run of the expanded AI native test detected the
 unchecked stack-buffer write during development and passed with no sanitizer
 finding after the omitted `local13c` reads were restored and the stream fixture
-was corrected. An incremental MSVC x86 build configured 53 promoted PC-native source units,
-1,223 production reconstruction translation units, and 29 recovered and
-PC-native test translation units. All 14 registered PC-native CTest executables
-and both retail-data checks passed.
+was corrected. The derived and base helper slice adds
+`src/pc/ai/conai_object_helpers_005fc0c0_005fc30f_005fd640_005fd84f.cpp` and
+`src/pc/ai/pc_conai_object_helpers_test.cpp`, raising the promoted PC-native
+source count to 54, the production reconstruction translation-unit count to
+1,224, the recovered and PC-native test translation-unit count to 30, and the
+registered PC-native CTest executable count to 15. All 15 registered CTest
+executables and both retail-data checks passed.
 
 ## Limits
 
@@ -366,9 +374,9 @@ and both retail-data checks passed.
 - The fields at `+0x74`, `+0x78`, and `+0x7C` are only observed to be cleared.
 - The fields at `+0x04` through `+0x6B` in each inline object remain
   unreconstructed.
-- The alternate constructor is reconstructed at component level, but the
-  internal behavior of `0x005FC160`, `0x005FC1B0`, `0x005FC0C0`, `0x005FC110`,
-  and the earlier linked-element cleanup remains unreconstructed.
+- The alternate constructor is reconstructed at component level. The derived
+  and base helper internals are reconstructed separately in
+  [`conai_object_helpers_005fc0c0_005fd84f.md`](conai_object_helpers_005fc0c0_005fd84f.md).
 - The outer wrappers `0x004A60B0` and `0x004A6100`, their field at `+0x314`,
   and their outer vtable `0x00639E84` remain outside this component slice.
 - Final linked-image placement and byte equivalence remain pending.

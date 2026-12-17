@@ -433,9 +433,9 @@ void ConstructConAIObject_005FC160(aoe2::pc::ConAIObject *object) {
     object->vtablePointer = reinterpret_cast<void *>(0x006495A0);
     object->field6C = nullptr;
     object->field70 = nullptr;
-    object->field74 = nullptr;
-    object->field78 = nullptr;
-    object->field7C = nullptr;
+    object->field74 = 0;
+    object->field78 = 0;
+    object->field7C = 0;
     Record("construct-conai-object", PointerText(object));
 }
 
@@ -462,25 +462,25 @@ aoe2::pc::ConAIObject *ConstructSerializedConAIObject_005FC1B0(aoe2::pc::ConAIOb
     object->vtablePointer = reinterpret_cast<void *>(0x006495A0);
     object->field6C = nullptr;
     object->field70 = nullptr;
-    object->field74 = nullptr;
-    object->field78 = nullptr;
-    object->field7C = nullptr;
+    object->field74 = 0;
+    object->field78 = 0;
+    object->field7C = 0;
     Record("construct-conai-item", SerializedConAIEventText(object, value1, value2, value3, value4, value5, value6, value7, text));
     return object;
 }
 
 void SetConAIObjectField74_005FC2B0(aoe2::pc::ConAIObject *object, std::uint32_t value) {
-    object->field74 = reinterpret_cast<void *>(static_cast<std::uintptr_t>(value));
+    object->field74 = value;
     Record("set-conai-field74", PointerText(object) + "|" + std::to_string(value));
 }
 
 void SetConAIObjectField78_005FC2C0(aoe2::pc::ConAIObject *object, std::uint32_t value) {
-    object->field78 = reinterpret_cast<void *>(static_cast<std::uintptr_t>(value));
+    object->field78 = value;
     Record("set-conai-field78", PointerText(object) + "|" + std::to_string(value));
 }
 
 void SetConAIObjectField7C_005FC300(aoe2::pc::ConAIObject *object, std::uint32_t value) {
-    object->field7C = reinterpret_cast<void *>(static_cast<std::uintptr_t>(value));
+    object->field7C = value;
     Record("set-conai-field7c", PointerText(object) + "|" + std::to_string(value));
 }
 
@@ -818,11 +818,9 @@ int main() {
     Check(conai.field178.vtablePointer == kConAIInlineObjectVtable, "0x005FADA0 constructs the second inline object through helper 0x005FC160");
     Check(conai.field178.field6C == &conai.field178, "0x005FADA0 restores the second object's field at +0x6C");
     Check(conai.field178.field70 == &conai.field178, "0x005FADA0 restores the second object's field at +0x70");
-    Check(conai.fieldF4.field74 == reinterpret_cast<void *>(0) && conai.fieldF4.field78 == reinterpret_cast<void *>(0) &&
-              conai.fieldF4.field7C == reinterpret_cast<void *>(0),
+    Check(conai.fieldF4.field74 == 0 && conai.fieldF4.field78 == 0 && conai.fieldF4.field7C == 0,
           "0x005FADA0 clears the first object's linked-list fields at +0x74 through +0x7C");
-    Check(conai.field178.field74 == reinterpret_cast<void *>(0) && conai.field178.field78 == reinterpret_cast<void *>(0) &&
-              conai.field178.field7C == reinterpret_cast<void *>(0),
+    Check(conai.field178.field74 == 0 && conai.field178.field78 == 0 && conai.field178.field7C == 0,
           "0x005FADA0 clears the second object's linked-list fields at +0x74 through +0x7C");
     Check(conai.field1F8[0] == '\0', "0x005FADA0 writes one terminator to the field at +0x1F8");
     Check(std::all_of(conai.field1F8 + 1, conai.field1F8 + sizeof(conai.field1F8), [](char value) { return value == '#'; }),

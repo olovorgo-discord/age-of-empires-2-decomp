@@ -19,13 +19,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,340 Ninja build edges, compiled 1,223 production reconstruction translation
-units, and compiled 29 test translation units. The 29 test units comprise 14
-recovered native tests and fifteen modern PC-native behavior tests. The build
-promotes fifty-three PC-native source units, including thirty-five render-path
-sources, twelve AI sources covering identity, construction, lifecycle, history,
+1,345 Ninja build edges, compiled 1,224 production reconstruction translation
+units, and compiled 30 test translation units. The 30 test units comprise 14
+recovered native tests and sixteen modern PC-native behavior tests. The build
+promotes fifty-four PC-native source units, including thirty-five render-path
+sources, thirteen AI sources covering identity, construction, lifecycle, history,
 and the ConAI, Diplomacy, Emotional, Resource, Trade, Tactical, Strategy, and
-InfAI components, one
+InfAI components and helper methods, one
 game-world source, two UI sources, one performance source, and two memory
 helpers.
 
@@ -94,6 +94,16 @@ newer, while `+0x70` points from newer to older. The scalar destructor resets
 both inline objects and clears both counts through `0x005FC0C0` and
 `0x005FC110`. The direct wrappers `0x004A60B0` and `0x004A6100` clear the
 first outer field at `+0x314`, proving the component size is `0x314` bytes.
+
+The ConAI helper ranges are `0x005FC0C0` through `0x005FC30F` and
+`0x005FD640` through `0x005FD84F`. They recover the base-object default,
+parameterized, and copy constructors; both scalar and deleting destructors; the
+derived-object constructors and destructors; the two list cleanup routines;
+the two-field equality predicate; and the accessors for the base text, six
+float fields, integer field, and three derived fields. The list cleanup paths
+walk from the oldest node to the sentinel, call each nodeÃ¢â‚¬â„¢s deleting destructor
+with flags value one, reset both sentinel links, and clear the signed count.
+
 
 The Diplomacy AI component is at `0x005FA470`, `0x005FA4E0`,
 `0x005FA500`, and `0x005FA5C0`. Both constructors supply the retail
