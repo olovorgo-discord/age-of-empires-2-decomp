@@ -541,6 +541,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             204,
         ),
         (
+            "sub_list_master_notification_005fdf90_005fe06f_disassembly.txt",
+            0x5FDF90,
+            0x5FE070,
+            "F86C4A47F47C8638680C128492ECA580B3A7FF25AABD12344EFA57367E6F6F1E",
+            95,
+        ),
+        (
             "diplomacy_ai_component_005fa470_005fa5df_disassembly.txt",
             0x5FA470,
             0x5FA5E0,
@@ -654,14 +661,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,390 build edges" in normalized_analysis
+    assert "executed 1,395 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,233 production reconstruction translation units" in normalized_analysis
+    assert "1,234 production reconstruction translation units" in normalized_analysis
     assert "1,256" in normalized_analysis
-    assert "39 test units comprise" in normalized_analysis
-    assert "All sixty-three promoted source units" in normalized_analysis
+    assert "40 test units comprise" in normalized_analysis
+    assert "All sixty-four promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -1004,6 +1011,42 @@ def test_pc_sub_list_targets_analysis_documents_evidence() -> None:
         "No synthetic null guard is added",
         "fatal error LNK1120: 5 unresolved externals",
         "FAIL: 0x005FDE90 attaches the new target with context, +0x04, and zero",
+        "Final linked-image placement and byte equivalence remain pending.",
+    ):
+        assert token in normalized_analysis, token
+
+
+def test_pc_sub_list_master_notification_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "sub_list_master_notification_005fdf90_005fe06f.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FDF90",
+        "0x005FE06F",
+        "0x005FDFDB",
+        "0x005FE04B",
+        "0x005FE06A",
+        "0x00649908",
+        "224 bytes",
+        "95",
+        "F86C4A47F47C8638680C128492ECA580B3A7FF25AABD12344EFA57367E6F6F1E",
+        "2F465FEE6891D8D32B1A8EF301A8309F160CC433",
+        "SubList::func_0013C0D0",
+        "world `+0xFC`",
+        "sign-extends the 16-bit count at header `+0x08`",
+        "current master's identifier is the 16-bit value at current `+0x06`",
+        "record's 16-bit identifier at `+0x06`",
+        "that final value remains in the register",
+        "A non-zero held value invokes the player notification virtual slot",
+        "A zero held value suppresses only the player notification",
+        "The collection pointer remains unchecked on the matched-record path.",
+        "fatal error LNK1120: 1 unresolved externals",
+        "PASS: SubList master notification at 0x005FDF90 through 0x005FE06F",
+        "No synthetic null guard is added for `+0x34`",
         "Final linked-image placement and byte equivalence remain pending.",
     ):
         assert token in normalized_analysis, token
@@ -3051,6 +3094,32 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "StoreTarget(m_field14, m_field1C, target, m_field8, m_field4_short)",
             "Byte-equivalence verification is still pending.",
         ),
+        "sub_list_master_notification_005fdf90_005fe06f.cpp": (
+            "0x005FDF90",
+            "0x005FE06F",
+            "SubList target-notification method func_0013C0D0",
+            "world `+0xFC`",
+            "collection pointer is not checked for null",
+            "signed 16-bit count",
+            "current master identifier",
+            "last loaded candidate",
+            "+0x40 still produces a player notification",
+            "void SubList::UpdateMaster_005FDF90(void *world)",
+            "reinterpret_cast<PCSubListMasterWorld *>(world)->masterObjectsAtFC",
+            "static_cast<std::int32_t>(masterObjects->countAt08) - 1",
+            "*reinterpret_cast<const std::uint16_t *>(currentMasterBytes + "
+            "offsetof(PCSubListMasterRecord, identifierAt06))",
+            "masterObjects->recordsAt04[index]",
+            "notification = record->candidateAt34;",
+            "notification = record->candidateAt38;",
+            "notification = record->candidateAt3C;",
+            "notification = record->candidateAt40;",
+            "CallPlayerNotificationMethod4C_005FDF90(player, notification)",
+            "CallSubListEventMethod44_005FDF90(this, world, currentMaster, record)",
+            "CallSubListCollectionEventMethod1C_005FDF90(m_field34, world, currentMaster, record)",
+            "m_field30 = record;",
+            "Byte-equivalence verification is still pending.",
+        ),
         "game_world_accessors_43e320.cpp": (
             "0x0043E320",
             "0x0043E367",
@@ -4931,6 +5000,44 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in sub_list_targets_test, token
 
+    sub_list_master_notification_test_path = core_root / "pc_sub_list_master_notification_test.cpp"
+    assert sub_list_master_notification_test_path.is_file()
+    sub_list_master_notification_test = sub_list_master_notification_test_path.read_text(encoding="utf-8")
+    for token in (
+        "the PC counterpart of",
+        "SubList::func_0013C0D0",
+        'void CallSubListEventMethod44_005FDF90(SubList *self, void *world, void *currentMaster, void *masterRecord)',
+        'void CallSubListCollectionEventMethod1C_005FDF90(void *list, void *world, void *currentMaster, void *masterRecord)',
+        "void CallPlayerNotificationMethod4C_005FDF90(void *player, std::int32_t notification)",
+        "offsetof(PCSubListMasterObjects, recordsAt04) == 0x04",
+        "offsetof(PCSubListMasterObjects, countAt08) == 0x08",
+        "offsetof(PCSubListMasterRecord, identifierAt06) == 0x06",
+        "offsetof(PCSubListMasterRecord, candidateAt34) == 0x34",
+        "offsetof(PCSubListMasterRecord, candidateAt38) == 0x38",
+        "offsetof(PCSubListMasterRecord, candidateAt3C) == 0x3C",
+        "offsetof(PCSubListMasterRecord, candidateAt40) == 0x40",
+        "offsetof(PCSubListMasterWorld, masterObjectsAtFC) == 0xFC",
+        "offsetof(SubList, m_field30) == 0x30",
+        "offsetof(SubList, m_field34) == 0x34",
+        'object.UpdateMaster_005FDF90(&world)',
+        '"0x005FDF90 uses the null-current fallback with exactly two event calls"',
+        '"0x005FDF90 uses the null-object-header fallback with exactly two event calls"',
+        '"0x005FDF90 makes no event calls when no master record matches"',
+        '"0x005FDF90 sends three events for a matching master record"',
+        '"0x005FDF90 notifies the player through virtual slot +0x4C"',
+        '"0x005FDF90 dispatches this through virtual slot +0x44 with world, current, and record"',
+        '"0x005FDF90 dispatches the collection through virtual slot +0x1C with world, current, and record"',
+        '"0x005FDF90 replaces +0x30 with the matched record"',
+        '"0x005FDF90 retains the fourth candidate and sends all three events"',
+        '"0x005FDF90 retains the non-zero fourth candidate after no player type matches"',
+        '"0x005FDF90 updates +0x30 when the retained fourth candidate is non-zero"',
+        '"0x005FDF90 suppresses the player event when all candidates mismatch and +0x40 is zero"',
+        '"0x005FDF90 treats a zero signed count as no matching record"',
+        '"0x005FDF90 treats a negative signed count as no matching record"',
+        "PASS: SubList master notification at 0x005FDF90 through 0x005FE06F",
+    ):
+        assert token in sub_list_master_notification_test, token
+
     sub_list_header_path = PROJECT_ROOT / "include" / "sub_list.h"
     assert sub_list_header_path.is_file()
     sub_list_header = sub_list_header_path.read_text(encoding="utf-8")
@@ -4974,6 +5081,14 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "void *ResolveTargetById_00411460(void *lookupContext, std::int32_t identifier);",
         "void InvokeTargetDetachMethodD0(void *target, void *context);",
         "void InvokeTargetAttachMethodCC(void *target, void *context, std::uint16_t word04, std::uint32_t flags);",
+        "struct PCSubListMasterObjects",
+        "struct PCSubListMasterRecord",
+        "struct PCSubListMasterWorld",
+        "struct PCSubListPlayer",
+        "void UpdateMaster_005FDF90(void *world);",
+        "void CallSubListEventMethod44_005FDF90(SubList *self, void *world, void *currentMaster, void *masterRecord);",
+        "void CallSubListCollectionEventMethod1C_005FDF90(void *list, void *world, void *currentMaster, void *masterRecord);",
+        "void CallPlayerNotificationMethod4C_005FDF90(void *player, std::int32_t notification);",
     ):
         assert token in sub_list_header, token
 
@@ -5165,6 +5280,22 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "add_test(NAME aoe2_pc_sub_list_targets_tests COMMAND "
         "aoe2_pc_sub_list_targets_test)"
     ) in cmake
+    assert "add_executable(aoe2_pc_sub_list_master_notification_test" in cmake
+    assert (
+        "configure_reconstruction_target("
+        "aoe2_pc_sub_list_master_notification_test)"
+        in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_sub_list_master_notification_test PRIVATE "
+        "aoe2_pc_promoted)"
+        in cmake
+    )
+    assert (
+        "add_test(NAME aoe2_pc_sub_list_master_notification_tests COMMAND "
+        "aoe2_pc_sub_list_master_notification_test)"
+        in cmake
+    )
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
     assert "add_test(NAME aoe2_pc_render_tests COMMAND aoe2_pc_render_test)" in cmake
@@ -5350,7 +5481,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_sub_list_lifecycle_test'",
         "'aoe2_pc_sub_list_collection_test'",
         "'aoe2_pc_sub_list_targets_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests|aoe2_pc_sub_list_collection_tests|aoe2_pc_sub_list_targets_tests)$",
+        "'aoe2_pc_sub_list_master_notification_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests|aoe2_pc_sub_list_collection_tests|aoe2_pc_sub_list_targets_tests|aoe2_pc_sub_list_master_notification_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

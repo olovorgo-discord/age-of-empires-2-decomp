@@ -19,16 +19,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,390 Ninja build edges, compiled 1,233 production reconstruction translation
-units, and compiled 39 test translation units. The 39 test units comprise 14
-recovered native tests and twenty-five modern PC-native behavior tests. The build
-promotes sixty-three PC-native source units, including thirty-five render-path
+1,395 Ninja build edges, compiled 1,234 production reconstruction translation
+units, and compiled 40 test translation units. The 40 test units comprise 14
+recovered native tests and twenty-six modern PC-native behavior tests. The build
+promotes sixty-four PC-native source units, including thirty-five render-path
 sources, nineteen AI sources covering identity, construction, lifecycle, history,
 and the ConAI, BuildAI, Diplomacy, Emotional, Resource, Trade, Tactical,
 Strategy, and InfAI components, object helpers, plan updater, serializer, plan
-loader, query methods, position lookups, and embedded list initialization, four
+loader, query methods, position lookups, and embedded list initialization, five
 core sources covering game-world accessors, SubList lifecycle, SubList
-collection, and SubList targets, two UI
+collection, SubList targets, and SubList master notification, two UI
 sources, one performance source, and two memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -211,6 +211,22 @@ store `-1` for a null new target, and attach a non-null new target through slot
 `+0xCC` with the owner context, low word `+0x04`, and zero. Detailed evidence
 is in
 [`analysis/sub_list_targets_005fddf0_005fdf8f.md`](analysis/sub_list_targets_005fddf0_005fdf8f.md).
+
+
+The SubList master notification method is `0x005FDF90` through
+`0x005FE06F`. Its 224 bytes contain 95 instructions and hash to
+`F86C4A47F47C8638680C128492ECA580B3A7FF25AABD12344EFA57367E6F6F1E`.
+PC vtable `0x00649908` places it at slot 17, matching the PlayStation 2
+`SubList::func_0013C0D0` counterpart. It searches the world's master-object
+table backward using a signed 16-bit count and a 16-bit identifier at
+`+0x06`. A null `+0x30` or world header `+0xFC` dispatches two fallback events.
+A match compares player `+0x10` with record candidates at `+0x34`, `+0x38`,
+`+0x3C`, and `+0x40`, then sends an optional player notification through slot
+`+0x4C`, this-object event through slot `+0x44`, and collection event through
+slot `+0x1C` before replacing `+0x30`. The retail sequence retains the final
+candidate value when no comparison succeeds, so a non-zero `+0x40` still causes
+a player notification. Detailed evidence is in
+[`analysis/sub_list_master_notification_005fdf90_005fe06f.md`](analysis/sub_list_master_notification_005fdf90_005fe06f.md).
 
 
 The Diplomacy AI component is at `0x005FA470`, `0x005FA4E0`,
@@ -410,6 +426,8 @@ the SubList collection notes are in
 [`analysis/sub_list_collection_005fdbe0_005fdddf.md`](analysis/sub_list_collection_005fdbe0_005fdddf.md),
 the SubList target notes are in
 [`analysis/sub_list_targets_005fddf0_005fdf8f.md`](analysis/sub_list_targets_005fddf0_005fdf8f.md),
+the SubList master-notification notes are in
+[`analysis/sub_list_master_notification_005fdf90_005fe06f.md`](analysis/sub_list_master_notification_005fdf90_005fe06f.md),
 the Diplomacy AI component notes are in
 [`analysis/diplomacy_ai_component_005fa470_005fa5df.md`](analysis/diplomacy_ai_component_005fa470_005fa5df.md),
 the Emotional AI component notes are in

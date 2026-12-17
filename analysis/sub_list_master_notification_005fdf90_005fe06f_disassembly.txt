@@ -1,0 +1,95 @@
+005FDF90 55                  push    ebp
+005FDF91 56                  push    esi
+005FDF92 8b74240c            mov     esi, dword ptr [esp + 0xc]
+005FDF96 57                  push    edi
+005FDF97 8bf9                mov     edi, ecx
+005FDF99 8b4f30              mov     ecx, dword ptr [edi + 0x30]
+005FDF9C 85c9                test    ecx, ecx
+005FDF9E 0f84aa000000        je      0x5fe04e
+005FDFA4 8b86fc000000        mov     eax, dword ptr [esi + 0xfc]
+005FDFAA 85c0                test    eax, eax
+005FDFAC 0f849c000000        je      0x5fe04e
+005FDFB2 0fbf7008            movsx   esi, word ptr [eax + 8]
+005FDFB6 8b6804              mov     ebp, dword ptr [eax + 4]
+005FDFB9 4e                  dec     esi
+005FDFBA 0f88a7000000        js      0x5fe067
+005FDFC0 668b4906            mov     cx, word ptr [ecx + 6]
+005FDFC4 8d44b500            lea     eax, [ebp + esi*4]
+005FDFC8 8b10                mov     edx, dword ptr [eax]
+005FDFCA 66394a06            cmp     word ptr [edx + 6], cx
+005FDFCE 740e                je      0x5fdfde
+005FDFD0 4e                  dec     esi
+005FDFD1 83e804              sub     eax, 4
+005FDFD4 85f6                test    esi, esi
+005FDFD6 7df0                jge     0x5fdfc8
+005FDFD8 5f                  pop     edi
+005FDFD9 5e                  pop     esi
+005FDFDA 5d                  pop     ebp
+005FDFDB c20400              ret     4
+005FDFDE 85f6                test    esi, esi
+005FDFE0 0f8c81000000        jl      0x5fe067
+005FDFE6 8b44b500            mov     eax, dword ptr [ebp + esi*4]
+005FDFEA 8b4f08              mov     ecx, dword ptr [edi + 8]
+005FDFED 53                  push    ebx
+005FDFEE 8b5110              mov     edx, dword ptr [ecx + 0x10]
+005FDFF1 8b5834              mov     ebx, dword ptr [eax + 0x34]
+005FDFF4 3bd3                cmp     edx, ebx
+005FDFF6 7417                je      0x5fe00f
+005FDFF8 8b5838              mov     ebx, dword ptr [eax + 0x38]
+005FDFFB 3bd3                cmp     edx, ebx
+005FDFFD 7410                je      0x5fe00f
+005FDFFF 8b583c              mov     ebx, dword ptr [eax + 0x3c]
+005FE002 3bd3                cmp     edx, ebx
+005FE004 7409                je      0x5fe00f
+005FE006 8b4040              mov     eax, dword ptr [eax + 0x40]
+005FE009 3bd0                cmp     edx, eax
+005FE00B 750c                jne     0x5fe019
+005FE00D 8bd8                mov     ebx, eax
+005FE00F 85db                test    ebx, ebx
+005FE011 7406                je      0x5fe019
+005FE013 8b01                mov     eax, dword ptr [ecx]
+005FE015 53                  push    ebx
+005FE016 ff5040              call    dword ptr [eax + 0x40]
+005FE019 8b44b500            mov     eax, dword ptr [ebp + esi*4]
+005FE01D 8b4f30              mov     ecx, dword ptr [edi + 0x30]
+005FE020 8b5c2414            mov     ebx, dword ptr [esp + 0x14]
+005FE024 8b17                mov     edx, dword ptr [edi]
+005FE026 50                  push    eax
+005FE027 51                  push    ecx
+005FE028 53                  push    ebx
+005FE029 8bcf                mov     ecx, edi
+005FE02B ff5244              call    dword ptr [edx + 0x44]
+005FE02E 8b44b500            mov     eax, dword ptr [ebp + esi*4]
+005FE032 8b4f34              mov     ecx, dword ptr [edi + 0x34]
+005FE035 50                  push    eax
+005FE036 8b4730              mov     eax, dword ptr [edi + 0x30]
+005FE039 8b11                mov     edx, dword ptr [ecx]
+005FE03B 50                  push    eax
+005FE03C 53                  push    ebx
+005FE03D ff521c              call    dword ptr [edx + 0x1c]
+005FE040 8b4cb500            mov     ecx, dword ptr [ebp + esi*4]
+005FE044 5b                  pop     ebx
+005FE045 894f30              mov     dword ptr [edi + 0x30], ecx
+005FE048 5f                  pop     edi
+005FE049 5e                  pop     esi
+005FE04A 5d                  pop     ebp
+005FE04B c20400              ret     4
+005FE04E 8b17                mov     edx, dword ptr [edi]
+005FE050 6a00                push    0
+005FE052 6a00                push    0
+005FE054 56                  push    esi
+005FE055 8bcf                mov     ecx, edi
+005FE057 ff5244              call    dword ptr [edx + 0x44]
+005FE05A 8b4f34              mov     ecx, dword ptr [edi + 0x34]
+005FE05D 6a00                push    0
+005FE05F 6a00                push    0
+005FE061 56                  push    esi
+005FE062 8b01                mov     eax, dword ptr [ecx]
+005FE064 ff501c              call    dword ptr [eax + 0x1c]
+005FE067 5f                  pop     edi
+005FE068 5e                  pop     esi
+005FE069 5d                  pop     ebp
+005FE06A c20400              ret     4
+005FE06D 90                  nop
+005FE06E 90                  nop
+005FE06F 90                  nop

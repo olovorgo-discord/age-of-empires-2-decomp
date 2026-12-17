@@ -51,6 +51,32 @@ struct PCSubListWorld {
     void *entityGroupsAtFC;
 };
 
+struct PCSubListMasterObjects {
+    void *vtableAt00;
+    struct PCSubListMasterRecord **recordsAt04;
+    std::int16_t countAt08;
+};
+
+struct PCSubListMasterRecord {
+    unsigned char padding00[0x06];
+    std::uint16_t identifierAt06;
+    unsigned char padding08[0x34 - 0x08];
+    std::int32_t candidateAt34;
+    std::int32_t candidateAt38;
+    std::int32_t candidateAt3C;
+    std::int32_t candidateAt40;
+};
+
+struct PCSubListMasterWorld {
+    unsigned char padding00[0xFC];
+    PCSubListMasterObjects *masterObjectsAtFC;
+};
+
+struct PCSubListPlayer {
+    unsigned char padding00[0x10];
+    std::int32_t targetTypeAt10;
+};
+
 struct PCSubListEntityGroup {
     void *field00;
     void **entitiesAt04;
@@ -306,6 +332,7 @@ public:
     bool InvalidateTargetsAndEvaluateCollection_005FDE40();
     void SetField10_005FDE90(void *target);
     void SetField14_005FDF10(void *target);
+    void UpdateMaster_005FDF90(void *world);
 };
 
 extern "C" {
@@ -329,6 +356,9 @@ extern "C" {
     void *ResolveTargetById_00411460(void *lookupContext, std::int32_t identifier);
     void InvokeTargetDetachMethodD0(void *target, void *context);
     void InvokeTargetAttachMethodCC(void *target, void *context, std::uint16_t word04, std::uint32_t flags);
+    void CallSubListEventMethod44_005FDF90(SubList *self, void *world, void *currentMaster, void *masterRecord);
+    void CallSubListCollectionEventMethod1C_005FDF90(void *list, void *world, void *currentMaster, void *masterRecord);
+    void CallPlayerNotificationMethod4C_005FDF90(void *player, std::int32_t notification);
     int func_0013B8A0(SubList *self, void *stream, void *player);
     int func_0013BA60(SubList *self, void *player);
     void* func_0013BAD0(SubList *self);
