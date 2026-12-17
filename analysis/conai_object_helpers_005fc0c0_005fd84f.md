@@ -15,8 +15,10 @@ ConAI component and its serialized constructor.
 | `0x005FC0C0` through `0x005FC30F` | 592 bytes | Derived-list cleanup, derived-object constructors and destructors, field equality, and accessors for `+0x74` through `+0x7C` |
 | `0x005FD640` through `0x005FD84F` | 528 bytes | Base-object default, parameterized, and copy constructors; scalar and deleting destructors; and accessors for the six float fields and `+0x68` |
 
-The two ranges are separated by unrelated AI code at `0x005FC310` through
-`0x005FD63F`. That gap is outside this source slice. The complete derived range
+The two ranges are separated by the reconstructed BuildAI constructor pair at
+`0x005FC310` through `0x005FC44F` and `0x005FD350` through `0x005FD3BF`, plus
+still-unreconstructed code at `0x005FC450` through `0x005FD34F` and
+`0x005FD3C0` through `0x005FD63F`. Those ranges are outside this source slice. The complete derived range
 listing is
 [`conai_derived_object_005fc0c0_005fc30f_disassembly.txt`](conai_derived_object_005fc0c0_005fc30f_disassembly.txt).
 The complete base range listing is

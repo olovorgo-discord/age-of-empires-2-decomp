@@ -1,0 +1,28 @@
+005FD350 56                   push       esi
+005FD351 8bf1                 mov        esi, ecx
+005FD353 e8e8020000           call       0x5fd640
+005FD358 33c0                 xor        eax, eax
+005FD35A 83c9ff               or         ecx, 0xffffffff
+005FD35D 89466c               mov        dword ptr [esi + 0x6c], eax
+005FD360 894670               mov        dword ptr [esi + 0x70], eax
+005FD363 894678               mov        dword ptr [esi + 0x78], eax
+005FD366 89467c               mov        dword ptr [esi + 0x7c], eax
+005FD369 898680000000         mov        dword ptr [esi + 0x80], eax
+005FD36F 898684000000         mov        dword ptr [esi + 0x84], eax
+005FD375 898688000000         mov        dword ptr [esi + 0x88], eax
+005FD37B 89869c000000         mov        dword ptr [esi + 0x9c], eax
+005FD381 8986a0000000         mov        dword ptr [esi + 0xa0], eax
+005FD387 8986a8000000         mov        dword ptr [esi + 0xa8], eax
+005FD38D 8886ac000000         mov        byte ptr [esi + 0xac], al
+005FD393 894e74               mov        dword ptr [esi + 0x74], ecx
+005FD396 898e8c000000         mov        dword ptr [esi + 0x8c], ecx
+005FD39C 898e90000000         mov        dword ptr [esi + 0x90], ecx
+005FD3A2 898ea4000000         mov        dword ptr [esi + 0xa4], ecx
+005FD3A8 c70680976400         mov        dword ptr [esi], 0x649780
+005FD3AE 898e94000000         mov        dword ptr [esi + 0x94], ecx
+005FD3B4 898e98000000         mov        dword ptr [esi + 0x98], ecx
+005FD3BA 8bc6                 mov        eax, esi
+005FD3BC 5e                   pop        esi
+005FD3BD c3                   ret
+005FD3BE 90                   nop
+005FD3BF 90                   nop

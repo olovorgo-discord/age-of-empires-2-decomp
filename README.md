@@ -19,14 +19,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,370 Ninja build edges, compiled 1,229 production reconstruction translation
-units, and compiled 35 test translation units. The 35 test units comprise 14
-recovered native tests and twenty-one modern PC-native behavior tests. The build
-promotes fifty-nine PC-native source units, including thirty-five render-path
-sources, eighteen AI sources covering identity, construction, lifecycle, history,
-and the ConAI, Diplomacy, Emotional, Resource, Trade, Tactical, Strategy, and
-InfAI components, object helpers, plan updater, serializer, plan loader,
-query methods, and position lookups, one
+1,375 Ninja build edges, compiled 1,230 production reconstruction translation
+units, and compiled 36 test translation units. The 36 test units comprise 14
+recovered native tests and twenty-two modern PC-native behavior tests. The build
+promotes sixty PC-native source units, including thirty-five render-path
+sources, nineteen AI sources covering identity, construction, lifecycle, history,
+and the ConAI, BuildAI, Diplomacy, Emotional, Resource, Trade, Tactical,
+Strategy, and InfAI components, object helpers, plan updater, serializer, plan
+loader, query methods, position lookups, and embedded list initialization, one
 game-world source, two UI sources, one performance source, and two memory
 helpers.
 
@@ -145,6 +145,21 @@ the two-field equality predicate; and the accessors for the base text, six
 float fields, integer field, and three derived fields. The list cleanup paths
 walk from the oldest node to the sentinel, call each nodeÃ¢â‚¬â„¢s deleting destructor
 with flags value one, reset both sentinel links, and clear the signed count.
+
+
+The BuildAI constructor is `0x005FC310`, with the embedded list constructor at
+`0x005FD350`. The outer constructor supplies the retail `"Build AI"` name and
+module type `0x3E9`, passes its first argument as both the owner ID and the
+identity constructor's unread fourth argument, and installs vtable
+`0x006496A4`. The component is `0x5C0` bytes. It leaves `+0x1A0` unchanged,
+clears `+0x1A4`, copies `""` into the first 257-byte text region, copies
+`"None"` into the other three, and clears five dwords from `+0x5AC` through
+`+0x5BC`. Its caller at `0x004A6C40` stores zero at `+0x5C0`, establishing the
+component boundary. The embedded `0xB0`-byte list constructor invokes the
+reconstructed `ConAIObject` base constructor at `0x005FD640`, installs vtable
+`0x00649780`, clears its links and selected fields, and stores `-1` at six
+positional fields. Detailed evidence is in
+[`analysis/build_ai_constructors_005fc310_005fc44f_005fd350_005fd3bf.md`](analysis/build_ai_constructors_005fc310_005fc44f_005fd350_005fd3bf.md).
 
 
 The Diplomacy AI component is at `0x005FA470`, `0x005FA4E0`,
@@ -336,6 +351,8 @@ the ConAI query-method notes are in
 [`analysis/conai_query_methods_005fbe10_005fbf6f.md`](analysis/conai_query_methods_005fbe10_005fbf6f.md),
 the ConAI position lookup notes are in
 [`analysis/conai_position_lookups_005fbf70_005fc0bf.md`](analysis/conai_position_lookups_005fbf70_005fc0bf.md),
+the BuildAI constructor notes are in
+[`analysis/build_ai_constructors_005fc310_005fc44f_005fd350_005fd3bf.md`](analysis/build_ai_constructors_005fc310_005fc44f_005fd350_005fd3bf.md),
 the Diplomacy AI component notes are in
 [`analysis/diplomacy_ai_component_005fa470_005fa5df.md`](analysis/diplomacy_ai_component_005fa470_005fa5df.md),
 the Emotional AI component notes are in

@@ -506,6 +506,20 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             288,
         ),
         (
+            "build_ai_component_005fc310_005fc44f_disassembly.txt",
+            0x5FC310,
+            0x5FC450,
+            "898AEF76F0A80C76A573BD1F3FEA6D635084F3BAD434EC8FF504BE5A1FFEF002",
+            108,
+        ),
+        (
+            "build_ai_list_constructor_005fd350_005fd3bf_disassembly.txt",
+            0x5FD350,
+            0x5FD3C0,
+            "A927297F15EF7FBB41C45B194AA5FCA571AEDF9668FB05ECB9C3C3701083750B",
+            28,
+        ),
+        (
             "diplomacy_ai_component_005fa470_005fa5df_disassembly.txt",
             0x5FA470,
             0x5FA5E0,
@@ -619,14 +633,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,370 build edges" in normalized_analysis
+    assert "executed 1,375 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,229 production reconstruction translation units" in normalized_analysis
+    assert "1,230 production reconstruction translation units" in normalized_analysis
     assert "1,256" in normalized_analysis
-    assert "35 test units comprise" in normalized_analysis
-    assert "All fifty-nine promoted source units" in normalized_analysis
+    assert "36 test units comprise" in normalized_analysis
+    assert "All sixty promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -740,6 +754,66 @@ def test_pc_conai_analysis_documents_evidence() -> None:
         assert token in normalized_analysis, token
 
 
+def test_pc_build_ai_constructors_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "build_ai_constructors_005fc310_005fc44f_005fd350_005fd3bf.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FC310",
+        "0x005FC44F",
+        "0x005FD350",
+        "0x005FD3BF",
+        "0x004A6C40",
+        "stores zero at `+0x5C0`",
+        "begins clearing at `+0x5C4`",
+        "five dwords at `+0x5AC`",
+        "error C2607: static assertion failed",
+        "0x005FC358",
+        "0x005FC4C1",
+        "0x005FD640",
+        "0x005F61B0",
+        "0x0068136C",
+        "0x00683CE8",
+        "0x00681364",
+        "None",
+        "Build AI",
+        "0x3E9",
+        "0x006496A4",
+        "0x00649780",
+        "320 bytes",
+        "Build AI constructor instruction count | 108",
+        "898AEF76F0A80C76A573BD1F3FEA6D635084F3BAD434EC8FF504BE5A1FFEF002",
+        "112 bytes",
+        "Embedded list constructor instruction count | 28",
+        "A927297F15EF7FBB41C45B194AA5FCA571AEDF9668FB05ECB9C3C3701083750B",
+        "twelve NOP bytes",
+        "two NOP bytes",
+        "that same first argument as the identity constructor's unread fourth argument",
+        "Its second stack argument is not read.",
+        "clears `+0x6C`, `+0x70`, `+0x78`, `+0x7C`, `+0x80`, `+0x84`, `+0x88`, `+0x9C`, `+0xA0`",
+        "stores `-1` at `+0x74`, `+0x8C`, `+0x90`, `+0x94`, `+0x98`, and `+0xA4`",
+        "initializes the embedded list object at `+0x0F0` through `0x005FD350`",
+        "leaves the word at `+0x1A0` unchanged",
+        "clears `+0x1A4`",
+        "four `0x101`-byte text regions",
+        "Four `0x101`-byte text regions, holding `\"\"`, `\"None\"`, `\"None\"`, and `\"None\"`",
+        "FAIL: 0x005FC310 writes one empty region followed by three retail None regions",
+        "`+0x1A8`, then copies the retail `\"None\"` string at `0x00681364` into the remaining three regions at `+0x2A9`, `+0x3AA`, and `+0x4AB`",
+        "five dwords at `+0x5AC` through `+0x5BC`",
+        "The component size is `0x5C0` bytes",
+        "fatal error LNK1120: 2 unresolved externals",
+        "The second stack argument of `0x005FC310` is not read",
+        "`+0x1A0` remains uninitialized by retail code",
+        "The alternate constructor at `0x005FC450` and its remaining family remain unreconstructed",
+        "Final linked-image placement and byte equivalence remain pending.",
+    ):
+        assert token in normalized_analysis, token
+
+
 def test_pc_conai_object_helpers_analysis_documents_evidence() -> None:
     analysis = (
         (PROJECT_ROOT / "analysis" / "conai_object_helpers_005fc0c0_005fd84f.md")
@@ -783,7 +857,7 @@ def test_pc_conai_object_helpers_analysis_documents_evidence() -> None:
         "528 bytes",
         "288 x86 instructions",
         "596078372C11DCA4D5AEE664F25E839A902DC1DE3E97EF402554695749A2D638",
-        "The two ranges are separated by unrelated AI code",
+        "The two ranges are separated by the reconstructed BuildAI constructor pair",
         "the `ConAIObject` sentinel's `+0x6C` link",
         "Pushes `1` as the one stack argument",
         "Calls the first vtable slot.",
@@ -1524,6 +1598,32 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "item->GetField50_005FD7D0() == x",
             "item->GetField54_005FD7E0() == y",
             "or detects cycles",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "build_ai_constructors_005fc310_005fc44f_005fd350_005fd3bf.cpp": (
+            "0x005FC310",
+            "0x005FC44F",
+            "0x005FD350",
+            "0x005FD3BF",
+            "0x004A6C40",
+            "0x005FC358",
+            "0x005FC4C1",
+            "0x005FD640",
+            "0x005F61B0",
+            "0x006496A4",
+            "0x00649780",
+            "kBuildAIModuleTypeId = 0x3E9",
+            '"Build AI"',
+            "BuildAIListComponent *BuildAIListComponent::Construct005FD350()",
+            "BuildAIComponent *BuildAIComponent::Construct005FC310(std::uint32_t ownerId, std::uint32_t argument008)",
+            "fieldF0.Construct005FD350();",
+            "field1A4 = 0;",
+            "kEmptyText",
+            "kNoneText",
+            "CopyCString(field1A8[0], kEmptyText);",
+            "for (std::size_t index = 1; index < 4; ++index) {",
+            "CopyCString(field1A8[index], kNoneText);",
+            "+0x1A0 word is not initialized",
             "Byte-equivalence verification is still pending.",
         ),
         "conai_object_helpers_005fc0c0_005fc30f_005fd640_005fd84f.cpp": (
@@ -4358,6 +4458,52 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in conai_position_test, token
 
+    build_ai_test_path = ai_root / "pc_build_ai_constructors_test.cpp"
+    assert build_ai_test_path.is_file()
+    build_ai_test = build_ai_test_path.read_text(encoding="utf-8")
+    for token in (
+        "// Native behavior coverage for 0x005FC310 and 0x005FD350.",
+        "sizeof(BuildAIListComponent) == 0xB0",
+        "sizeof(BuildAIComponent) == 0x5C0",
+        "kBuildAIModuleTypeId = 0x3E9",
+        "kIgnoredArgument008 = 0x51AA51AA",
+        "list.Construct005FD350() == &list",
+        '"0x005FD350 initializes the three identifier fields through the base constructor"',
+        '"0x005FD350 leaves the remainder of the base text buffer unchanged"',
+        '"0x005FD350 clears both base link fields"',
+        '"0x005FD350 stores -1 at +0x74"',
+        '"0x005FD350 stores -1 at +0x8C, +0x90, +0x94, and +0x98"',
+        '"0x005FD350 stores -1 at +0xA4"',
+        "component.Construct005FC310(kOwnerId, kIgnoredArgument008) == &component",
+        '"0x005FC310 stores module type 0x3E9 in the identity object"',
+        '"0x005FC310 stores its first argument as the owner ID"',
+        '"0x005FC310 performs one bounded 0x3F-byte BuildAI identity copy"',
+        '"0x005FC310 leaves +0x1A0 unchanged"',
+        '"0x005FC310 clears +0x1A4"',
+        '"0x005FC310 writes one empty region followed by three retail None regions"',
+        '"0x005FC310 clears the five +0x5AC-series fields and reserves +0x5C0 for its caller"',
+    ):
+        assert token in build_ai_test, token
+
+    build_ai_header_path = ai_root / "build_ai.h"
+    assert build_ai_header_path.is_file()
+    build_ai_header = build_ai_header_path.read_text(encoding="utf-8")
+    for token in (
+        "struct BuildAIListComponent : ConAIObject",
+        "struct BuildAIComponent : AIObjectIdentity",
+        "offsetof(BuildAIListComponent, fieldAC) == 0x0AC",
+        "sizeof(BuildAIListComponent) == 0xB0",
+        "offsetof(BuildAIComponent, fieldF0) == 0x0F0",
+        "offsetof(BuildAIComponent, field1A0) == 0x1A0",
+        "offsetof(BuildAIComponent, field1A4) == 0x1A4",
+        "offsetof(BuildAIComponent, field1A8) == 0x1A8",
+        "std::uint32_t field5AC[5];",
+        "sizeof(BuildAIComponent::field5AC) == 0x14)",
+        "sizeof(BuildAIComponent::field1A8[0]) == 0x101",
+        "sizeof(BuildAIComponent) == 0x5C0",
+    ):
+        assert token in build_ai_header, token
+
     cmake = (PROJECT_ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
     assert re.search(r"^    pc$", cmake, re.MULTILINE) is not None
     assert "add_library(aoe2_pc_promoted STATIC ${PC_PROMOTED_SOURCES})" in cmake
@@ -4447,6 +4593,19 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert (
         "add_test(NAME aoe2_pc_conai_position_lookup_tests COMMAND "
         "aoe2_pc_conai_position_lookup_test)"
+    ) in cmake
+    assert "add_executable(aoe2_pc_build_ai_constructors_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_build_ai_constructors_test)"
+        in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_build_ai_constructors_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_build_ai_constructors_tests COMMAND "
+        "aoe2_pc_build_ai_constructors_test)"
     ) in cmake
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
@@ -4629,7 +4788,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_conai_query_methods_test'",
         "'aoe2_pc_conai_plan_loader_test'",
         "'aoe2_pc_conai_position_lookup_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests)$",
+        "'aoe2_pc_build_ai_constructors_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):
