@@ -19,13 +19,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,345 Ninja build edges, compiled 1,224 production reconstruction translation
-units, and compiled 30 test translation units. The 30 test units comprise 14
-recovered native tests and sixteen modern PC-native behavior tests. The build
-promotes fifty-four PC-native source units, including thirty-five render-path
-sources, thirteen AI sources covering identity, construction, lifecycle, history,
+1,350 Ninja build edges, compiled 1,225 production reconstruction translation
+units, and compiled 31 test translation units. The 31 test units comprise 14
+recovered native tests and seventeen modern PC-native behavior tests. The build
+promotes fifty-five PC-native source units, including thirty-five render-path
+sources, fourteen AI sources covering identity, construction, lifecycle, history,
 and the ConAI, Diplomacy, Emotional, Resource, Trade, Tactical, Strategy, and
-InfAI components and helper methods, one
+InfAI components, helper methods, and serializer, one
 game-world source, two UI sources, one performance source, and two memory
 helpers.
 
@@ -94,6 +94,13 @@ newer, while `+0x70` points from newer to older. The scalar destructor resets
 both inline objects and clears both counts through `0x005FC0C0` and
 `0x005FC110`. The direct wrappers `0x004A60B0` and `0x004A6100` clear the
 first outer field at `+0x314`, proving the component size is `0x314` bytes.
+
+The ConAI serializer at `0x005FB450` returns one and walks both inline lists
+without mutating them. It emits eight fixed component transfers, one raw count,
+and fifteen transfers for every linked item. Neither stored count controls its
+corresponding loop. The native fixture uses a first-list count of two with three
+linked items and a second-list count of zero with two linked items, producing
+eighty-four transfers.
 
 The ConAI helper ranges are `0x005FC0C0` through `0x005FC30F` and
 `0x005FD640` through `0x005FD84F`. They recover the base-object default,

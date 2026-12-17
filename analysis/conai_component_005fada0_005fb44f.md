@@ -65,12 +65,17 @@ The `ConAIObject` subobject is `0x80` bytes:
 | Offset | Width | Model | Observed meaning |
 |---|---:|---|---|
 | `+0x00` | 4 | `void *vtablePointer` | Installed by `0x005FC160` as `0x006495A0` |
-| `+0x04` to `+0x6B` | `0x68` | Reserved bytes | Not reconstructed in this component slice |
+| `+0x04` | 4 | `std::uint32_t field04` | Positional field one; reconstructed by helper `0x005FD6C0` |
+| `+0x08` | 4 | `std::uint32_t field08` | Positional field two; reconstructed by helper `0x005FD6C0` |
+| `+0x0C` | 4 | `std::uint32_t field0C` | Positional field three; reconstructed by helper `0x005FD6C0` |
+| `+0x10` | `0x40` | `char field10[0x40]` | NUL-terminated text buffer reconstructed by helpers `0x005FD6C0` and `0x005FD730` |
+| `+0x50` to `+0x64` | `0x18` | Six floats | Reconstructed by accessors `0x005FD7D0` through `0x005FD820` |
+| `+0x68` | 4 | `std::uint32_t field68` | Returned by `0x005FD830` |
 | `+0x6C` | 4 | `void *field6C` | Older-to-newer link used by both cleanup routines |
 | `+0x70` | 4 | `void *field70` | Newest-to-older link used with `+0x6C` |
-| `+0x74` | 4 | `void *field74` | Cleared by `0x005FC160`; higher meaning unknown |
-| `+0x78` | 4 | `void *field78` | Cleared by `0x005FC160`; higher meaning unknown |
-| `+0x7C` | 4 | `void *field7C` | Cleared by `0x005FC160`; higher meaning unknown |
+| `+0x74` | 4 | `std::uint32_t field74` | Stored by `0x005FC2B0`; higher meaning unknown |
+| `+0x78` | 4 | `std::uint32_t field78` | Stored by `0x005FC2C0`; higher meaning unknown |
+| `+0x7C` | 4 | `std::uint32_t field7C` | Loaded by `0x005FC2A0`, stored by `0x005FC300`, incremented by `0x005FC2D0`, and decremented with zero clamp by `0x005FC2E0` |
 
 The use and direction of `+0x6C` and `+0x70` are supported by `0x005FAEC0`,
 `0x005FC0C0`, and `0x005FC110`. The constructors restore those two fields on both
@@ -79,8 +84,8 @@ item stores the relevant sentinel at `+0x6C` and the previous newest item at
 `+0x70`; the previous item stores the new item at `+0x6C`, and the sentinel
 stores the new item at `+0x70`. The sentinel's `+0x6C` retains the oldest item.
 Cleanup starts at the sentinel's `+0x6C`, follows each item's `+0x6C`
-from older to newer, and ends at the sentinel. The earlier fields at `+0x04` through `+0x6B` remain
-unreconstructed.
+from older to newer, and ends at the sentinel. The storage and transfer behavior at `+0x04` through `+0x68` is
+reconstructed, but its higher-level meaning remains unknown.
 
 ## Constructor `0x005FADA0`
 
@@ -362,6 +367,15 @@ source count to 54, the production reconstruction translation-unit count to
 registered PC-native CTest executable count to 15. All 15 registered CTest
 executables and both retail-data checks passed.
 
+The serializer slice at `0x005FB450` subsequently adds
+`src/pc/ai/conai_component_serialize_005fb450_005fb92f.cpp` and
+`src/pc/ai/pc_conai_component_serialize_test.cpp`, bringing the current totals to
+55 promoted PC-native source units, 1,225 production reconstruction translation
+units, 31 recovered and PC-native test translation units, and 16 registered
+PC-native CTest executables. All 16 registered CTest executables and both
+retail-data checks passed. The detailed serializer evidence is in
+[`conai_component_serialize_005fb450_005fb92f.md`](conai_component_serialize_005fb450_005fb92f.md).
+
 ## Limits
 
 - `ConAIComponent`, `ConAIObject`, `fieldF0`, `field174`, and the positional
@@ -371,9 +385,9 @@ executables and both retail-data checks passed.
   but their exact gameplay meanings remain unknown.
 - The fields at `+0x6C` and `+0x70` are linked-list connections with a proven
   relative order, but their higher-level semantic names remain unknown.
-- The fields at `+0x74`, `+0x78`, and `+0x7C` are only observed to be cleared.
-- The fields at `+0x04` through `+0x6B` in each inline object remain
-  unreconstructed.
+- The fields at `+0x74`, `+0x78`, and `+0x7C` are direct 32-bit values. `+0x7C` has increment and decrement-with-zero-clamp paths, but the higher-level meanings of all three remain unknown.
+- Storage and transfer behavior at `+0x04` through `+0x68` is reconstructed,
+  but higher-level meanings remain unknown.
 - The alternate constructor is reconstructed at component level. The derived
   and base helper internals are reconstructed separately in
   [`conai_object_helpers_005fc0c0_005fd84f.md`](conai_object_helpers_005fc0c0_005fd84f.md).

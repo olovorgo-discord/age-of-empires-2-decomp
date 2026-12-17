@@ -94,6 +94,7 @@ struct ConAIComponent : AIObjectIdentity {
     ConAIComponent *Construct005FAEC0(std::uint32_t ownerId, std::uint32_t streamDescriptor);
     ConAIComponent *DeletingDestroy005FAEA0(std::uint32_t deletingFlags);
     void ScalarDestroy005FB3D0();
+    std::uint32_t Serialize005FB450(std::uint32_t serializer);
     void DestroyFirstList005FC0C0();
     void DestroySecondList005FC110();
 };
@@ -125,6 +126,12 @@ aoe2::pc::ConAIObject *ConstructSerializedConAIObject_005FC1B0(aoe2::pc::ConAIOb
 void SetConAIObjectField74_005FC2B0(aoe2::pc::ConAIObject *object, std::uint32_t value);
 void SetConAIObjectField78_005FC2C0(aoe2::pc::ConAIObject *object, std::uint32_t value);
 void SetConAIObjectField7C_005FC300(aoe2::pc::ConAIObject *object, std::uint32_t value);
+void TransferSerializationData_00542AA0(std::uint32_t serializer, const void *source, std::uint32_t size);
+std::uint32_t CallConAIObjectGetter00553EA0(aoe2::pc::ConAIObject *object);
+std::uint32_t CallConAIObjectGetter00439380(aoe2::pc::ConAIObject *object);
+std::uint32_t CallConAIObjectGetter005812D0(aoe2::pc::ConAIObject *object);
+std::uint32_t CallConAIObjectGetter005FD4D0(aoe2::pc::ConAIObject *object);
+std::uint32_t CallConAIObjectGetter005629D0(aoe2::pc::ConAIObject *object);
 void CallConAIObjectMethod_004392D0(aoe2::pc::ConAIObject *object, std::uint32_t value);
 void CallConAIObjectMethod_005CA680(aoe2::pc::ConAIObject *object, std::uint32_t value);
 void CallConAIObjectMethod_005FD870(aoe2::pc::ConAIObject *object, std::uint32_t value);

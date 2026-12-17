@@ -457,6 +457,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             535,
         ),
         (
+            "conai_component_method_005fb450_005fb92f_disassembly.txt",
+            0x5FB450,
+            0x5FB930,
+            "815559DFC6AC5962FEDE16232B7EBEF3C19364E2F30EB7081A019ED8C49FC9E2",
+            428,
+        ),
+        (
             "conai_derived_object_005fc0c0_005fc30f_disassembly.txt",
             0x5FC0C0,
             0x5FC310,
@@ -584,14 +591,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,345 build edges" in normalized_analysis
+    assert "executed 1,350 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,224 production reconstruction translation units" in normalized_analysis
-    assert "1,253" in normalized_analysis
-    assert "30 test units comprise" in normalized_analysis
-    assert "All fifty-four promoted source units" in normalized_analysis
+    assert "1,225 production reconstruction translation units" in normalized_analysis
+    assert "1,254" in normalized_analysis
+    assert "31 test units comprise" in normalized_analysis
+    assert "All fifty-five promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -779,6 +786,72 @@ def test_pc_conai_object_helpers_analysis_documents_evidence() -> None:
         "Cross-slice relationships",
         "flags value of one",
         "The list cleanup helpers trust the linked-list invariants"
+    ):
+        assert token in normalized_analysis, token
+
+
+def test_pc_conai_component_serialize_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "conai_component_serialize_005fb450_005fb92f.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FB450",
+        "0x005FB92F",
+        "0x005FB926",
+        "0x005FB930",
+        "0x00639EC0",
+        "0x00649500",
+        "0x00542AA0",
+        "0x00553EA0",
+        "0x00439380",
+        "0x005812D0",
+        "0x005FD4D0",
+        "0x005629D0",
+        "0x005FD7C0",
+        "0x005FD7D0",
+        "0x005FD7E0",
+        "0x005FD7F0",
+        "0x005FD800",
+        "0x005FD810",
+        "0x005FD820",
+        "0x005FD830",
+        "0x005FC2A0",
+        "1,248 bytes",
+        "428",
+        "815559DFC6AC5962FEDE16232B7EBEF3C19364E2F30EB7081A019ED8C49FC9E2",
+        "The next vtable slot in both tables is `0x005FB930`.",
+        "`Serialize005FB450` is still an observational reconstruction name.",
+        "Every outward data transfer calls `0x00542AA0`.",
+        "The method emits eight fixed component transfers before walking either list.",
+        "Signed first-list count at `ConAIComponent +0xF0`",
+        "Length of text at `+0x1F8`, excluding its terminator",
+        "Text bytes at `+0x1F8`, excluding its terminator",
+        "The value at `+0x310` is not transferred by this method.",
+        "component offset `+0x160`",
+        "The loop does not read `+0xF0` to decide whether an item exists.",
+        "a mismatched count does not truncate or extend the item walk",
+        "Every visited list item contributes exactly fifteen transfers.",
+        "Value at `+0x04`",
+        "Getter `0x00553EA0`",
+        "Value at `+0x74`",
+        "Getter `0x005629D0`",
+        "transfers exactly that many text bytes",
+        "It does not transfer the NUL terminator.",
+        "The second traversal has the same fifteen-transfer item order",
+        "It does not treat a zero `+0x174` as an empty-list special case.",
+        "8 + 45 + 1 + 30 = 84",
+        "sets the first-list count to two while linking three items",
+        "sets the second-list count to zero while linking two items",
+        "twenty-five external getter calls",
+        "Direct component field transfers use the original field addresses.",
+        "Getter-result transfers are checked by value and order",
+        "The required red state was reproduced before implementation.",
+        "exactly one unresolved external",
+        "Final linked-image placement and byte equivalence remain pending.",
     ):
         assert token in normalized_analysis, token
 
@@ -1016,6 +1089,40 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "ReadGuardedBytes_00542850(streamDescriptor, &local13c, sizeof(local13c))",
             "The alternate constructor does not bound either serialized text length.",
             "cleanup traversal starts at the sentinel's oldest link at +0x6C",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "conai_component_serialize_005fb450_005fb92f.cpp": (
+            "0x005FB450",
+            "0x005FB92F",
+            "0x005FB926",
+            "0x005FB930",
+            "0x00542AA0",
+            "0x00553EA0",
+            "0x00439380",
+            "0x005812D0",
+            "0x005FD4D0",
+            "0x005629D0",
+            "0x005FD7D0",
+            "0x005FD7E0",
+            "0x005FD7F0",
+            "0x005FD800",
+            "0x005FD810",
+            "0x005FD820",
+            "0x005FD830",
+            "0x005FC2A0",
+            "kSerializationTransferSize = 4",
+            "kTextBufferSize = 0x104",
+            "TransferValue(serializer, &fieldF0);",
+            "TransferValue(serializer, &field174);",
+            "CallConAIObjectGetter00553EA0(item)",
+            "CallConAIObjectGetter00439380(item)",
+            "CallConAIObjectGetter005812D0(item)",
+            "CallConAIObjectGetter005FD4D0(item)",
+            "CallConAIObjectGetter005629D0(item)",
+            "item != &fieldF4 && item != nullptr",
+            "item != &field178 && item != nullptr",
+            "Neither count controls its corresponding loop.",
+            "does not add a new bound",
             "Byte-equivalence verification is still pending.",
         ),
         "conai_object_helpers_005fc0c0_005fc30f_005fd640_005fd84f.cpp": (
@@ -3665,6 +3772,35 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in conai_helpers_test, token
 
+    conai_serialize_test_path = ai_root / "pc_conai_component_serialize_test.cpp"
+    assert conai_serialize_test_path.is_file()
+    conai_serialize_test = conai_serialize_test_path.read_text(encoding="utf-8")
+    for token in (
+        "0x005FB450",
+        "0x005FB92F",
+        "0x00542AA0",
+        "0x00553EA0",
+        "0x00439380",
+        "0x005812D0",
+        "0x005FD4D0",
+        "0x005629D0",
+        "component.fieldF0 = 2",
+        "component.field174 = 0",
+        "component.Serialize005FB450(kSerializer)",
+        '"0x005FB450 returns one"',
+        '"0x005FB450 does not mutate the component"',
+        '"0x005FB450 does not mutate first-list items"',
+        '"0x005FB450 does not mutate second-list items"',
+        '"0x005FB450 emits eight component transfers, one second-list count, and fifteen transfers per item"',
+        '"0x005FB450 emits 84 total transfers for this fixture"',
+        '"0x005FB450 invokes the five external item getters once per list item"',
+        '"0x005FB450 preserves external getter order"',
+        '"0x005FB450 passes the current list item to every external getter"',
+        "serializerCalls.size() == 84",
+        "getterCalls.size() == 25",
+    ):
+        assert token in conai_serialize_test, token
+
     cmake = (PROJECT_ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
     assert re.search(r"^    pc$", cmake, re.MULTILINE) is not None
     assert "add_library(aoe2_pc_promoted STATIC ${PC_PROMOTED_SOURCES})" in cmake
@@ -3693,6 +3829,19 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert (
         "add_test(NAME aoe2_pc_conai_object_helpers_tests COMMAND "
         "aoe2_pc_conai_object_helpers_test)"
+    ) in cmake
+    assert "add_executable(aoe2_pc_conai_component_serialize_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_conai_component_serialize_test)"
+        in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_conai_component_serialize_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_conai_component_serialize_tests COMMAND "
+        "aoe2_pc_conai_component_serialize_test)"
     ) in cmake
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
@@ -3870,7 +4019,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_game_session_performance_test'",
         "'aoe2_pc_ai_object_identity_test'",
         "'aoe2_pc_conai_object_helpers_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests)$",
+        "'aoe2_pc_conai_component_serialize_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

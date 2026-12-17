@@ -70,15 +70,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026, MSVC toolset
-14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,345 build edges. It
-compiled 1,224 production reconstruction translation units and 30 recovered
-and PC-native test translation units. The 30 test units comprise 14 recovered
-native tests and sixteen modern PC-native behavior tests. The main output is
+14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,350 build edges. It
+compiled 1,225 production reconstruction translation units and 31 recovered
+and PC-native test translation units. The 31 test units comprise 14 recovered
+native tests and seventeen modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All fifty-four promoted source units are 32-bit x86 reconstruction slices.
+All fifty-five promoted source units are 32-bit x86 reconstruction slices.
 Thirty-five render-path sources use `thiscall`, including the two global-state
 setters. The AI identity source contributes three thiscall methods, with two
 plain `RET` getters and one `RET 8` setter. The Trade AI component source
@@ -119,9 +119,12 @@ two lists, and inserts each item into a two-way ring using `+0x6C` from older to
 newer and `+0x70` from newer to older. The scalar destructor clears the signed
 counts at `+0xF0` and `+0x174` and resets both inline objects. Direct wrappers at
 `0x004A60B0` and `0x004A6100` clear `+0x314` after each constructor call,
-fixing the ConAI component size at `0x314` bytes. The AI construction source contributes two thiscall
-constructors, with one `RET 8` embedded constructor and one `RET 0x10` outer
-constructor. The AI lifecycle source contributes two deleting destructors
+fixing the ConAI component size at `0x314` bytes. The ConAI serializer source contributes one `RET 4` thiscall method. It
+transfers eight fixed component fields, walks the first list, transfers the
+second count, walks the second list, and returns one. Each linked item contributes
+fifteen transfers, while the raw list counts do not control either traversal. The
+AI construction source contributes two thiscall constructors, with one `RET 8`
+embedded constructor and one `RET 0x10` outer constructor. The AI lifecycle source contributes two deleting destructors
 with `RET 4` and two scalar destructors with plain `RET`. The common-AI history source contributes one `RET 4` thiscall method and
 one cdecl variadic function. The
 new performance source contributes five thiscall methods, with four plain
@@ -199,6 +202,7 @@ remains pending.
 | `0x005F6100` to `0x005F615F` | 96 bytes including the embedded constructor and four trailing NOP bytes | Store the module-type value at `+0x08`, install the embedded vtable, copy `0x3F` name bytes into `+0x0C`, and return the embedded object | `src/pc/ai/ai_object_construction_5f6100_5f6240.cpp` |
 | `0x005F61B0` to `0x005F624F` | 160 bytes including the outer constructor and thirteen trailing NOP bytes | Construct the embedded object, store the owner ID at `+0x4C`, clear selected fields, initialize `+0xE4` through `+0xEC`, install the outer vtable, and copy `"Unknown"` to `+0x50` | `src/pc/ai/ai_object_construction_5f6100_5f6240.cpp` |
 | `0x005FADA0` to `0x005FB44F` | 1712 bytes including both ConAI constructors, deleting destructor, scalar destructor, and symbol-group padding | Supply the retail `"ConAI"` name and module type `0x3EA`, construct two 0x80-byte inline objects, reconstruct the alternate constructor's 39 guarded-read call sites and two serialized list rings, initialize the serialized float and integer fields, reset both lists on scalar destruction, and preserve the `0x314` component extent | `src/pc/ai/conai_component_005fada0_005fb44f.cpp` |
+| `0x005FB450` to `0x005FB92F` | 1,248 bytes including seven trailing NOP bytes | Emit eight fixed component transfers, walk the first list, transfer the second-list count, walk the second list, emit fifteen transfers per item, and return one without mutating the component | `src/pc/ai/conai_component_serialize_005fb450_005fb92f.cpp` |
 | `0x005FC0C0` to `0x005FC30F` and `0x005FD640` to `0x005FD84F` | 1,120 bytes across two separated ranges | Recover the ConAI derived-object list cleanup, base and derived constructors and destructors, field accessors, equality predicate, and deleting-destructor flag semantics | `src/pc/ai/conai_object_helpers_005fc0c0_005fc30f_005fd640_005fd84f.cpp` |
 | `0x005FA470` to `0x005FA5DF` | 368 bytes including two Diplomacy AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Diplomacy AI"` name and module type `0x3EB`, install vtable `0x00649404`, clear `+0xF0`, initialize ten `+0xF4`-series and ten `+0x11C`-series fields, set ten `+0x144`-series bytes, store -1 at `+0x150`, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/diplomacy_ai_component_005fa470_005fa5df.cpp` |
 | `0x005F9FB0` to `0x005FA29F` | 752 bytes including two Emotional AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Emotional AI"` name and module type `0x3EC`, install vtable `0x00649344`, clear `+0xF0`, initialize six `+0xF4`-series fields, copy six retail stance strings into 30-byte regions, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/emotional_ai_component_005f9fb0_005fa29f.cpp` |
@@ -661,11 +665,11 @@ consumes the return value.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,253 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,224 |
+| Selected high-level C++ sources | 1,254 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,225 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 54 |
-| Modern PC-native behavior test units | 16 |
+| Promoted PC-native production source units | 55 |
+| Modern PC-native behavior test units | 17 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |
