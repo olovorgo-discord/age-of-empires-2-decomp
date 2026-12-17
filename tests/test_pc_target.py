@@ -569,6 +569,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             35,
         ),
         (
+            "sub_list_action_setter_005fe2d0_disassembly.txt",
+            0x5FE2D0,
+            0x5FE480,
+            "BFB32043161912E8D71D39C47F748A46B08558B28972A633E51FB4649F9A8FA6",
+            148,
+        ),
+        (
             "diplomacy_ai_component_005fa470_005fa5df_disassembly.txt",
             0x5FA470,
             0x5FA5E0,
@@ -682,14 +689,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,410 build edges" in normalized_analysis
+    assert "executed 1,415 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,237 production reconstruction translation units" in normalized_analysis
+    assert "1,238 production reconstruction translation units" in normalized_analysis
     assert "1,256" in normalized_analysis
-    assert "43 test units comprise" in normalized_analysis
-    assert "All sixty-seven promoted source units" in normalized_analysis
+    assert "44 test units comprise" in normalized_analysis
+    assert "All sixty-eight promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -1166,6 +1173,95 @@ def test_pc_sub_list_move_wait_selector_analysis_documents_evidence() -> None:
         "The original performs a virtual call through vtable slot `+0x5C`",
         "The original does not explicitly set a return value",
         "Final linked-image placement and byte equivalence remain pending.",
+    ):
+        assert token in normalized_analysis, token
+
+
+def test_pc_sub_list_action_setter_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "sub_list_action_setter_005fe2d0.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FE2D0",
+        "0x005FE47F",
+        "0x005FE42F",
+        "0x005FE454",
+        "0x005FE476",
+        "0x005FE479",
+        "0x006499EC",
+        "0x00649A48",
+        "0x005FE280",
+        "0x00627D36",
+        "0x006015E0",
+        "0x00601CF0",
+        "0x005FE457",
+        "0x005FE317",
+        "0x007912A0",
+        "0x424",
+        "0x74",
+        "0x0057EE00",
+        "0x0057EE30",
+        "0x6E",
+        "0x0057B7E0",
+        "0x38",
+        "0x3C",
+        "0x20",
+        "0x24",
+        "0x0C",
+        "0x38 - 0x0C",
+        "0x44",
+        "0x006137B0",
+        "0x30",
+        "0x34",
+        "0x18",
+        "0x005FFCA0",
+        "0x005FD9D0",
+        "0x00649E90",
+        "0x00601C20",
+        "0x005FE1C0",
+        "432 bytes",
+        "148",
+        "BFB32043161912E8D71D39C47F748A46B08558B28972A633E51FB4649F9A8FA6",
+        "C10C0B22D4A02DF643D136E97E4357306BD8D3F2",
+        "RET 4",
+        "RET 0x18",
+        "try level `-1`",
+        "Action `2` selects the Wait path",
+        "Action `4` selects the Search path",
+        "Action `11` selects the Move path",
+        '"Wait"',
+        '"Search"',
+        '"Move"',
+        "The collection is cleared before the new action byte is stored",
+        "world pointer at context `+0x08`, not the context pointer itself",
+        "Raw dword at `+0x20`",
+        "Raw dword at `+0x24`",
+        "Constant `0.3f`",
+        "Master `+0x34` or world `+0x18`",
+        "calls its own vtable slot `+0x5C` recursively with action `2`",
+        "clears the collection a second time",
+        "error C2118: negative subscript",
+        "error C2148: total size of array must not exceed 0x7fffffff bytes",
+        "error C2607: static assertion failed",
+        "0x38 - 0x0C",
+        "error LNK2019: unresolved external symbol",
+        "SubList::SetAction_005FE2D0(unsigned char)",
+        "fatal error LNK1120: 1 unresolved externals",
+        "100% tests passed, 0 tests failed out of 29",
+        "corrected the `0x0057EE00` source from the context pointer to the world pointer",
+        "renamed from `Prepend` to `Add`",
+        "constructor-returns-null case",
+        "Allocation requests exactly `0x44` bytes",
+        "Collection add precedes the write of one to the new object's `+0x3C`",
+        "clear the collection a second time",
+        "invoke context slot `+0x40`",
+        "Exception unwinding is not modeled",
+        "Final linked-image placement and byte equivalence remain pending",
+        "The next contiguous method begins at `0x005FE480`",
     ):
         assert token in normalized_analysis, token
 
@@ -3311,6 +3407,35 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "m_field3C = value;",
             "Byte-equivalence verification is still pending.",
         ),
+        "sub_list_action_setter_005fe2d0.cpp": (
+            "0x005FE2D0",
+            "0x005FE47F",
+            "Action 2 is Wait",
+            "Actions 4 and 11 are Search and Move",
+            "0x006015E0",
+            "context +0x04",
+            "world +0x18",
+            "global +0x424",
+            "owner +0x74",
+            "0x0057EE00",
+            "0x0057B7E0",
+            "0x44",
+            "0x005FFCA0",
+            "master +0x34",
+            "world +0x18",
+            "RET 0x18",
+            "0x00649E90",
+            "0x00601C20",
+            "0x005FE1C0",
+            "0.3f",
+            "+0x20",
+            "+0x24",
+            "+0x28",
+            "+0x38",
+            "+0x40",
+            "vtable slot +0x5C",
+            "Byte-equivalence verification is still pending.",
+        ),
         "sub_list_move_wait_selector_005fe280.cpp": (
             "0x005FE280",
             "0x005FE2CF",
@@ -3810,6 +3935,7 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "offsetof(TechnologyTreeStateObject, fieldB44) == 0xB44)",
         "offsetof(TechnologyTreeStateObject, fieldB48) == 0xB48)",
         "offsetof(TechnologyTreeStateObject, catalog12AC) == 0x12AC)",
+        "offsetof(TechnologyTreeStateObject, lookupOwner424) == 0x424)",
         "offsetof(TechnologyTreeStateObject, mode1E0) == 0x1E0)",
         "FindEntry(",
         "IsState4()",
@@ -5366,6 +5492,61 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in sub_list_move_wait_test, token
 
+    sub_list_action_setter_test_path = core_root / "pc_sub_list_action_setter_005fe2d0_test.cpp"
+    assert sub_list_action_setter_test_path.is_file()
+    sub_list_action_setter_test = sub_list_action_setter_test_path.read_text(encoding="utf-8")
+    for token in (
+        "// Native behavior coverage for the action setter at 0x005FE2D0.",
+        "enum class EventKind : std::uint8_t",
+        "ClearCollection",
+        "ContextSlot40",
+        "CoordinateLookup",
+        "CoordinateTransform",
+        "Allocate",
+        "Construct",
+        "Add",
+        "SetActionFallback",
+        "struct ClearEvent",
+        "struct ContextEvent",
+        "struct LookupEvent",
+        "struct TransformEvent",
+        "struct AllocateEvent",
+        "struct ConstructEvent",
+        "struct AddEvent",
+        "struct SetActionFallbackEvent",
+        "constexpr std::uint32_t kActionObjectSize = 0x44;",
+        "constexpr float kConstructorField40 = 0.3f;",
+        "bool constructorReturnsNull = false;",
+        "void CallSubListCollectionClear_006015E0(ListItem *list)",
+        "void CallSubListContextObjectSlot40(void *object, void *argument)",
+        "void *CallSubListCoordinateLookup_0057EE00(void *lookupContext, void *source)",
+        "bool CallSubListCoordinateTransform_0057B7E0(void *lookup, void *field38, void *field3C, std::uint32_t x,",
+        "void *CallSubListActionConstructor_005FFCA0(void *memory, void *context, std::uint32_t field20, std::uint32_t field24,",
+        "void CallSubListCollectionAdd_00601C20(ListItem *list, void *item)",
+        "void CallSubListSetAction_005FE2D0(SubList *self, std::int32_t action)",
+        "self->SetAction_005FE2D0(static_cast<std::uint8_t>(action));",
+        "offsetof(PCSubListLookupOwner, lookupContextAt74) == 0x74",
+        "offsetof(PCSubListStreamContext, field38) == 0x38",
+        "offsetof(PCSubListStreamContext, field3C) == 0x3C",
+        "offsetof(PCSubListWorld, field18) == 0x18",
+        "offsetof(PCSubListWorld, entityGroupsAtFC) == 0xFC",
+        "offsetof(TechnologyTreeStateObject, lookupOwner424) == 0x424",
+        "TechnologyTreeStatePointer_007912A0 = &globalState;",
+        "object.SetAction_005FE2D0(7);",
+        "object.SetAction_005FE2D0(2);",
+        "object.SetAction_005FE2D0(4);",
+        "object.SetAction_005FE2D0(11);",
+        "lookupEvents[0].source == &world",
+        "allocation failure recursively sets Wait, which stores action 2 at +0x0C",
+        "constructorReturnsNull = true;",
+        "a null constructor result recursively stores Wait at +0x0C",
+        "Search follows global +0x424, owner +0x74, and passes world +0x08 to 0x0057EE00",
+        "the recursive Wait call clears the collection again while action 11 is still stored",
+        "the recursive Wait call clears again while action 4 is still stored",
+        "PASS: SubList action setter at 0x005FE2D0 through 0x005FE47F",
+    ):
+        assert token in sub_list_action_setter_test, token
+
     sub_list_header_path = PROJECT_ROOT / "include" / "sub_list.h"
     assert sub_list_header_path.is_file()
     sub_list_header = sub_list_header_path.read_text(encoding="utf-8")
@@ -5424,11 +5605,21 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "float GetField28Float_005FE1B0();",
         "void SetField3C_005FE1C0(std::uint8_t value);",
         "void SelectMoveOrWait_005FE280(std::uint8_t argument);",
+        "void SetAction_005FE2D0(std::uint8_t action);",
         "void *ResolveField18Target_005FE1D0();",
         "void *ResolveField1CTarget_005FE1F0();",
         "SubList *ConstructDerivedSubList_005FE210(void *argument04, void *argument08);",
         "SubList *ConstructDerivedParameterSubList_005FE240(void *argument04, std::uint32_t argument008, std::uint32_t argument00C,",
         " std::uint32_t argument010, std::uint32_t argument014);",
+        "void CallSubListSetAction_005FE2D0(SubList *self, std::int32_t action);",
+        "void CallSubListCollectionClear_006015E0(ListItem *list);",
+        "void CallSubListContextObjectSlot40(void *object, void *argument);",
+        "void *CallSubListCoordinateLookup_0057EE00(void *lookupContext, void *source);",
+        "bool CallSubListCoordinateTransform_0057B7E0(void *lookup, void *field38, void *field3C, std::uint32_t x,",
+        "void *CallSubListActionConstructor_005FFCA0(void *memory, void *context, std::uint32_t field20, std::uint32_t field24,",
+        "void CallSubListCollectionAdd_00601C20(ListItem *list, void *item);",
+        "void SetAction_005FE2D0(std::uint8_t action);",
+        "struct PCSubListLookupOwner",
         "void CallSubListConstruct005FD970(SubList *self, void *argument04, void *argument08, std::uint32_t argument00C);",
         "void CallSubListConstruct005FD9D0(SubList *self, void *argument04, std::uint32_t argument008);",
     ):
@@ -5685,6 +5876,17 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "aoe2_pc_sub_list_move_wait_selector_test)"
         in cmake
     )
+    assert "add_executable(aoe2_pc_sub_list_action_setter_test" in cmake
+    assert "configure_reconstruction_target(aoe2_pc_sub_list_action_setter_test)" in cmake
+    assert (
+        "target_link_libraries(aoe2_pc_sub_list_action_setter_test PRIVATE aoe2_pc_promoted)"
+        in cmake
+    )
+    assert (
+        "add_test(NAME aoe2_pc_sub_list_action_setter_tests COMMAND "
+        "aoe2_pc_sub_list_action_setter_test)"
+        in cmake
+    )
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
     assert "add_test(NAME aoe2_pc_render_tests COMMAND aoe2_pc_render_test)" in cmake
@@ -5874,7 +6076,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_sub_list_action_name_accessors_test'",
         "'aoe2_pc_sub_list_target_resolvers_constructors_test'",
         "'aoe2_pc_sub_list_move_wait_selector_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests|aoe2_pc_sub_list_collection_tests|aoe2_pc_sub_list_targets_tests|aoe2_pc_sub_list_master_notification_tests|aoe2_pc_sub_list_action_name_accessors_tests|aoe2_pc_sub_list_target_resolvers_constructors_tests|aoe2_pc_sub_list_move_wait_selector_tests)$",
+        "'aoe2_pc_sub_list_action_setter_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests|aoe2_pc_sub_list_collection_tests|aoe2_pc_sub_list_targets_tests|aoe2_pc_sub_list_master_notification_tests|aoe2_pc_sub_list_action_name_accessors_tests|aoe2_pc_sub_list_target_resolvers_constructors_tests|aoe2_pc_sub_list_move_wait_selector_tests|aoe2_pc_sub_list_action_setter_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

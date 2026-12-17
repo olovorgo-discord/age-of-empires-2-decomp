@@ -44,10 +44,20 @@ struct PCSubListStreamContext {
     void *field04;
     void *worldAt08;
     void *entitySourceAt0C;
+    unsigned char padding0C[0x38 - 0x0C];
+    void *field38;
+    void *field3C;
+};
+
+struct PCSubListLookupOwner {
+    unsigned char padding00[0x74];
+    void *lookupContextAt74;
 };
 
 struct PCSubListWorld {
-    unsigned char field00[0xFC];
+    unsigned char field00[0x18];
+    void *field18;
+    unsigned char padding1C[0xFC - 0x1C];
     void *entityGroupsAtFC;
 };
 
@@ -339,6 +349,7 @@ public:
     float GetField28Float_005FE1B0();
     void SetField3C_005FE1C0(std::uint8_t value);
     void SelectMoveOrWait_005FE280(std::uint8_t argument);
+    void SetAction_005FE2D0(std::uint8_t action);
     void *ResolveField18Target_005FE1D0();
     void *ResolveField1CTarget_005FE1F0();
     SubList *ConstructDerivedSubList_005FE210(void *argument04, void *argument08);
@@ -371,6 +382,14 @@ extern "C" {
     void CallSubListCollectionEventMethod1C_005FDF90(void *list, void *world, void *currentMaster, void *masterRecord);
     void CallPlayerNotificationMethod4C_005FDF90(void *player, std::int32_t notification);
     void CallSubListSetAction_005FE2D0(SubList *self, std::int32_t action);
+    void CallSubListCollectionClear_006015E0(ListItem *list);
+    void CallSubListContextObjectSlot40(void *object, void *argument);
+    void *CallSubListCoordinateLookup_0057EE00(void *lookupContext, void *source);
+    bool CallSubListCoordinateTransform_0057B7E0(void *lookup, void *field38, void *field3C, std::uint32_t x,
+                                                 std::uint32_t y, float *xOut, float *yOut);
+    void *CallSubListActionConstructor_005FFCA0(void *memory, void *context, std::uint32_t field20, std::uint32_t field24,
+                                                std::uint32_t field28, float field40, void *field38);
+    void CallSubListCollectionAdd_00601C20(ListItem *list, void *item);
     void CallSubListConstruct005FD970(SubList *self, void *argument04, void *argument08, std::uint32_t argument00C);
     void CallSubListConstruct005FD9D0(SubList *self, void *argument04, std::uint32_t argument008);
     int func_0013B8A0(SubList *self, void *stream, void *player);

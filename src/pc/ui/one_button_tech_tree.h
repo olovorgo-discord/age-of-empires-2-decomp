@@ -68,14 +68,16 @@ static_assert(offsetof(TechnologyTreeQueryObject, state1E3C) == 0x1E3C);
 static_assert(sizeof(TechnologyTreeQueryObject) == 0x1E40);
 
 // State object at 0x007912A0. Field names remain positional; the important
-// consumers are 0x005B1960, 0x005E7380, and 0x005E7450.
+// consumers are 0x005B1960, 0x005E7380, 0x005E7450, and 0x005FE2D0.
 struct TechnologyTreeStateObject {
     void *vtablePointer;
     std::uint8_t padding004[0x1B8 - 0x004];
     TechnologyTreeQueryObject *query1B8;
     std::uint8_t padding1BC[0x1E0 - 0x1BC];
     std::uint32_t mode1E0;
-    std::uint8_t padding1E4[0x9B1 - 0x1E4];
+    std::uint8_t padding1E4[0x424 - 0x1E4];
+    void *lookupOwner424;
+    std::uint8_t padding428[0x9B1 - 0x428];
     std::uint8_t field9B1;
     std::uint8_t field9B2;
     std::uint8_t padding9B3[0xB44 - 0x9B3];
@@ -98,9 +100,10 @@ static_assert(offsetof(TechnologyTreeStateObject, field9B1) == 0x9B1);
 static_assert(offsetof(TechnologyTreeStateObject, field9B2) == 0x9B2);
 static_assert(offsetof(TechnologyTreeStateObject, fieldB44) == 0xB44);
 static_assert(offsetof(TechnologyTreeStateObject, fieldB48) == 0xB48);
+static_assert(offsetof(TechnologyTreeStateObject, lookupOwner424) == 0x424);
 static_assert(offsetof(TechnologyTreeStateObject, catalog12AC) == 0x12AC);
 static_assert(offsetof(TechnologyTreeStateObject, mode1E0) == 0x1E0);
-static_assert(sizeof(TechnologyTreeStateObject) >= 0x1E4);
+static_assert(sizeof(TechnologyTreeStateObject) >= 0x428);
 
 // Partial owner layout recovered from 0x005AF0C0 and 0x005B1960. The screen
 // object pointer is at +0x80C. The full owner layout is larger and remains

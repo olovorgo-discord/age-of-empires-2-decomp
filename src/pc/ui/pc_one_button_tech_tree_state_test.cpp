@@ -499,6 +499,7 @@ int main() {
     static_assert(offsetof(TechnologyTreeStateObject, fieldB44) == 0xB44);
     static_assert(offsetof(TechnologyTreeStateObject, fieldB48) == 0xB48);
     static_assert(offsetof(TechnologyTreeStateObject, catalog12AC) == 0x12AC);
+    static_assert(offsetof(TechnologyTreeStateObject, lookupOwner424) == 0x424);
     static_assert(offsetof(TechnologyTreeStateObject, mode1E0) == 0x1E0);
 
     events.clear();
