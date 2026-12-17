@@ -80,14 +80,17 @@ that identifier, copies a `0x3F`-byte bounded owner name into the `+0x50`
 buffer, and falls back to the retail `"Unknown"` string for a null name. The
 second getter returns the positional field at `+0x98`.
 
-The ConAI base component is at `0x005FADA0`, `0x005FAEA0`, and
-`0x005FB3D0`. Its constructor supplies the retail `"ConAI"` name and module
-type `0x3EA`, clears the two signed list counts at `+0xF0` and `+0x174`,
-constructs two inline 0x80-byte objects at `+0xF4` and `+0x178` through
-`0x005FC160`, installs vtable `0x006494C4`, restores both objects’ `+0x6C` and
-`+0x70` fields to point back to themselves, stores `-1.0f` at `+0x2FC`,
-`+0x300`, and `+0x304`, stores -1 at `+0x308` and `+0x30C`, stores zero at
-`+0x310`, and writes one terminator to `+0x1F8`. The scalar destructor resets
+The ConAI base component is at `0x005FADA0`, `0x005FAEA0`, `0x005FAEC0`, and
+`0x005FB3D0`. Both constructors supply the retail `"ConAI"` name and module
+type `0x3EA`, clear the two signed list counts at `+0xF0` and `+0x174`,
+construct two inline 0x80-byte objects at `+0xF4` and `+0x178` through
+`0x005FC160`, install vtable `0x006494C4`, restore both objects' `+0x6C` and
+`+0x70` fields to point back to themselves, store `-1.0f` at `+0x2FC`,
+`+0x300`, and `+0x304`, store -1 at `+0x308` and `+0x30C`, store zero at
+`+0x310`, and use `+0x1F8` as text storage. The alternate constructor consumes
+39 static guarded-read call sites, deserializes one text field and two item
+lists, and inserts each item into a two-way ring: `+0x6C` points from older to
+newer, while `+0x70` points from newer to older. The scalar destructor resets
 both inline objects and clears both counts through `0x005FC0C0` and
 `0x005FC110`. The direct wrappers `0x004A60B0` and `0x004A6100` clear the
 first outer field at `+0x314`, proving the component size is `0x314` bytes.

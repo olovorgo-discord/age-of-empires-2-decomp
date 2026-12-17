@@ -36,6 +36,7 @@ struct ConAIComponent : AIObjectIdentity {
     std::uint32_t field310;
 
     ConAIComponent *Construct005FADA0(std::uint32_t ownerId, std::uint32_t argument008);
+    ConAIComponent *Construct005FAEC0(std::uint32_t ownerId, std::uint32_t streamDescriptor);
     ConAIComponent *DeletingDestroy005FAEA0(std::uint32_t deletingFlags);
     void ScalarDestroy005FB3D0();
 };
@@ -61,6 +62,17 @@ extern "C" {
 void ConstructConAIObject_005FC160(aoe2::pc::ConAIObject *object);
 void DestroyFirstConAIList_005FC0C0(aoe2::pc::ConAIComponent *object);
 void DestroySecondConAIList_005FC110(aoe2::pc::ConAIComponent *object);
+aoe2::pc::ConAIObject *ConstructSerializedConAIObject_005FC1B0(aoe2::pc::ConAIObject *object, std::uint32_t value1, std::uint32_t value2,
+                                                               std::uint32_t value3, std::uint32_t value4, std::uint32_t value5, std::uint32_t value6,
+                                                               std::uint32_t value7, const char *text);
+void SetConAIObjectField74_005FC2B0(aoe2::pc::ConAIObject *object, std::uint32_t value);
+void SetConAIObjectField78_005FC2C0(aoe2::pc::ConAIObject *object, std::uint32_t value);
+void SetConAIObjectField7C_005FC300(aoe2::pc::ConAIObject *object, std::uint32_t value);
+void CallConAIObjectMethod_004392D0(aoe2::pc::ConAIObject *object, std::uint32_t value);
+void CallConAIObjectMethod_005CA680(aoe2::pc::ConAIObject *object, std::uint32_t value);
+void CallConAIObjectMethod_005FD870(aoe2::pc::ConAIObject *object, std::uint32_t value);
+void *AllocateMemory_006137B0(std::uint32_t size);
+void ReadGuardedBytes_00542850(std::uint32_t streamDescriptor, void *destination, std::uint32_t count);
 
 } // extern "C"
 

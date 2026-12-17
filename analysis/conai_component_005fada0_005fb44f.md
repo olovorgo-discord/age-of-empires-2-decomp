@@ -7,11 +7,13 @@ The readable local 1.0c image has the following identity.
 - File `orig/AGE2_X1_1_0C_EN/age2_x1.unwrapped.exe`
 - SHA-256 `DC237D160E4F556B2202C483CA88ED598A2121599848FA8AB59A624B674C05E`
 
-This slice promotes the first ConAI component constructor, the deleting
-destructor, and the scalar destructor. The component is a reconstruction view of
-the identity-bearing ConAI base subobject. It models the observed layout through
-`+0x310` and has size `0x314`. The larger alternate constructor at
-`0x005FAEC0` is not reconstructed in this component slice.
+This slice promotes both ConAI component constructors, the deleting destructor,
+and the scalar destructor. The component is a reconstruction view of the
+identity-bearing ConAI base subobject. It models the observed layout through
+`+0x310` and has size `0x314`. The alternate constructor reconstructs its 39
+guarded-read call sites and both serialized list-insertion loops at the
+component level, while the deeper callables it invokes remain external
+dependencies.
 
 | Address range | Meaning |
 |---|---|
@@ -50,13 +52,13 @@ components. Beyond that base, the observed ConAI layout is:
 | `+0xF4` | `0x80` | `ConAIObject fieldF4` | First inline object; constructed by `0x005FC160` |
 | `+0x174` | 4 | `std::int32_t field174` | Signed count associated with the second list cleanup routine |
 | `+0x178` | `0x80` | `ConAIObject field178` | Second inline object; constructed by `0x005FC160` |
-| `+0x1F8` | `0x104` | `char field1F8[0x104]` | Byte region; constructor writes only its first byte |
+| `+0x1F8` | `0x104` | `char field1F8[0x104]` | First constructor writes only its first byte; alternate constructor reads a serialized length and byte string and appends a terminator |
 | `+0x2FC` | 4 | `float field2FC` | Initialized to `-1.0f` |
 | `+0x300` | 4 | `float field300` | Initialized to `-1.0f` |
 | `+0x304` | 4 | `float field304` | Initialized to `-1.0f` |
-| `+0x308` | 4 | `std::uint32_t field308` | Initialized to `0xFFFFFFFF` |
-| `+0x30C` | 4 | `std::uint32_t field30C` | Initialized to `0xFFFFFFFF` |
-| `+0x310` | 4 | `std::uint32_t field310` | Initialized to zero |
+| `+0x308` | 4 | `std::uint32_t field308` | Initialized to `0xFFFFFFFF`; alternate constructor reads this field |
+| `+0x30C` | 4 | `std::uint32_t field30C` | Initialized to `0xFFFFFFFF`; alternate constructor reads this field |
+| `+0x310` | 4 | `std::uint32_t field310` | Initialized to zero and not read by the alternate constructor |
 
 The `ConAIObject` subobject is `0x80` bytes:
 
@@ -64,17 +66,21 @@ The `ConAIObject` subobject is `0x80` bytes:
 |---|---:|---|---|
 | `+0x00` | 4 | `void *vtablePointer` | Installed by `0x005FC160` as `0x006495A0` |
 | `+0x04` to `+0x6B` | `0x68` | Reserved bytes | Not reconstructed in this component slice |
-| `+0x6C` | 4 | `void *field6C` | Used as the forward link by the first cleanup routine |
-| `+0x70` | 4 | `void *field70` | Used together with `+0x6C`; interpreted conservatively as a reverse link |
+| `+0x6C` | 4 | `void *field6C` | Older-to-newer link used by both cleanup routines |
+| `+0x70` | 4 | `void *field70` | Newest-to-older link used with `+0x6C` |
 | `+0x74` | 4 | `void *field74` | Cleared by `0x005FC160`; higher meaning unknown |
 | `+0x78` | 4 | `void *field78` | Cleared by `0x005FC160`; higher meaning unknown |
 | `+0x7C` | 4 | `void *field7C` | Cleared by `0x005FC160`; higher meaning unknown |
 
-The use of `+0x6C` and `+0x70` as a linked-list pair is supported by
-`0x005FC0C0` and `0x005FC110`. The constructor restores those two fields on both
-inline objects so each object points back to itself. The cleanup helpers also reset
-those two fields to the owning object's address and clear the associated count.
-The earlier fields at `+0x04` through `+0x6B` remain unreconstructed.
+The use and direction of `+0x6C` and `+0x70` are supported by `0x005FAEC0`,
+`0x005FC0C0`, and `0x005FC110`. The constructors restore those two fields on both
+inline objects so each object points back to itself. During insertion, each new
+item stores the relevant sentinel at `+0x6C` and the previous newest item at
+`+0x70`; the previous item stores the new item at `+0x6C`, and the sentinel
+stores the new item at `+0x70`. The sentinel's `+0x6C` retains the oldest item.
+Cleanup starts at the sentinel's `+0x6C`, follows each item's `+0x6C`
+from older to newer, and ends at the sentinel. The earlier fields at `+0x04` through `+0x6B` remain
+unreconstructed.
 
 ## Constructor `0x005FADA0`
 
@@ -129,6 +135,96 @@ by this component is to install vtable `0x006495A0` and clear the fields at
 `+0x6C`, `+0x70`, `+0x74`, `+0x78`, and `+0x7C`. The component constructor then
 restores `+0x6C` and `+0x70` on both inline objects. This yields two
 self-referential list sentinels.
+
+## Alternate constructor `0x005FAEC0`
+
+This is a 32-bit x86 `thiscall` constructor with two four-byte stack arguments.
+Its `RET 8` is at `0x005FB3C0`. The first argument becomes the shared identity
+object's owner identifier. The second argument is the stream descriptor passed to
+guarded-read helper `0x00542850`.
+
+The alternate constructor performs the same identity and inline-object
+construction as `0x005FADA0`, then serializes the component fields. Its 39
+guarded-read call sites divide as follows:
+
+| Group | Static call sites |
+|---|---:|
+| Fixed prologue reads | 8 |
+| Each first-list item | 15 |
+| Second-list count | 1 |
+| Each second-list item | 15 |
+
+The fixed prologue reads are:
+
+1. Signed first-list count at `+0xF0`.
+2. Unsigned text length for `+0x1F8`.
+3. That many bytes into `+0x1F8`.
+4. Float at `+0x2FC`.
+5. Float at `+0x300`.
+6. Float at `+0x304`.
+7. Integer at `+0x308`.
+8. Integer at `+0x30C`.
+
+`+0x310` is initialized to zero before serialization and is not read.
+
+When the signed count at `+0xF0` is greater than zero, the first-list loop reads
+15 values per item:
+
+1. Unsigned text length.
+2. That many bytes into a `0x100`-byte stack buffer.
+3. Through 15. Thirteen four-byte values.
+
+The loop allocates one `0x80`-byte object through `0x006137B0`, constructs it
+through `0x005FC1B0`, and invokes six one-argument methods. Using the stack-local
+names from the disassembly, `0x005FC1B0` receives
+`local150, local134, local124, local13c, local120, local144, local12c, local110`.
+The subsequent calls receive:
+
+| Call | Argument |
+|---|---|
+| `0x005FC2B0` | `local14c` |
+| `0x005FC2C0` | `local148` |
+| `0x005FC300` | `local140` |
+| `0x004392D0` | `local138` |
+| `0x005CA680` | `local130` |
+| `0x005FD870` | `local128` |
+
+The second-list count at `+0x174` is read after the first loop. When it is
+greater than zero, its item loop also performs 15 guarded-read call sites per
+item: one text length, one variable-length text read, and thirteen four-byte
+reads. Its `0x005FC1B0` argument order is
+`local150, local14c, local148, local140, local138, local130, local128, local110`.
+The method calls receive:
+
+| Call | Argument |
+|---|---|
+| `0x005FC2B0` | `local134` |
+| `0x005FC2C0` | `local124` |
+| `0x005FC300` | `local13c` |
+| `0x004392D0` | `local120` |
+| `0x005CA680` | `local144` |
+| `0x005FD870` | `local12c` |
+
+Neither item loop bounds the serialized text length before appending its explicit
+terminator. The retail code therefore writes beyond the `0x100`-byte stack buffer
+when a serialized length is greater than or equal to `0x100`. The reconstruction
+preserves this unchecked behavior.
+
+The direct calls inside `0x005FAEC0` are:
+
+| Target | Static call sites |
+|---|---:|
+| `0x005F61B0` | 1 |
+| `0x005FC160` | 2 |
+| `0x00542850` | 39 |
+| `0x006137B0` | 2 |
+| `0x005FC1B0` | 2 |
+| `0x005FC2B0` | 2 |
+| `0x005FC2C0` | 2 |
+| `0x005FC300` | 2 |
+| `0x004392D0` | 2 |
+| `0x005CA680` | 2 |
+| `0x005FD870` | 2 |
 
 ## Deleting destructor `0x005FAEA0`
 
@@ -237,8 +333,23 @@ The native test checks:
 - Flags-zero and flags-one deleting-destructor behavior.
 - Close-before-free ordering.
 - The observed `0x314`-byte component size and field layout.
+- The alternate constructor's two-argument owner-ID and stream-descriptor
+  convention.
+- Its fixed reads at `+0xF0`, `+0x1F8`, `+0x2FC`, `+0x300`, `+0x304`, `+0x308`,
+  and `+0x30C`, while preserving the constructed zero at `+0x310`.
+- A two-item first list and one-item second list, exercising 54 dynamic guarded
+  reads and all 39 static guarded-read call sites.
+- The exact seven-value order passed to `0x005FC1B0` for all three items.
+- The arguments passed to `0x005FC2B0`, `0x005FC2C0`, `0x005FC300`,
+  `0x004392D0`, `0x005CA680`, and `0x005FD870`.
+- The two-ring orientation: each sentinel's `+0x6C` points to its oldest item,
+  its `+0x70` points to its newest item, each item's `+0x6C` points toward the
+  newer item, and each item's `+0x70` points toward the older item.
 
-An incremental MSVC x86 build configured 53 promoted PC-native source units,
+An MSVC x86 AddressSanitizer run of the expanded AI native test detected the
+unchecked stack-buffer write during development and passed with no sanitizer
+finding after the omitted `local13c` reads were restored and the stream fixture
+was corrected. An incremental MSVC x86 build configured 53 promoted PC-native source units,
 1,223 production reconstruction translation units, and 29 recovered and
 PC-native test translation units. All 14 registered PC-native CTest executables
 and both retail-data checks passed.
@@ -250,15 +361,14 @@ and both retail-data checks passed.
   image has no usable MSVC RTTI or exported C++ symbol for these types.
 - The strongest structural evidence says `+0xF0` and `+0x174` are signed counts,
   but their exact gameplay meanings remain unknown.
-- The fields at `+0x6C` and `+0x70` are used as linked-list connections, but
-  the reversed order of those two links is not proven from this slice alone.
+- The fields at `+0x6C` and `+0x70` are linked-list connections with a proven
+  relative order, but their higher-level semantic names remain unknown.
 - The fields at `+0x74`, `+0x78`, and `+0x7C` are only observed to be cleared.
 - The fields at `+0x04` through `+0x6B` in each inline object remain
   unreconstructed.
-- The larger alternate constructor at 0x005FAEC0 is not reconstructed in this
-  component slice.
-- The internal behavior of `0x005FC160`, `0x005FC0C0`, `0x005FC110`, and the
-  earlier linked-element cleanup remains unreconstructed.
+- The alternate constructor is reconstructed at component level, but the
+  internal behavior of `0x005FC160`, `0x005FC1B0`, `0x005FC0C0`, `0x005FC110`,
+  and the earlier linked-element cleanup remains unreconstructed.
 - The outer wrappers `0x004A60B0` and `0x004A6100`, their field at `+0x314`,
   and their outer vtable `0x00639E84` remain outside this component slice.
 - Final linked-image placement and byte equivalence remain pending.

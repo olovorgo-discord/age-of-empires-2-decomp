@@ -106,15 +106,18 @@ tail-transfers to the identity scalar destructor. Its first constructor fills
 ten `+0xF4`-series and ten `+0x11C`-series fields with `0x31`, sets ten
 `+0x144`-series bytes to one, and stores -1 at `+0x150`. Its alternate
 constructor consumes ten rounds of 4-byte, 4-byte, and 1-byte guarded reads from
-one descriptor. The ConAI component source contributes one `RET 8`
-constructor, one `RET 4` deleting destructor, and one scalar destructor that
+one descriptor. The ConAI component source contributes two `RET 8`
+constructors, one `RET 4` deleting destructor, and one scalar destructor that
 resets two inline lists and tail-transfers to the identity scalar destructor.
-The constructor supplies the retail `"ConAI"` name and module type `0x3EA`,
-constructs two 0x80-byte inline objects through `0x005FC160`, restores both
-objects' `+0x6C` and `+0x70` fields to themselves, initializes three float
-fields to `-1.0f`, stores -1 at two fields, stores zero at `+0x310`, and writes
-one terminator to `+0x1F8`. The scalar destructor clears the signed counts at
-`+0xF0` and `+0x174` and resets both inline objects. Direct wrappers at
+Both constructors supply the retail `"ConAI"` name and module type `0x3EA`,
+construct two 0x80-byte inline objects through `0x005FC160`, restore both
+objects' `+0x6C` and `+0x70` fields to themselves, initialize three float fields
+to `-1.0f`, store -1 at `+0x308` and `+0x30C`, store zero at `+0x310`, and use
+`+0x1F8` as text storage. The alternate constructor consumes its second argument
+as the stream descriptor, executes 39 static guarded-read call sites, deserializes
+two lists, and inserts each item into a two-way ring using `+0x6C` from older to
+newer and `+0x70` from newer to older. The scalar destructor clears the signed
+counts at `+0xF0` and `+0x174` and resets both inline objects. Direct wrappers at
 `0x004A60B0` and `0x004A6100` clear `+0x314` after each constructor call,
 fixing the ConAI component size at `0x314` bytes. The AI construction source contributes two thiscall
 constructors, with one `RET 8` embedded constructor and one `RET 0x10` outer
@@ -195,7 +198,7 @@ remains pending.
 | `0x00576B70` to `0x00576B7C` | 16 bytes including three trailing NOP bytes through `0x00576B80` | Store one argument in the positional global-state field at `+0x148` | `src/pc/render/global_state_setter_576b70.cpp` |
 | `0x005F6100` to `0x005F615F` | 96 bytes including the embedded constructor and four trailing NOP bytes | Store the module-type value at `+0x08`, install the embedded vtable, copy `0x3F` name bytes into `+0x0C`, and return the embedded object | `src/pc/ai/ai_object_construction_5f6100_5f6240.cpp` |
 | `0x005F61B0` to `0x005F624F` | 160 bytes including the outer constructor and thirteen trailing NOP bytes | Construct the embedded object, store the owner ID at `+0x4C`, clear selected fields, initialize `+0xE4` through `+0xEC`, install the outer vtable, and copy `"Unknown"` to `+0x50` | `src/pc/ai/ai_object_construction_5f6100_5f6240.cpp` |
-| `0x005FADA0` to `0x005FB44F` | 1712 bytes including the ConAI constructor, deleting destructor, alternate constructor, scalar destructor, and symbol-group padding | Supply the retail `"ConAI"` name and module type `0x3EA`, construct two 0x80-byte inline objects, clear signed list counts, restore the list link fields, initialize the float and integer fields, write one terminator to `+0x1F8`, reset both lists on scalar destruction, and preserve the `0x314` component extent | `src/pc/ai/conai_component_005fada0_005fb44f.cpp` |
+| `0x005FADA0` to `0x005FB44F` | 1712 bytes including both ConAI constructors, deleting destructor, scalar destructor, and symbol-group padding | Supply the retail `"ConAI"` name and module type `0x3EA`, construct two 0x80-byte inline objects, reconstruct the alternate constructor's 39 guarded-read call sites and two serialized list rings, initialize the serialized float and integer fields, reset both lists on scalar destruction, and preserve the `0x314` component extent | `src/pc/ai/conai_component_005fada0_005fb44f.cpp` |
 | `0x005FA470` to `0x005FA5DF` | 368 bytes including two Diplomacy AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Diplomacy AI"` name and module type `0x3EB`, install vtable `0x00649404`, clear `+0xF0`, initialize ten `+0xF4`-series and ten `+0x11C`-series fields, set ten `+0x144`-series bytes, store -1 at `+0x150`, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/diplomacy_ai_component_005fa470_005fa5df.cpp` |
 | `0x005F9FB0` to `0x005FA29F` | 752 bytes including two Emotional AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Emotional AI"` name and module type `0x3EC`, install vtable `0x00649344`, clear `+0xF0`, initialize six `+0xF4`-series fields, copy six retail stance strings into 30-byte regions, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/emotional_ai_component_005f9fb0_005fa29f.cpp` |
 | `0x0048A030` to `0x0048A11F` | 240 bytes including two Resource AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Resource AI"` and `"ResAI"` names and module type `0x3EF`, install vtable `0x0063996C`, store constructor argument two at `+0xF4`, move four alternate-constructor source bytes through `0x00542850`, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/resource_ai_component_0048a030_0048a11f.cpp` |
@@ -622,9 +625,11 @@ and InfAI component constructors and their destructor sets, including the retail
 module types `0x3EC`, `0x3EF`, `0x3F2`, `0x3F1`, `0x3F0`, and `0x3ED`, the
 first-argument-to-owner-ID transfers, Resource's six-word first-constructor
 convention and argument-two-to-`+0xF4` transfer, its alternate guarded-helper
-call, ConAI's two 0x80-byte inline objects, two signed list counts, reset list
-links, three float fields, three integer fields, and the caller-established
-`0x314` component size, Diplomacy's ten `+0xF4`-series fields, ten `+0x11C`-series fields, ten
+call, ConAI's two 0x80-byte inline objects, two signed list counts, 54 dynamic
+guarded reads for two first-list items and one second-list item, serialized
+seven-value item construction, setter and method call arguments, proven two-way
+ring orientation, three float fields, two serialized integer fields, and the
+caller-established `0x314` component size, Diplomacy's ten `+0xF4`-series fields, ten `+0x11C`-series fields, ten
 `+0x144`-series bytes, thirty unchanged-descriptor helper calls, and preserved
 `+0x14E` and `+0x150`, Emotional's six `+0xF4`-series fields, six unchanged-source helper calls,
 six retail stance strings, and cleared `+0xF0`, Trade's two constructor

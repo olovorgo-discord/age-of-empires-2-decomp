@@ -88,6 +88,17 @@ constexpr std::uint32_t kTradeAIUnusedArgument008 = 0x77665544;
 constexpr std::uint32_t kConAIModuleTypeId = 0x3EA;
 constexpr std::uint32_t kConAIOwnerId = 0x87;
 constexpr std::uint32_t kConAIArgument008 = 0x12345678;
+constexpr std::uint32_t kConAIAlternateOwnerId = 0xAC;
+constexpr std::uint32_t kConAIStreamDescriptor = 0x2468ACE0;
+constexpr std::uint32_t kConAIPlanNameLength = 5;
+constexpr std::uint32_t kConAIField308 = 0x11111111;
+constexpr std::uint32_t kConAIField30C = 0x22222222;
+constexpr std::uint32_t kConAIListOneValues[13] = {
+    0x1A01, 0x1A02, 0x1A03, 0x1A04, 0x1A05, 0x1A06, 0x1A07, 0x1A08, 0x1A09, 0x1A0A, 0x1A0B, 0x1A0C, 0x1A0D,
+};
+constexpr std::uint32_t kConAIListTwoValues[13] = {
+    0x2B01, 0x2B02, 0x2B03, 0x2B04, 0x2B05, 0x2B06, 0x2B07, 0x2B08, 0x2B09, 0x2B0A, 0x2B0B, 0x2B0C, 0x2B0D,
+};
 constexpr char kConAIName[] = "ConAI";
 constexpr std::uint32_t kDiplomacyAIModuleTypeId = 0x3EB;
 constexpr std::uint32_t kDiplomacyAIOwnerId = 0x99;
@@ -156,7 +167,8 @@ constexpr char kAIHistoryStartupFormat[] = "Common AI History File Started %s";
 
 void Check(bool condition, const char *what) {
     if (!condition) {
-        std::cerr << "FAIL: " << what << '\n';
+        std::fprintf(stderr, "FAIL: %s\n", what);
+        std::fflush(stderr);
         throw kMismatch;
     }
 }
@@ -174,6 +186,7 @@ std::vector<DependencyEvent> events;
 std::vector<void *> freedPointers;
 std::vector<std::uint8_t> guardedReadBytes;
 std::size_t guardedReadPosition = 0;
+std::vector<aoe2::pc::ConAIObject> allocatedConAIObjects;
 PCAIHistoryStream fakeStream{0x12345678};
 PCAIHistoryStream *nextOpenResult = &fakeStream;
 PCAIHistoryCalendarTime fakeCalendarTime{0xA1B2C3D4};
@@ -218,6 +231,62 @@ void CheckEmotionalStanceStrings(aoe2::pc::EmotionalAIComponent &emotional) {
 
 std::string PointerText(const void *pointer) {
     return std::to_string(reinterpret_cast<std::uintptr_t>(pointer));
+}
+
+std::uint32_t FloatBits(float value) {
+    std::uint32_t bits = 0;
+    std::memcpy(&bits, &value, sizeof(bits));
+    return bits;
+}
+
+void AppendGuardedU32(std::uint32_t value) {
+    guardedReadBytes.insert(guardedReadBytes.end(), reinterpret_cast<const std::uint8_t *>(&value),
+                            reinterpret_cast<const std::uint8_t *>(&value) + sizeof(value));
+}
+
+void AppendGuardedTextWithoutTerminator(const char *text) {
+    const std::size_t length = std::strlen(text);
+    guardedReadBytes.insert(guardedReadBytes.end(), text, text + length);
+}
+
+std::string SerializedConAIEventText(aoe2::pc::ConAIObject *object, std::uint32_t value1, std::uint32_t value2, std::uint32_t value3,
+                                     std::uint32_t value4, std::uint32_t value5, std::uint32_t value6, std::uint32_t value7, const char *text) {
+    return PointerText(object) + "|" + std::to_string(value1) + "|" + std::to_string(value2) + "|" + std::to_string(value3) + "|" +
+           std::to_string(value4) + "|" + std::to_string(value5) + "|" + std::to_string(value6) + "|" + std::to_string(value7) + "|" + text;
+}
+
+void SeedAlternateConAIReads() {
+    guardedReadBytes.clear();
+    guardedReadPosition = 0;
+    AppendGuardedU32(2);
+    AppendGuardedU32(kConAIPlanNameLength);
+    AppendGuardedTextWithoutTerminator("North");
+    AppendGuardedU32(FloatBits(-1.5f));
+    AppendGuardedU32(FloatBits(-2.5f));
+    AppendGuardedU32(FloatBits(-3.5f));
+    AppendGuardedU32(kConAIField308);
+    AppendGuardedU32(kConAIField30C);
+
+    AppendGuardedU32(5);
+    AppendGuardedTextWithoutTerminator("Alpha");
+    for (std::uint32_t value : kConAIListOneValues) {
+        AppendGuardedU32(value);
+    }
+    AppendGuardedU32(4);
+    AppendGuardedTextWithoutTerminator("Beta");
+    for (std::uint32_t value : kConAIListOneValues) {
+        AppendGuardedU32(value + 0x100);
+    }
+    AppendGuardedU32(1);
+    AppendGuardedU32(5);
+    AppendGuardedTextWithoutTerminator("Gamma");
+    for (std::uint32_t value : kConAIListTwoValues) {
+        AppendGuardedU32(value);
+    }
+}
+
+std::size_t CountEvents(const char *kind) {
+    return static_cast<std::size_t>(std::count_if(events.begin(), events.end(), [kind](const DependencyEvent &event) { return event.kind == kind; }));
 }
 
 void CheckUncopiedOwnerNameByte(const char *ownerName, std::size_t copiedLength, const char *what) {
@@ -384,6 +453,54 @@ void DestroySecondConAIList_005FC110(aoe2::pc::ConAIComponent *object) {
         object->field174 = 0;
     }
     Record("destroy-conai-second-list", PointerText(object));
+}
+
+aoe2::pc::ConAIObject *ConstructSerializedConAIObject_005FC1B0(aoe2::pc::ConAIObject *object, std::uint32_t value1, std::uint32_t value2,
+                                                               std::uint32_t value3, std::uint32_t value4, std::uint32_t value5, std::uint32_t value6,
+                                                               std::uint32_t value7, const char *text) {
+    std::fill(reinterpret_cast<std::uint8_t *>(object), reinterpret_cast<std::uint8_t *>(object) + sizeof(*object), 0xCD);
+    object->vtablePointer = reinterpret_cast<void *>(0x006495A0);
+    object->field6C = nullptr;
+    object->field70 = nullptr;
+    object->field74 = nullptr;
+    object->field78 = nullptr;
+    object->field7C = nullptr;
+    Record("construct-conai-item", SerializedConAIEventText(object, value1, value2, value3, value4, value5, value6, value7, text));
+    return object;
+}
+
+void SetConAIObjectField74_005FC2B0(aoe2::pc::ConAIObject *object, std::uint32_t value) {
+    object->field74 = reinterpret_cast<void *>(static_cast<std::uintptr_t>(value));
+    Record("set-conai-field74", PointerText(object) + "|" + std::to_string(value));
+}
+
+void SetConAIObjectField78_005FC2C0(aoe2::pc::ConAIObject *object, std::uint32_t value) {
+    object->field78 = reinterpret_cast<void *>(static_cast<std::uintptr_t>(value));
+    Record("set-conai-field78", PointerText(object) + "|" + std::to_string(value));
+}
+
+void SetConAIObjectField7C_005FC300(aoe2::pc::ConAIObject *object, std::uint32_t value) {
+    object->field7C = reinterpret_cast<void *>(static_cast<std::uintptr_t>(value));
+    Record("set-conai-field7c", PointerText(object) + "|" + std::to_string(value));
+}
+
+void CallConAIObjectMethod_004392D0(aoe2::pc::ConAIObject *object, std::uint32_t value) {
+    Record("call-conai-method-004392d0", PointerText(object) + "|" + std::to_string(value));
+}
+
+void CallConAIObjectMethod_005CA680(aoe2::pc::ConAIObject *object, std::uint32_t value) {
+    Record("call-conai-method-005ca680", PointerText(object) + "|" + std::to_string(value));
+}
+
+void CallConAIObjectMethod_005FD870(aoe2::pc::ConAIObject *object, std::uint32_t value) {
+    Record("call-conai-method-005fd870", PointerText(object) + "|" + std::to_string(value));
+}
+
+void *AllocateMemory_006137B0(std::uint32_t size) {
+    Check(size == 0x80, "0x005FAEC0 allocates each list item with a size of 0x80 bytes");
+    allocatedConAIObjects.emplace_back();
+    Record("allocate", std::to_string(size));
+    return &allocatedConAIObjects.back();
 }
 
 void ReadGuardedBytes_00542850(std::uint32_t streamDescriptor, void *destination, std::uint32_t count) {
@@ -724,6 +841,79 @@ int main() {
     CheckEvent(1, "construct-conai-object", PointerText(&conai.fieldF4));
     CheckEvent(2, "construct-conai-object", PointerText(&conai.field178));
     Check(events.size() == 3, "0x005FADA0 constructs both inline ConAI objects exactly once");
+
+    ResetHistoryDependencies();
+    allocatedConAIObjects.clear();
+    allocatedConAIObjects.reserve(4);
+    SeedAlternateConAIReads();
+    aoe2::pc::ConAIComponent alternateConAI{};
+    std::fill(reinterpret_cast<char *>(&alternateConAI), reinterpret_cast<char *>(&alternateConAI) + sizeof(alternateConAI), '#');
+    alternateConAI.vtablePointer = kCorruptAIObjectVtable;
+    aoe2::pc::ConAIComponent *alternateConAIResult = alternateConAI.Construct005FAEC0(kConAIAlternateOwnerId, kConAIStreamDescriptor);
+    Check(alternateConAIResult == &alternateConAI, "0x005FAEC0 returns the ConAI component");
+    Check(alternateConAI.vtablePointer == kConAIObjectVtable, "0x005FAEC0 installs the ConAI vtable");
+    Check(alternateConAI.ownerId == kConAIAlternateOwnerId, "0x005FAEC0 stores its first argument as the owner identifier");
+    Check(alternateConAI.fieldF0 == 2, "0x005FAEC0 reads the first list count at +0xF0");
+    Check(alternateConAI.field174 == 1, "0x005FAEC0 reads the second list count at +0x174");
+    CheckPrefix(alternateConAI.field1F8, "North", kConAIPlanNameLength, "0x005FAEC0 reads the +0x1F8 text and writes its terminator");
+    Check(alternateConAI.field2FC == -1.5f && alternateConAI.field300 == -2.5f && alternateConAI.field304 == -3.5f,
+          "0x005FAEC0 reads the three float fields at +0x2FC through +0x304");
+    Check(alternateConAI.field308 == kConAIField308 && alternateConAI.field30C == kConAIField30C && alternateConAI.field310 == 0,
+          "0x005FAEC0 reads +0x308 and +0x30C and preserves the constructed zero at +0x310");
+    Check(CountEvents("read-guarded") == 54, "0x005FAEC0 consumes 54 guarded reads for two first-list items and one second-list item");
+    Check(CountEvents("allocate") == 3, "0x005FAEC0 allocates three 0x80-byte list items");
+    Check(CountEvents("construct-conai-item") == 3, "0x005FAEC0 constructs three serialized list items");
+    Check(CountEvents("set-conai-field74") == 3, "0x005FAEC0 stores one +0x74 value per serialized item");
+    Check(CountEvents("set-conai-field78") == 3, "0x005FAEC0 stores one +0x78 value per serialized item");
+    Check(CountEvents("set-conai-field7c") == 3, "0x005FAEC0 stores one +0x7C value per serialized item");
+    Check(CountEvents("call-conai-method-004392d0") == 3, "0x005FAEC0 calls 0x004392D0 once per serialized item");
+    Check(CountEvents("call-conai-method-005ca680") == 3, "0x005FAEC0 calls 0x005CA680 once per serialized item");
+    Check(CountEvents("call-conai-method-005fd870") == 3, "0x005FAEC0 calls 0x005FD870 once per serialized item");
+
+    aoe2::pc::ConAIObject *firstItem = &allocatedConAIObjects[0];
+    aoe2::pc::ConAIObject *secondItem = &allocatedConAIObjects[1];
+    aoe2::pc::ConAIObject *thirdItem = &allocatedConAIObjects[2];
+    Check(firstItem->field70 == &alternateConAI.fieldF4 && secondItem->field70 == firstItem && secondItem->field6C == &alternateConAI.fieldF4 &&
+              firstItem->field6C == secondItem && alternateConAI.fieldF4.field6C == firstItem && alternateConAI.fieldF4.field70 == secondItem,
+          "0x005FAEC0 appends the first list so +0x70 walks newest-to-oldest and +0x6C walks oldest-to-newest");
+    Check(thirdItem->field70 == &alternateConAI.field178 && thirdItem->field6C == &alternateConAI.field178 &&
+              alternateConAI.field178.field6C == thirdItem && alternateConAI.field178.field70 == thirdItem,
+          "0x005FAEC0 appends the second list with the same sentinel and node orientation");
+
+    constexpr std::size_t firstWrapperIndexes[7] = {3, 4, 5, 6, 7, 8, 0};
+    constexpr std::size_t secondWrapperIndexes[7] = {3, 4, 5, 6, 7, 8, 0};
+    auto expectedListOneEvent = [&](aoe2::pc::ConAIObject *object, std::uint32_t increment) {
+        return SerializedConAIEventText(
+            object, kConAIListOneValues[firstWrapperIndexes[0]] + increment, kConAIListOneValues[firstWrapperIndexes[1]] + increment,
+            kConAIListOneValues[firstWrapperIndexes[2]] + increment, kConAIListOneValues[firstWrapperIndexes[3]] + increment,
+            kConAIListOneValues[firstWrapperIndexes[4]] + increment, kConAIListOneValues[firstWrapperIndexes[5]] + increment,
+            kConAIListOneValues[firstWrapperIndexes[6]] + increment, increment == 0 ? "Alpha" : "Beta");
+    };
+    auto expectedListTwoEvent = [&]() {
+        return SerializedConAIEventText(thirdItem, kConAIListTwoValues[secondWrapperIndexes[0]], kConAIListTwoValues[secondWrapperIndexes[1]],
+                                        kConAIListTwoValues[secondWrapperIndexes[2]], kConAIListTwoValues[secondWrapperIndexes[3]],
+                                        kConAIListTwoValues[secondWrapperIndexes[4]], kConAIListTwoValues[secondWrapperIndexes[5]],
+                                        kConAIListTwoValues[secondWrapperIndexes[6]], "Gamma");
+    };
+    auto nthSerializedEvent = [&](std::size_t index, const std::string &text) {
+        auto event = events.begin();
+        for (std::size_t seen = 0; event != events.end(); ++event) {
+            if (event->kind == "construct-conai-item" && seen++ == index) {
+                break;
+            }
+        }
+        Check(event != events.end(), "0x005FAEC0 records all three serialized constructions");
+        Check(event->text == text, "0x005FAEC0 preserves the exact serialized constructor argument order");
+    };
+    nthSerializedEvent(0, expectedListOneEvent(firstItem, 0));
+    nthSerializedEvent(1, expectedListOneEvent(secondItem, 0x100));
+    nthSerializedEvent(2, expectedListTwoEvent());
+    Check(std::any_of(events.begin(), events.end(),
+                      [&](const DependencyEvent &event) {
+                          return event.kind == "set-conai-field74" &&
+                                 event.text == PointerText(firstItem) + "|" + std::to_string(kConAIListOneValues[10]);
+                      }),
+          "0x005FAEC0 passes the first list's eleventh serialized value to setter 0x005FC2B0");
 
     ResetHistoryDependencies();
     SeedIdentity(conai);
