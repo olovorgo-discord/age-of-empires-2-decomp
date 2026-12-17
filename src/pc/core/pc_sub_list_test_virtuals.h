@@ -46,7 +46,6 @@ void *SubList::v2() {
 }
 void *SubList::v3(void *) {
     return 0;
-    return &createdItemList;
 }
 void *SubList::v4() {
     return 0;

@@ -527,6 +527,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             252,
         ),
         (
+            "sub_list_collection_005fdbe0_005fdddf_disassembly.txt",
+            0x5FDBE0,
+            0x5FDDE0,
+            "9FA3A3EEC77EB2A57096D2E4075364B080C65B513E3CC8285030735843906F75",
+            212,
+        ),
+        (
             "diplomacy_ai_component_005fa470_005fa5df_disassembly.txt",
             0x5FA470,
             0x5FA5E0,
@@ -640,14 +647,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,380 build edges" in normalized_analysis
+    assert "executed 1,385 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,231 production reconstruction translation units" in normalized_analysis
+    assert "1,232 production reconstruction translation units" in normalized_analysis
     assert "1,256" in normalized_analysis
-    assert "37 test units comprise" in normalized_analysis
-    assert "All sixty-one promoted source units" in normalized_analysis
+    assert "38 test units comprise" in normalized_analysis
+    assert "All sixty-two promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -876,6 +883,64 @@ def test_pc_sub_list_lifecycle_analysis_documents_evidence() -> None:
         "fatal error LNK1120: 4 unresolved externals",
         "fatal error LNK1120: 2 unresolved externals",
         "FAIL: SubList +0x18 has the setup-dependent expected value",
+        "Final linked-image placement and byte equivalence remain pending.",
+    ):
+        assert token in normalized_analysis, token
+
+
+def test_pc_sub_list_collection_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "sub_list_collection_005fdbe0_005fdddf.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FDBE0",
+        "0x005FDC2D",
+        "0x005FDC41",
+        "0x005FDC4F",
+        "0x005FDC50",
+        "0x005FDC9A",
+        "0x005FDC9F",
+        "0x005FDCA0",
+        "0x005FDDCA",
+        "0x005FDDCF",
+        "0x005FDDD0",
+        "0x005FDDD4",
+        "0x005FDDDF",
+        "512 bytes",
+        "212",
+        "9FA3A3EEC77EB2A57096D2E4075364B080C65B513E3CC8285030735843906F75",
+        "130CA86A06C565885C8C32A2809763EAC6F2C41B",
+        "0x00649908",
+        "requests twelve bytes",
+        "does not read that argument",
+        "0x006137B0",
+        "0x006014B0",
+        "0x0064A140",
+        "clears the linked-list head at `+0x08`",
+        "0x005FDC50",
+        "0x004D1380",
+        "leaves the corresponding identifier field unchanged",
+        "0x00601580",
+        "vtable method at `+0x10`",
+        "0x005FDCA0",
+        "0x00542AA0",
+        "fourteen direct transfers",
+        "`+0x30` reference",
+        "`+0x38` reference",
+        "immediate size two",
+        "unconditional",
+        "0x006015A0",
+        "vtable method at `+0x14`",
+        "fifteen transfer operations",
+        "loads the word at `+0x04` into `AX`",
+        "fatal error LNK1120: 4 unresolved externals",
+        "recorded sequence showed both transfers with size four",
+        "FAIL: 0x005FDCA0 emits the +0x38 reference identifier after collection serialization",
+        "uses the retail immediate size two",
         "Final linked-image placement and byte equivalence remain pending.",
     ):
         assert token in normalized_analysis, token
@@ -2858,6 +2923,38 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "m_field14 = field14 == -1 ? 0 : field14;",
             "Byte-equivalence verification is still pending.",
         ),
+        "sub_list_collection_005fdbe0_005fdddf.cpp": (
+            "0x005FDBE0",
+            "0x005FDDDF",
+            "0x005FDC2D",
+            "0x005FDC41",
+            "0x005FDC50",
+            "0x005FDCA0",
+            "0x005FDDD0",
+            "0x006137B0",
+            "0x006014B0",
+            "0x0064A140",
+            "0x004D1380",
+            "0x00601580",
+            "0x006015A0",
+            "0x00542AA0",
+            "void *SubList::CreateSubList_005FDBE0(void *)",
+            "void SubList::ResolveReferencesAndRefreshItems_005FDC50()",
+            "void SubList::Serialize_005FDCA0(void *serializer)",
+            "short SubList::GetField4LowWord_005FDDD0()",
+            "AllocateMemory_006137B0(kCollectionSize)",
+            "ConstructSubListCollection_006014B0(collection, m_field8)",
+            "ResolveReferencedObject_004D1380(m_field8, serializedReference)",
+            "IterateSubListCollection_00601580(m_field34)",
+            "SerializeSubListCollection_006015A0(m_field34, serializationToken)",
+            "TransferSerializationData_00542AA0",
+            "kCollectionSize = 0x0C",
+            "kMissingReference = 0xFFFFFFFFu",
+            "kReferenceIdentifierTransferSize = 2",
+            "m_field18 = static_cast<int>(referencedObject->identifier);",
+            "m_field1C = static_cast<int>(referencedObject->identifier);",
+            "Byte-equivalence verification is still pending.",
+        ),
         "game_world_accessors_43e320.cpp": (
             "0x0043E320",
             "0x0043E367",
@@ -4648,6 +4745,46 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in sub_list_test, token
 
+    sub_list_collection_test_path = core_root / "pc_sub_list_collection_test.cpp"
+    assert sub_list_collection_test_path.is_file()
+    sub_list_collection_test = sub_list_collection_test_path.read_text(encoding="utf-8")
+    for token in (
+        "// Native behavior coverage for 0x005FDBE0, 0x005FDC50, 0x005FDCA0, and",
+        "0x005FDDD0.",
+        'offsetof(SerializedReference, identifier) == 0x4',
+        'offsetof(Field30Reference, identifier) == 0x2',
+        'offsetof(Field38Reference, identifier) == 0x72',
+        'object.CreateSubList_005FDBE0(callerArgument) == collection',
+        '"0x005FDBE0 returns the newly allocated collection"',
+        'requestedAllocationSize == 12',
+        '"0x005FDBE0 allocates twelve bytes"',
+        '"0x005FDBE0 constructs the collection with +0x08, not its stack argument"',
+        'object.CreateSubList_005FDBE0(callerArgument) == nullptr',
+        '"0x005FDBE0 propagates allocation failure"',
+        '"0x005FDBE0 still requests twelve bytes on the failure path"',
+        '"0x005FDBE0 does not construct a null allocation"',
+        "object.ResolveReferencesAndRefreshItems_005FDC50();",
+        '"0x005FDC50 stores the resolved first reference at +0x10"',
+        '"0x005FDC50 reads the first resolved object\'s +0x04 identifier"',
+        '"0x005FDC50 clears +0x14 when reference resolution returns null"',
+        '"0x005FDC50 leaves +0x1C unchanged after a failed resolution"',
+        '"0x005FDC50 resolves two references and refreshes one collection"',
+        '"0x005FDC50 skips both resolver and collection calls for null references"',
+        "object.Serialize_005FDCA0(reinterpret_cast<void *>(static_cast<std::uintptr_t>(serializer)));",
+        '"0x006014B0 installs collection vtable 0x0064A140"',
+        '"0x006014B0 clears the collection head at +0x08"',
+        '"0x005FDCA0 performs fourteen direct transfers, one collection call, and one collection terminator"',
+        '"0x006015A0 emits a two-byte zero collection terminator"',
+        '"0x005FDCA0 serializes the collection after thirteen direct transfers"',
+        '"0x005FDCA0 emits the +0x38 reference identifier after collection serialization"',
+        '"0x005FDCA0 has thirteen direct transfers before collection serialization"',
+        '"0x005FDCA0 emits the direct transfers in retail order"',
+        'object.GetField4LowWord_005FDDD0() == 0x6789',
+        '"0x005FDDD0 returns the signed 16-bit field at +0x04"',
+        "PASS: SubList collection at 0x005FDBE0 through 0x005FDDD0",
+    ):
+        assert token in sub_list_collection_test, token
+
     sub_list_header_path = PROJECT_ROOT / "include" / "sub_list.h"
     assert sub_list_header_path.is_file()
     sub_list_header = sub_list_header_path.read_text(encoding="utf-8")
@@ -4669,6 +4806,17 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "void ReadGuardedBytes_00542850(void *serializationContext, void *destination, std::uint32_t count);",
         "void LoadSubListItems_00601510(ListItem *list, void *serializationContext);",
         "void *ResolveEntityByIndex_004D13A0(void *serializationContext, std::uint16_t index);",
+        "void *CreateSubList_005FDBE0(void *argument04);",
+        "void ResolveReferencesAndRefreshItems_005FDC50();",
+        "void Serialize_005FDCA0(void *serializer);",
+        "short GetField4LowWord_005FDDD0();",
+        "void *AllocateMemory_006137B0(std::uint32_t size);",
+        "void ConstructSubListCollection_006014B0(void *collection, void *context);",
+        "void IterateSubListCollection_00601580(ListItem *list);",
+        "void SerializeSubListCollection_006015A0(ListItem *list, std::uint32_t serializer);",
+        "void *ResolveReferencedObject_004D1380(void *context, void *reference);",
+        "void TransferSerializationData_00542AA0(std::uint32_t serializer, const void *source, "
+        "std::uint32_t size);",
     ):
         assert token in sub_list_header, token
 
@@ -4835,6 +4983,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert (
         "add_test(NAME aoe2_pc_sub_list_lifecycle_tests COMMAND "
         "aoe2_pc_sub_list_lifecycle_test)"
+    ) in cmake
+    assert "add_executable(aoe2_pc_sub_list_collection_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_sub_list_collection_test)" in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_sub_list_collection_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_sub_list_collection_tests COMMAND "
+        "aoe2_pc_sub_list_collection_test)"
     ) in cmake
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
@@ -5019,7 +5179,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_conai_position_lookup_test'",
         "'aoe2_pc_build_ai_constructors_test'",
         "'aoe2_pc_sub_list_lifecycle_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests)$",
+        "'aoe2_pc_sub_list_collection_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests|aoe2_pc_sub_list_collection_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

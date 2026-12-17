@@ -19,15 +19,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,380 Ninja build edges, compiled 1,231 production reconstruction translation
-units, and compiled 37 test translation units. The 37 test units comprise 14
-recovered native tests and twenty-three modern PC-native behavior tests. The build
-promotes sixty-one PC-native source units, including thirty-five render-path
+1,385 Ninja build edges, compiled 1,232 production reconstruction translation
+units, and compiled 38 test translation units. The 38 test units comprise 14
+recovered native tests and twenty-four modern PC-native behavior tests. The build
+promotes sixty-two PC-native source units, including thirty-five render-path
 sources, nineteen AI sources covering identity, construction, lifecycle, history,
 and the ConAI, BuildAI, Diplomacy, Emotional, Resource, Trade, Tactical,
 Strategy, and InfAI components, object helpers, plan updater, serializer, plan
-loader, query methods, position lookups, and embedded list initialization, two
-core sources covering game-world accessors and SubList lifecycle, two UI
+loader, query methods, position lookups, and embedded list initialization, three
+core sources covering game-world accessors, SubList lifecycle, and SubList
+collection, two UI
 sources, one performance source, and two memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -178,6 +179,21 @@ calls scalar teardown `0x005FDA00`, honors only bit zero, and optionally calls
 destroys a non-null `+0x34` item through its first vtable slot with flags
 value one, and clears `+0x34`. Detailed evidence is in
 [`analysis/sub_list_lifecycle_005fd970_005fdbdf.md`](analysis/sub_list_lifecycle_005fd970_005fdbdf.md).
+
+
+The SubList collection and serialization slice is `0x005FDBE0` through
+`0x005FDDDF`. Its 512 bytes contain 212 instructions and hash to
+`9FA3A3EEC77EB2A57096D2E4075364B080C65B513E3CC8285030735843906F75`.
+`0x005FDBE0` ignores its stack argument, allocates a twelve-byte collection
+through `0x006137B0`, and constructs it through `0x006014B0` using the owner
+field at `+0x08`. `0x005FDC50` resolves the references at `+0x10` and
+`+0x14`, updates their identifiers only on successful resolution, and refreshes
+a non-null collection through `0x00601580`. `0x005FDCA0` performs fourteen
+direct transfers, calls `0x006015A0` unconditionally, includes that routine's
+two-byte zero collection terminator, and transfers the `+0x30` and `+0x38`
+identifiers as two-byte values. `0x005FDDD0` returns the
+signed 16-bit field at `+0x04`. Detailed evidence is in
+[`analysis/sub_list_collection_005fdbe0_005fdddf.md`](analysis/sub_list_collection_005fdbe0_005fdddf.md).
 
 
 The Diplomacy AI component is at `0x005FA470`, `0x005FA4E0`,
@@ -373,6 +389,8 @@ the BuildAI constructor notes are in
 [`analysis/build_ai_constructors_005fc310_005fc44f_005fd350_005fd3bf.md`](analysis/build_ai_constructors_005fc310_005fc44f_005fd350_005fd3bf.md),
 the SubList lifecycle notes are in
 [`analysis/sub_list_lifecycle_005fd970_005fdbdf.md`](analysis/sub_list_lifecycle_005fd970_005fdbdf.md),
+the SubList collection notes are in
+[`analysis/sub_list_collection_005fdbe0_005fdddf.md`](analysis/sub_list_collection_005fdbe0_005fdddf.md),
 the Diplomacy AI component notes are in
 [`analysis/diplomacy_ai_component_005fa470_005fa5df.md`](analysis/diplomacy_ai_component_005fa470_005fa5df.md),
 the Emotional AI component notes are in

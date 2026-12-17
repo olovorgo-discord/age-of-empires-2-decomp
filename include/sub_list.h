@@ -286,6 +286,10 @@ public:
     int StreamSetup005FDA30(void *argument04, void *argument08);
     int PlayerSetup005FDB90(void *argument04);
     void Teardown005FDA00();
+    void *CreateSubList_005FDBE0(void *argument04);
+    void ResolveReferencesAndRefreshItems_005FDC50();
+    void Serialize_005FDCA0(void *serializer);
+    short GetField4LowWord_005FDDD0();
 };
 
 extern "C" {
@@ -297,6 +301,12 @@ extern "C" {
     void ReadGuardedBytes_00542850(void *serializationContext, void *destination, std::uint32_t count);
     void LoadSubListItems_00601510(ListItem *list, void *serializationContext);
     void *ResolveEntityByIndex_004D13A0(void *serializationContext, std::uint16_t index);
+    void *AllocateMemory_006137B0(std::uint32_t size);
+    void ConstructSubListCollection_006014B0(void *collection, void *context);
+    void IterateSubListCollection_00601580(ListItem *list);
+    void SerializeSubListCollection_006015A0(ListItem *list, std::uint32_t serializer);
+    void *ResolveReferencedObject_004D1380(void *context, void *reference);
+    void TransferSerializationData_00542AA0(std::uint32_t serializer, const void *source, std::uint32_t size);
     int func_0013B8A0(SubList *self, void *stream, void *player);
     int func_0013BA60(SubList *self, void *player);
     void* func_0013BAD0(SubList *self);
