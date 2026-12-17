@@ -81,7 +81,8 @@ constexpr std::uint32_t kEmotionalAIOwnerId = 0x66;
 constexpr std::uint32_t kEmotionalAIArgument008 = 0x77665544;
 constexpr std::uint32_t kEmotionalAIDefaultFieldF4 = 0x31;
 constexpr std::uint32_t kEmotionalAIAlternateOwnerId = 0x77;
-constexpr std::uint32_t kEmotionalAITransferredFieldF4 = 9;
+constexpr std::uint32_t kEmotionalAIStreamDescriptor = 0x5678;
+constexpr std::uint32_t kEmotionalAITransferredFieldF4Values[6] = {1, 2, 3, 4, 5, 6};
 constexpr char kEmotionalAIName[] = "Emotional AI";
 constexpr const char *kEmotionalAIStanceNames[6] = {
     "Aggressive", "Compassionate", "Defensive", "Friendly", "Passive", "Vengeful",
@@ -97,6 +98,7 @@ constexpr std::uint32_t kResourceAIUnreadArgument010 = 0x77;
 constexpr std::uint32_t kResourceAIUnreadArgument014 = 0x12345678;
 constexpr std::uint32_t kResourceAIUnreadArgument018 = 0x9ABCDEF0;
 constexpr std::uint32_t kResourceAIAlternateOwnerId = 0x88;
+constexpr std::uint32_t kResourceAIStreamDescriptor = 0x1234;
 constexpr std::uint32_t kResourceAITransferredValueF4 = 5;
 constexpr char kResourceAIName[] = "Resource AI";
 constexpr char kAbbreviatedResourceAIName[] = "ResAI";
@@ -140,6 +142,8 @@ bool operator==(const DependencyEvent &left, const DependencyEvent &right) {
 
 std::vector<DependencyEvent> events;
 std::vector<void *> freedPointers;
+std::vector<std::uint8_t> guardedReadBytes;
+std::size_t guardedReadPosition = 0;
 PCAIHistoryStream fakeStream{0x12345678};
 PCAIHistoryStream *nextOpenResult = &fakeStream;
 PCAIHistoryCalendarTime fakeCalendarTime{0xA1B2C3D4};
@@ -151,6 +155,8 @@ void Record(const std::string &kind, const std::string &text = "") {
 void ResetHistoryDependencies(PCAIHistoryStream *initialStream = nullptr) {
     events.clear();
     freedPointers.clear();
+    guardedReadBytes.clear();
+    guardedReadPosition = 0;
     CommonAIHistoryStream_00792A3C = initialStream;
     CommonAIHistoryFilterOwnerId_00680A3C = -1;
     nextOpenResult = &fakeStream;
@@ -294,12 +300,13 @@ void FreeMemory_006137BE(void *pointer) {
     Record("free", PointerText(pointer));
 }
 
-void TransferGuardedBytes_00542850(const void *source, void *destination, std::uint32_t count) {
-    if (source != nullptr && destination != nullptr && count >= sizeof(std::uint32_t)) {
-        std::memcpy(destination, source, sizeof(std::uint32_t));
+void ReadGuardedBytes_00542850(std::uint32_t streamDescriptor, void *destination, std::uint32_t count) {
+    if (destination != nullptr && guardedReadPosition + count <= guardedReadBytes.size()) {
+        std::memcpy(destination, guardedReadBytes.data() + guardedReadPosition, count);
+        guardedReadPosition += count;
     }
 
-    Record("transfer-resource", PointerText(source) + "|" + PointerText(destination) + "|" + std::to_string(count));
+    Record("read-guarded", std::to_string(streamDescriptor) + "|" + PointerText(destination) + "|" + std::to_string(count));
 }
 
 char *CopyBoundedText_00614D60(char *destination, const char *source, std::uint32_t count) {
@@ -401,7 +408,8 @@ int main() {
     ResetHistoryDependencies();
     std::fill(reinterpret_cast<char *>(&resource), reinterpret_cast<char *>(&resource) + sizeof(resource), '#');
     resource.vtablePointer = kCorruptAIObjectVtable;
-    aoe2::pc::ResourceAIComponent *alternateResourceResult = resource.Construct0048A090(kResourceAIAlternateOwnerId, &kResourceAITransferredValueF4);
+    guardedReadBytes = {kResourceAITransferredValueF4, 0, 0, 0};
+    aoe2::pc::ResourceAIComponent *alternateResourceResult = resource.Construct0048A090(kResourceAIAlternateOwnerId, kResourceAIStreamDescriptor);
     Check(alternateResourceResult == &resource, "0x0048A090 returns the Resource AI component");
     Check(resource.vtablePointer == kResourceAIObjectVtable, "0x0048A090 installs the Resource AI vtable");
     Check(resource.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x0048A090 constructs the embedded object through the identity constructor");
@@ -411,8 +419,8 @@ int main() {
     Check(resource.fieldF0 == nullptr, "0x0048A090 clears the field at +0xF0");
     Check(resource.fieldF4 == kResourceAITransferredValueF4, "0x0048A090 stores four source bytes at +0xF4");
     CheckEvent(0, "copy-base", std::string(kAbbreviatedResourceAIName) + "|" + PointerText(resource.baseObject.name) + "|63");
-    CheckEvent(1, "transfer-resource", PointerText(&kResourceAITransferredValueF4) + "|" + PointerText(&resource.fieldF4) + "|4");
-    Check(events.size() == 2, "0x0048A090 calls the guarded transfer helper exactly once");
+    CheckEvent(1, "read-guarded", std::to_string(kResourceAIStreamDescriptor) + "|" + PointerText(&resource.fieldF4) + "|4");
+    Check(events.size() == 2, "0x0048A090 calls the guarded read helper exactly once");
 
     ResetHistoryDependencies();
     SeedIdentity(resource);
@@ -503,8 +511,10 @@ int main() {
     ResetHistoryDependencies();
     std::fill(reinterpret_cast<char *>(&emotional), reinterpret_cast<char *>(&emotional) + sizeof(emotional), '#');
     emotional.vtablePointer = kCorruptAIObjectVtable;
+    guardedReadBytes.resize(sizeof(kEmotionalAITransferredFieldF4Values));
+    std::memcpy(guardedReadBytes.data(), kEmotionalAITransferredFieldF4Values, sizeof(kEmotionalAITransferredFieldF4Values));
     aoe2::pc::EmotionalAIComponent *alternateEmotionalResult =
-        emotional.Construct005FA110(kEmotionalAIAlternateOwnerId, &kEmotionalAITransferredFieldF4);
+        emotional.Construct005FA110(kEmotionalAIAlternateOwnerId, kEmotionalAIStreamDescriptor);
     Check(alternateEmotionalResult == &emotional, "0x005FA110 returns the Emotional AI component");
     Check(emotional.vtablePointer == kEmotionalAIObjectVtable, "0x005FA110 installs the Emotional AI vtable");
     Check(emotional.baseObject.vtablePointer == kEmbeddedAIObjectVtable,
@@ -513,16 +523,16 @@ int main() {
     CheckPrefix(emotional.baseObject.name, kEmotionalAIName, 0x3F, "0x005FA110 copies and zero-pads the retail Emotional AI name");
     Check(emotional.ownerId == kEmotionalAIAlternateOwnerId, "0x005FA110 stores its first argument as the owner identifier");
     Check(emotional.fieldF0 == nullptr, "0x005FA110 clears the field at +0xF0");
-    Check(std::all_of(emotional.fieldF4, emotional.fieldF4 + sizeof(emotional.fieldF4) / sizeof(emotional.fieldF4[0]),
-                      [](std::uint32_t value) { return value == kEmotionalAITransferredFieldF4; }),
-          "0x005FA110 copies its second argument into all six +0xF4-series fields");
+    for (std::size_t index = 0; index < 6; ++index) {
+        Check(emotional.fieldF4[index] == kEmotionalAITransferredFieldF4Values[index],
+              "0x005FA110 reads sequential four-byte values into the six +0xF4-series fields");
+    }
     CheckEmotionalStanceStrings(emotional);
     CheckEvent(0, "copy-base", std::string(kEmotionalAIName) + "|" + PointerText(emotional.baseObject.name) + "|63");
     for (std::size_t index = 0; index < 6; ++index) {
-        CheckEvent(index + 1, "transfer-resource",
-                   PointerText(&kEmotionalAITransferredFieldF4) + "|" + PointerText(&emotional.fieldF4[index]) + "|4");
+        CheckEvent(index + 1, "read-guarded", std::to_string(kEmotionalAIStreamDescriptor) + "|" + PointerText(&emotional.fieldF4[index]) + "|4");
     }
-    Check(events.size() == 7, "0x005FA110 calls the guarded transfer helper exactly six times");
+    Check(events.size() == 7, "0x005FA110 calls the guarded read helper exactly six times with one descriptor");
 
     ResetHistoryDependencies();
     SeedIdentity(emotional);

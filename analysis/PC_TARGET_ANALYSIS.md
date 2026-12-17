@@ -99,7 +99,7 @@ component source contributes two `RET 8` constructors, one `RET 4` deleting
 destructor, and one scalar destructor that clears `+0xF0` and tail-transfers to
 the identity scalar destructor. Its first constructor fills six `+0xF4`-series
 fields with `0x31`, while its alternate constructor copies four bytes from one
-unchanged source pointer into all six fields through `0x00542850`. The AI
+unchanged stream descriptor into all six fields through `0x00542850`. The AI
 construction source contributes two thiscall
 constructors, with one `RET 8` embedded constructor and one `RET 0x10` outer
 constructor. The AI lifecycle source contributes two deleting destructors

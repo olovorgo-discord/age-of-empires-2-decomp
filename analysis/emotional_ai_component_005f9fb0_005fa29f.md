@@ -112,12 +112,12 @@ The method performs the following observable behavior:
 5. Push module-type value `0x3EC`.
 6. Push the retail `"Emotional AI"` string at `0x006812D0`.
 7. Call identity constructor `0x005F61B0`.
-8. Read the original second stack argument into `EBP`. This word is a source
-   address for helper `0x00542850`.
+8. Read the original second stack argument into `EBP`. This word is a stream
+   descriptor for helper `0x00542850`.
 9. Clear `+0xF0`.
 10. Install vtable `0x00649344`.
 11. Call helper `0x00542850` six times with byte count four. Every call receives
-    the same source pointer in `EBP`, a successive `+0xF4`-series destination,
+    the same stream descriptor in `EBP`, a successive `+0xF4`-series destination,
     and count four.
 12. Copy the same six retail stance strings into the same six 30-byte regions.
 13. Restore the SEH frame.
@@ -126,14 +126,14 @@ The method performs the following observable behavior:
 The reconstructed dependency is
 
 ```cpp
-void TransferGuardedBytes_00542850(const void *source, void *destination, std::uint32_t count);
+void ReadGuardedBytes_00542850(std::uint32_t streamDescriptor, void *destination, std::uint32_t count);
 ```
 
-The alternate constructor passes one unchanged source pointer to all six helper
-calls. It does not advance that source pointer between calls. The six
-`+0xF4`-series fields therefore receive the same four source bytes. The
-internal allocation and guard behavior of `0x00542850` is not part of this
-component slice.
+The alternate constructor passes one unchanged stream descriptor to all six
+helper calls. The underlying stream consumed by `0x00542850` advances, so the
+six `+0xF4`-series fields receive six sequential four-byte values. The
+internal guarded-read behavior of `0x00542850` is not part of this component
+slice.
 
 The direct call site at `0x0048A68A` pushes two stack words. It pushes `EBX` as
 argument 1 and `EDI` as argument 2 before the call.
@@ -212,9 +212,11 @@ The native test checks:
 - Both two-argument constructor conventions.
 - Clearing `+0xF0`.
 - Initialization of all six `+0xF4`-series fields to `0x31`.
-- Copying one unchanged source pointer to all six helper calls in the alternate
-  constructor.
-- The exact source, destination, and four-byte count of all six helper calls.
+- Copying one unchanged stream descriptor to all six helper calls in the
+  alternate constructor.
+- The exact stream descriptor, destination, and four-byte count of all six
+  helper calls.
+- Six sequential four-byte values consumed from that one descriptor.
 - All six retail stance strings and their terminators.
 - Preservation of every uncopied byte in all six 30-byte stance regions.
 - Clearing `+0xF0` and preserving all six `+0xF4`-series fields during scalar
@@ -238,8 +240,8 @@ and both retail-data checks passed.
 - The meanings of Emotional constructor argument 2, `+0xF0`, the six
   `+0xF4`-series fields, and the six stance strings remain unknown.
 - The alternate constructor's second argument is provisionally named
-  `fieldF4Source` only because helper `0x00542850` receives it as a source
-  pointer for each of the six fields.
+  `fieldF4StreamDescriptor` only because helper `0x00542850` receives it as its
+  first stream-descriptor argument for each of the six reads.
 - The larger retail Emotional AI-derived object beginning at `+0x1C0` is not
   modeled by this component slice.
 - `0x005FA2A0` and helper `0x00542AA0` remain unreconstructed.

@@ -100,19 +100,22 @@ The method performs the following observable behavior:
 8. Store zero at `+0xF0`.
 9. Install vtable `0x0063996C`.
 10. Push byte count `4`, the address of `+0xF4`, and its second stack argument
-    to helper `0x00542850`.
+    as the stream descriptor to guarded-read helper `0x00542850`.
 11. Restore the SEH frame.
 12. Return the object and remove eight argument bytes.
 
-The observed helper call therefore passes four bytes from its second stack
-argument to `+0xF4` through `0x00542850`. The reconstructed dependency is
+The observed helper call therefore requests a four-byte guarded read from the
+stream identified by its second stack argument into `+0xF4`. The reconstructed
+dependency is
 
 ```cpp
-void TransferGuardedBytes_00542850(const void *source, void *destination, std::uint32_t count);
+void ReadGuardedBytes_00542850(std::uint32_t streamDescriptor, void *destination, std::uint32_t count);
 ```
 
-The internal allocation and guard behavior of `0x00542850` is not part of this
-component slice.
+`0x00542850` validates its first argument against the descriptor bound used by
+`0x00614235`, indexes the stream table at `0x00793020`, and passes the
+destination and count onward. The helper's internal guarded-read behavior is not
+part of this component slice.
 
 ## Scalar destructor `0x0048A110`
 
@@ -189,7 +192,7 @@ The native test checks:
 - Clearing `+0xF0`.
 - Storing Resource argument 2 at `+0xF4`.
 - Distinct unread values for Resource arguments 3 through 6.
-- The exact source, destination, and four-byte count passed to
+- The exact stream descriptor, destination, and four-byte count passed to
   `0x00542850` by the alternate constructor.
 - Tail transfer to the identity scalar destructor.
 - Preservation of `+0xF0` and `+0xF4`.

@@ -19,9 +19,10 @@
 // 0x0048A102. It passes its first argument as the identity owner ID and zero as
 // the identity constructor's unread fourth argument. It supplies the retail
 // "ResAI" name and module type 0x3EF. It stores zero at +0xF0 and installs
-// vtable 0x0063996C before passing its second argument, the address of +0xF4,
-// and byte count four to helper 0x00542850. It establishes an SEH frame around
-// the helper call and restores the frame afterward.
+// vtable 0x0063996C before passing its second argument as the stream
+// descriptor, the address of +0xF4 as the destination, and byte count four to
+// guarded-read helper 0x00542850. It establishes an SEH frame around the helper
+// call and restores the frame afterward.
 //
 // 0x0048A070 is the deleting destructor. Its RET 4 is at 0x0048A08B. It invokes
 // 0x0048A110, honors only bit zero of its flags argument, optionally calls
@@ -76,12 +77,12 @@ ResourceAIComponent *ResourceAIComponent::DeletingDestroy0048A070(std::uint32_t 
     return this;
 }
 
-ResourceAIComponent *ResourceAIComponent::Construct0048A090(std::uint32_t ownerId, const void *fieldF4Source) {
+ResourceAIComponent *ResourceAIComponent::Construct0048A090(std::uint32_t ownerId, std::uint32_t fieldF4StreamDescriptor) {
     AIObjectIdentity::Construct005F61B0(kAbbreviatedResourceAIName, kResourceAIModuleTypeId, ownerId, 0);
 
     fieldF0 = nullptr;
     vtablePointer = reinterpret_cast<void *>(0x0063996C);
-    TransferGuardedBytes_00542850(fieldF4Source, &fieldF4, sizeof(fieldF4));
+    ReadGuardedBytes_00542850(fieldF4StreamDescriptor, &fieldF4, sizeof(fieldF4));
     return this;
 }
 

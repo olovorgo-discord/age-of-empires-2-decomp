@@ -85,7 +85,8 @@ The Emotional AI component is at `0x005F9FB0`, `0x005FA0F0`,
 `0x00649344`, and copy six retail stance strings into 30-byte regions beginning
 at `+0x10C`. The first constructor sets all six `+0xF4`-series fields to
 `0x31`. The alternate constructor calls `0x00542850` six times with one
-unchanged source pointer and successive four-byte destinations. The scalar
+unchanged stream descriptor and successive four-byte destinations, consuming six
+sequential four-byte values from that stream. The scalar
 destructor clears `+0xF0`, preserves those six fields and stance regions, and
 tail-transfers to the identity scalar destructor. The deleting destructor honors
 only bit zero and closes the shared history stream before freeing.
