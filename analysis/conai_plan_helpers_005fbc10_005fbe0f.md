@@ -38,7 +38,8 @@ The helper has two direct callers:
 
 Both callers place `this` in `ECX` and push five four-byte arguments before the
 call. `RET 0x14` therefore identifies a thiscall helper with five stack
-arguments.
+arguments. The call at `0x005FB978` is inside plan loader `0x005FB930`, which
+is reconstructed separately.
 
 The retail image has no usable RTTI or exported C++ symbol for this family. The
 names `GetText005FBC10` and `UpdateFirstList005FBC20` are observational

@@ -95,6 +95,8 @@ struct ConAIComponent : AIObjectIdentity {
     ConAIComponent *DeletingDestroy005FAEA0(std::uint32_t deletingFlags);
     void ScalarDestroy005FB3D0();
     std::uint32_t Serialize005FB450(std::uint32_t serializer);
+    std::uint32_t LoadPlan005FB930(const char *planName, std::int32_t field308, std::int32_t field30C, float field2FC, float field300,
+                                   float field304);
     char *GetText005FBC10();
     void UpdateFirstList005FBC20(std::int32_t field308, std::int32_t field30C, float field2FC, float field300, float field304);
     void MatchQuerySetField78_005FBE10(const ConAIObject *query, std::uint32_t value);
@@ -147,6 +149,12 @@ void CallConAIObjectSetter005FD860(aoe2::pc::ConAIObject *object, float value);
 void CallConAIObjectMethod_004392D0(aoe2::pc::ConAIObject *object, std::uint32_t value);
 void CallConAIObjectMethod_005CA680(aoe2::pc::ConAIObject *object, std::uint32_t value);
 void CallConAIObjectMethod_005FD870(aoe2::pc::ConAIObject *object, std::uint32_t value);
+void CallConAIHistoryLog_005F63A0(aoe2::pc::AIObjectIdentity *identity, const char *format, ...);
+int FormatText_0061442B(char *destination, const char *format, ...);
+char *ReadTextLine_006156B0(char *destination, std::uint32_t count, PCAIHistoryStream *stream);
+int ScanText_0061567C(const char *text, const char *format, ...);
+char *FindTextInString_00614E60(char *text, const char *needle);
+int CallTextPathMethod_006146B8(const char *text);
 void *AllocateMemory_006137B0(std::uint32_t size);
 void ReadGuardedBytes_00542850(std::uint32_t streamDescriptor, void *destination, std::uint32_t count);
 

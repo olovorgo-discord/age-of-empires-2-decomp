@@ -27,6 +27,10 @@ The entry address is referenced by two parallel vtables at `0x00639EC0` and
 gives a strong independent right boundary for the method. No internal callable
 boundary is placed between the two addresses by the current inventory evidence.
 
+The adjacent method in the next vtable slots is now reconstructed as plan
+loader `0x005FB930` in
+[`conai_plan_loader_005fb930_005fbc0f.md`](conai_plan_loader_005fb930_005fbc0f.md).
+
 The term serializer describes the observed transfer behavior. The retail image
 has no usable RTTI or exported C++ symbol for this family, so `Serialize005FB450`
 is still an observational reconstruction name.

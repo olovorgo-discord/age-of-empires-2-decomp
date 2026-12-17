@@ -160,6 +160,11 @@ add_executable(aoe2_pc_conai_query_methods_test
 configure_reconstruction_target(aoe2_pc_conai_query_methods_test)
 target_link_libraries(aoe2_pc_conai_query_methods_test PRIVATE aoe2_pc_promoted)
 add_test(NAME aoe2_pc_conai_query_methods_tests COMMAND aoe2_pc_conai_query_methods_test)
+add_executable(aoe2_pc_conai_plan_loader_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/ai/pc_conai_plan_loader_test.cpp")
+configure_reconstruction_target(aoe2_pc_conai_plan_loader_test)
+target_link_libraries(aoe2_pc_conai_plan_loader_test PRIVATE aoe2_pc_promoted)
+add_test(NAME aoe2_pc_conai_plan_loader_tests COMMAND aoe2_pc_conai_plan_loader_test)
 add_executable(aoe2_pc_conai_position_lookup_test
     "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/ai/pc_conai_position_lookup_test.cpp")
 configure_reconstruction_target(aoe2_pc_conai_position_lookup_test)

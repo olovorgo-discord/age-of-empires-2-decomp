@@ -367,6 +367,15 @@ source count to 54, the production reconstruction translation-unit count to
 registered PC-native CTest executable count to 15. All 15 registered CTest
 executables and both retail-data checks passed.
 
+The plan-loader slice at `0x005FB930` adds
+`src/pc/ai/conai_plan_loader_005fb930_005fbc0f.cpp` and
+`src/pc/ai/pc_conai_plan_loader_test.cpp`, bringing the current totals to
+59 promoted PC-native source units, 1,229 production reconstruction
+translation units, 35 recovered and PC-native test translation units, and 20
+registered PC-native CTest executables. All 20 registered CTest executables
+and both retail-data checks passed. The detailed plan-loader evidence is
+[`conai_plan_loader_005fb930_005fbc0f.md`](conai_plan_loader_005fb930_005fbc0f.md).
+
 The position-lookup slice at `0x005FBF70`, `0x005FBFA0`, `0x005FBFD0`, and
 `0x005FC070` adds `src/pc/ai/conai_position_lookups_005fbf70_005fc0bf.cpp` and
 `src/pc/ai/pc_conai_position_lookup_test.cpp`, bringing the current totals to

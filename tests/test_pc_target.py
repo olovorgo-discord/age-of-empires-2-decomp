@@ -464,6 +464,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             428,
         ),
         (
+            "conai_plan_loader_005fb930_005fbc0f_disassembly.txt",
+            0x5FB930,
+            0x5FBC10,
+            "08785E7E6012D1E63BA9492EBDCA49B751938287912E66EF66F6B28E8DE7EAE4",
+            236,
+        ),
+        (
             "conai_component_plan_helpers_005fbc10_005fbe0f_disassembly.txt",
             0x5FBC10,
             0x5FBE10,
@@ -612,14 +619,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,365 build edges" in normalized_analysis
+    assert "executed 1,370 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,228 production reconstruction translation units" in normalized_analysis
+    assert "1,229 production reconstruction translation units" in normalized_analysis
     assert "1,256" in normalized_analysis
-    assert "34 test units comprise" in normalized_analysis
-    assert "All fifty-eight promoted source units" in normalized_analysis
+    assert "35 test units comprise" in normalized_analysis
+    assert "All fifty-nine promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -872,6 +879,79 @@ def test_pc_conai_component_serialize_analysis_documents_evidence() -> None:
         "Getter-result transfers are checked by value and order",
         "The required red state was reproduced before implementation.",
         "exactly one unresolved external",
+        "Final linked-image placement and byte equivalence remain pending.",
+    ):
+        assert token in normalized_analysis, token
+
+
+def test_pc_conai_plan_loader_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "conai_plan_loader_005fb930_005fbc0f.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FB930",
+        "0x005FBC0F",
+        "0x005FBC03",
+        "0x00639EC4",
+        "0x00649504",
+        "0x005FB450",
+        "0x00553E90",
+        "736 bytes",
+        "236",
+        "08785E7E6012D1E63BA9492EBDCA49B751938287912E66EF66F6B28E8DE7EAE4",
+        "RET 0x18",
+        "Ten NOP bytes",
+        "func_0013EE20",
+        "ConAI::LoadPlan",
+        "six-stack-argument thiscall method",
+        "returns `0` when the plan stream cannot be opened",
+        "0x005FBC20",
+        "0x005FC0C0",
+        "0x005FC110",
+        "0x00614D60",
+        "0x3F",
+        "0x0067069C",
+        "NONE",
+        "0x006812F8",
+        "There is no construction plan to load.",
+        "0x00681180",
+        "NULL",
+        "0x0068133C",
+        "Loading construction plan in file '%s'.",
+        "0x0061442B",
+        "0x006139A1",
+        "0x100-byte stack buffer",
+        "0x006156B0",
+        "0x0061567C",
+        "0x00673FDC",
+        " %c%c",
+        "0x00681320",
+        "%f %f %f %f %f %f %d %s ",
+        "The first three parsed floats receive the component fields at",
+        "`+0x2FC`, `+0x300`, and `+0x304` respectively.",
+        "The fourth parsed float remains unchanged.",
+        "0x005FBFD0",
+        "transformed first and second floats",
+        "0x006137B0",
+        "0x005FC1B0",
+        "Transformed parsed float three",
+        "Raw parsed float four",
+        "raw 32-bit `INC` wrap semantics",
+        "0x00613896",
+        "0x00614E60",
+        "0x006146B8",
+        ".tmp",
+        "Malformed rows are not rejected",
+        "Allocation failure is not guarded",
+        "Exception unwind state",
+        "fatal error LNK1120: 1 unresolved externals",
+        "Seven scanner calls",
+        "Four line reads plus one end-of-stream result",
+        "Two `0x80`-byte allocations",
         "Final linked-image placement and byte equivalence remain pending.",
     ):
         assert token in normalized_analysis, token
@@ -1308,6 +1388,52 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "item != &field178 && item != nullptr",
             "Neither count controls its corresponding loop.",
             "does not add a new bound",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "conai_plan_loader_005fb930_005fbc0f.cpp": (
+            "0x005FB930",
+            "0x005FBC0F",
+            "0x005FBC20",
+            "0x005FC0C0",
+            "0x005FC110",
+            "0x005FBFD0",
+            "0x005FC1B0",
+            "0x005F63A0",
+            "0x00614D60",
+            "0x0061442B",
+            "0x006139A1",
+            "0x006156B0",
+            "0x0061567C",
+            "0x00613896",
+            "0x00614E60",
+            "0x006146B8",
+            "0x006137B0",
+            "0x0067069C",
+            "0x00681180",
+            "0x006812F8",
+            "0x0068133C",
+            "0x0066B374",
+            "0x0066B0F4",
+            "0x00673FDC",
+            "0x00681320",
+            "0x00673FD4",
+            "LoadPlan005FB930",
+            "kPlanNameCopyLength = 0x3F",
+            "kLineBufferSize = 0x100",
+            "kRowNameBufferSize = 0x40",
+            "kConAIObjectSize = 0x80",
+            "There is no construction plan to load.",
+            "Loading construction plan in file '%s'.",
+            "%f %f %f %f %f %f %d %s ",
+            " %c%c",
+            ".tmp",
+            "field58 += field304;",
+            "FindPositionFirstOrSecondList_005FBFD0(field50, field54)",
+            "item->Construct005FC1B0(field50, field54, field58, field5C, field60, field64, field04, field10);",
+            "IncrementFirstListCount(fieldF0);",
+            "No malformed",
+            "no allocation failure is guarded",
+            "Exception unwind state",
             "Byte-equivalence verification is still pending.",
         ),
         "conai_plan_helpers_005fbc10_005fbe0f.cpp": (
@@ -4117,6 +4243,55 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in conai_plan_helpers_test, token
 
+    conai_plan_loader_test_path = ai_root / "pc_conai_plan_loader_test.cpp"
+    assert conai_plan_loader_test_path.is_file()
+    conai_plan_loader_test = conai_plan_loader_test_path.read_text(encoding="utf-8")
+    for token in (
+        "// Native behavior coverage for 0x005FB930.",
+        "InitializeEmptyComponent(ConAIComponent &component)",
+        "component.fieldF4.field6C = &component.fieldF4",
+        "component.field178.field6C = &component.field178",
+        'component.LoadPlan005FB930("NONE", 100, 80, 10.0f, 20.0f, 30.0f) == 1',
+        '"0x005FB930 returns one for a NONE plan"',
+        '"0x005FB930 stores its second argument at +0x308"',
+        '"0x005FB930 stores its third argument at +0x30C"',
+        '"0x005FB930 stores its fourth argument at +0x2FC"',
+        '"0x005FB930 stores its fifth argument at +0x300"',
+        '"0x005FB930 stores its sixth argument at +0x304"',
+        '"a NONE plan clears one first-list item and both second-list items"',
+        '"a NONE plan destroys the first-list item before both second-list items"',
+        'component.LoadPlan005FB930("", 100, 80, 10.0f, 20.0f, 30.0f) == 1',
+        '"0x005FB930 replaces an empty plan name with NULL"',
+        'component.LoadPlan005FB930("missing.plan", 100, 80, 10.0f, 20.0f, 30.0f) == 0',
+        '"0x005FB930 returns zero when the plan stream cannot be opened"',
+        '"the loading history record passes the original plan name"',
+        "historyCalls[0].identity == static_cast<AIObjectIdentity *>(&component)",
+        '"0x005FB930 leaves the byte after its 0x3F-byte plan-name span unchanged"',
+        '"0x005FB930 opens the copied plan name in read mode"',
+        '"a failed open reads, scans, and closes nothing"',
+        '"  // leading-space comment"',
+        '"1.0 2.0 3.0 999.0 4.0 5.0 77 House"',
+        '"1.0 2.0 7.0 888.0 8.0 9.0 78 Duplicate"',
+        '"5.0 6.0 7.0 888.0 8.0 9.0 88 Town"',
+        'component.LoadPlan005FB930("site.tmp", 100, 80, 10.0f, 20.0f, 30.0f) == 1',
+        '"0x005FB930 prefix-scans every line and row-scans the three non-comment lines"',
+        '"0x005FB930 prefix-scans each complete input line"',
+        '"0x005FB930 row-scans every non-comment line"',
+        '"0x005FB930 closes the opened plan stream once"',
+        '"0x005FB930 searches the copied plan name for .tmp"',
+        '"0x005FB930 allocates two 0x80-byte objects and suppresses the duplicate row"',
+        "first.field50 == 11.0f",
+        "first.field54 == 22.0f",
+        "first.field58 == 33.0f",
+        "first.field5C == 999.0f",
+        "first.field60 == 4.0f",
+        "first.field64 == 5.0f",
+        "first.field04 == 77",
+        "second.field5C == 888.0f",
+        '"0x005FB930 appends retained items to the first-list ring"',
+    ):
+        assert token in conai_plan_loader_test, token
+
     conai_query_test_path = ai_root / "pc_conai_query_methods_test.cpp"
     assert conai_query_test_path.is_file()
     conai_query_test = conai_query_test_path.read_text(encoding="utf-8")
@@ -4248,6 +4423,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert (
         "add_test(NAME aoe2_pc_conai_query_methods_tests COMMAND "
         "aoe2_pc_conai_query_methods_test)"
+    ) in cmake
+    assert "add_executable(aoe2_pc_conai_plan_loader_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_conai_plan_loader_test)" in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_conai_plan_loader_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_conai_plan_loader_tests COMMAND "
+        "aoe2_pc_conai_plan_loader_test)"
     ) in cmake
     assert "add_executable(aoe2_pc_conai_position_lookup_test" in cmake
     assert (
@@ -4440,8 +4627,9 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_conai_component_serialize_test'",
         "'aoe2_pc_conai_plan_helpers_test'",
         "'aoe2_pc_conai_query_methods_test'",
+        "'aoe2_pc_conai_plan_loader_test'",
         "'aoe2_pc_conai_position_lookup_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_position_lookup_tests)$",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

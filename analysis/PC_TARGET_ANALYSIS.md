@@ -70,15 +70,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026, MSVC toolset
-14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,365 build edges. It
-compiled 1,228 production reconstruction translation units and 34 recovered
-and PC-native test translation units. The 34 test units comprise 14 recovered
-native tests and twenty modern PC-native behavior tests. The main output is
+14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,370 build edges. It
+compiled 1,229 production reconstruction translation units and 35 recovered
+and PC-native test translation units. The 35 test units comprise 14 recovered
+native tests and twenty-one modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All fifty-eight promoted source units are 32-bit x86 reconstruction slices.
+All fifty-nine promoted source units are 32-bit x86 reconstruction slices.
 Thirty-five render-path sources use `thiscall`, including the two global-state
 setters. The AI identity source contributes three thiscall methods, with two
 plain `RET` getters and one `RET 8` setter. The Trade AI component source
@@ -119,7 +119,7 @@ two lists, and inserts each item into a two-way ring using `+0x6C` from older to
 newer and `+0x70` from newer to older. The scalar destructor clears the signed
 counts at `+0xF0` and `+0x174` and resets both inline objects. Direct wrappers at
 `0x004A60B0` and `0x004A6100` clear `+0x314` after each constructor call,
-fixing the ConAI component size at `0x314` bytes. The ConAI plan-helper source contributes one plain-`RET` text getter and one `RET 0x14` five-argument thiscall updater. The updater stores its arguments, rejects four invalid argument classes, translates every linked first-list item, and removes items outside the observed bounds while decrementing the count once per removal. The ConAI query-method source contributes three first-list search methods. One updates the first matching item's `+0x78`, one searches with a query object, and one searches by two direct coordinates. The latter two clear `+0x74` and `+0x78`, call getter `0x005812D0`, pass `-1` to method `0x005CA680`, conditionally decrement `+0x7C`, and return `+0x0C` or `-1`. The ConAI position-lookup source contributes four callables. The two `RET 0xC` vtable wrappers pass coordinates to shared lookup `0x005FBFD0`, test the lookup result for null, and apply a positive signed repeat count to `+0x7C` through `0x005FC2D0` or `0x005FC2E0`. Lookup `0x005FBFD0` searches the first list and then the second list, while `0x005FC070` searches only the second list. The ConAI serializer source contributes one `RET 4` thiscall method. It
+fixing the ConAI component size at `0x314` bytes. The ConAI plan-loader source contributes one `RET 0x18` six-stack-argument thiscall method. It forwards bounds to `0x005FBC20`, clears both lists, copies the plan name, distinguishes `"NONE"` and empty names, logs through `0x005F63A0`, opens and parses a text plan, skips `//` comments, adds the three plan offsets to the first three parsed floats while preserving the fourth, suppresses duplicate rows through `0x005FBFD0`, constructs `0x80`-byte items, and passes a copied name containing `".tmp"` to `0x006146B8`. The ConAI plan-helper source contributes one plain-`RET` text getter and one `RET 0x14` five-argument thiscall updater. The updater stores its arguments, rejects four invalid argument classes, translates every linked first-list item, and removes items outside the observed bounds while decrementing the count once per removal. The ConAI query-method source contributes three first-list search methods. One updates the first matching item's `+0x78`, one searches with a query object, and one searches by two direct coordinates. The latter two clear `+0x74` and `+0x78`, call getter `0x005812D0`, pass `-1` to method `0x005CA680`, conditionally decrement `+0x7C`, and return `+0x0C` or `-1`. The ConAI position-lookup source contributes four callables. The two `RET 0xC` vtable wrappers pass coordinates to shared lookup `0x005FBFD0`, test the lookup result for null, and apply a positive signed repeat count to `+0x7C` through `0x005FC2D0` or `0x005FC2E0`. Lookup `0x005FBFD0` searches the first list and then the second list, while `0x005FC070` searches only the second list. The ConAI serializer source contributes one `RET 4` thiscall method. It
 transfers eight fixed component fields, walks the first list, transfers the
 second count, walks the second list, and returns one. Each linked item contributes
 fifteen transfers, while the raw list counts do not control either traversal. The
@@ -202,6 +202,7 @@ remains pending.
 | `0x005F6100` to `0x005F615F` | 96 bytes including the embedded constructor and four trailing NOP bytes | Store the module-type value at `+0x08`, install the embedded vtable, copy `0x3F` name bytes into `+0x0C`, and return the embedded object | `src/pc/ai/ai_object_construction_5f6100_5f6240.cpp` |
 | `0x005F61B0` to `0x005F624F` | 160 bytes including the outer constructor and thirteen trailing NOP bytes | Construct the embedded object, store the owner ID at `+0x4C`, clear selected fields, initialize `+0xE4` through `+0xEC`, install the outer vtable, and copy `"Unknown"` to `+0x50` | `src/pc/ai/ai_object_construction_5f6100_5f6240.cpp` |
 | `0x005FADA0` to `0x005FB44F` | 1712 bytes including both ConAI constructors, deleting destructor, scalar destructor, and symbol-group padding | Supply the retail `"ConAI"` name and module type `0x3EA`, construct two 0x80-byte inline objects, reconstruct the alternate constructor's 39 guarded-read call sites and two serialized list rings, initialize the serialized float and integer fields, reset both lists on scalar destruction, and preserve the `0x314` component extent | `src/pc/ai/conai_component_005fada0_005fb44f.cpp` |
+| `0x005FB930` to `0x005FBC0F` | 736 bytes including ten trailing NOP bytes | Forward bounds to `0x005FBC20`, clear both lists, copy and classify the plan name, open and scan a text plan, skip comments, transform parsed fields, suppress duplicate rows, construct and link items, and pass `.tmp` names to `0x006146B8` | `src/pc/ai/conai_plan_loader_005fb930_005fbc0f.cpp` |
 | `0x005FBC10` to `0x005FBE0F` | 512 bytes including nine separating NOP bytes and one trailing NOP byte | Return the component text at `+0x1F8`, then store two signed extents and three float offsets, reject four invalid argument classes, translate every linked first-list item, and remove items outside the observed bounds | `src/pc/ai/conai_plan_helpers_005fbc10_005fbe0f.cpp` |
 | `0x005FBE10` to `0x005FBF6F` | 352 bytes including the three query methods and fourteen trailing NOP bytes | Search the first list by query object or coordinates, update only the first match, clear two fields, make two external calls in fixed order, conditionally decrement `+0x7C`, and return `+0x0C` or `-1` | `src/pc/ai/conai_query_methods_005fbe10_005fbf6f.cpp` |
 | `0x005FBF70` to `0x005FC0BF` | 336 bytes including two parallel vtable wrappers and two lookup helpers | Search the first list and then the second list by both coordinates, update the selected item's `+0x7C` field once per positive repeat count, and return safely when both lists miss | `src/pc/ai/conai_position_lookups_005fbf70_005fc0bf.cpp` |
@@ -669,10 +670,10 @@ consumes the return value.
 | Corpus group | Translation-unit count |
 |---|---:|
 | Selected high-level C++ sources | 1,256 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,228 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,229 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 58 |
-| Modern PC-native behavior test units | 20 |
+| Promoted PC-native production source units | 59 |
+| Modern PC-native behavior test units | 21 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |
 | Remaining PlayStation 2 headers | 2 |
