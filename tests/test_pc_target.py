@@ -450,6 +450,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             6,
         ),
         (
+            "diplomacy_ai_component_005fa470_005fa5df_disassembly.txt",
+            0x5FA470,
+            0x5FA5E0,
+            "EC3D60E677791CACE6546437B91FD65D14230F9AB161697B565B6C3D6266C1D0",
+            139,
+        ),
+        (
             "emotional_ai_component_005f9fb0_005fa29f_disassembly.txt",
             0x5F9FB0,
             0x5FA2A0,
@@ -556,14 +563,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,336 build edges" in normalized_analysis
+    assert "executed 1,338 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,221 production reconstruction translation units" in normalized_analysis
-    assert "1,250" in normalized_analysis
+    assert "1,222 production reconstruction translation units" in normalized_analysis
+    assert "1,251" in normalized_analysis
     assert "29 test units comprise" in normalized_analysis
-    assert "All fifty-one promoted source units" in normalized_analysis
+    assert "All fifty-two promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -598,6 +605,36 @@ def test_pc_emotional_ai_analysis_documents_evidence() -> None:
         '"Vengeful"',
         "Emotional AI component size of `0x1C0` bytes",
         "The larger retail Emotional AI-derived object beginning at `+0x1C0` is not modeled",
+    ):
+        assert token in normalized_analysis, token
+
+
+def test_pc_diplomacy_ai_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "diplomacy_ai_component_005fa470_005fa5df.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "368 bytes, 139 instructions",
+        "EC3D60E677791CACE6546437B91FD65D14230F9AB161697B565B6C3D6266C1D0",
+        "0x005FA470",
+        "0x005FA4E0",
+        "0x005FA500",
+        "0x005FA5C0",
+        "0x00649404",
+        "0x0048A2C8",
+        "0x0048A678",
+        "0x0048AA11",
+        "RET 8 establishes two four-byte stack arguments",
+        "writes `0x31` to all ten `+0xF4`-series and `+0x11C`-series fields",
+        "sets all ten `+0x144`-series bytes to one",
+        "performs ten rounds of four-byte, four-byte, and one-byte guarded reads",
+        "one unchanged stream descriptor",
+        "Diplomacy AI component size of `0x154` bytes",
+        "The larger retail Diplomacy AI-derived object beginning at `+0x154` is not modeled",
     ):
         assert token in normalized_analysis, token
 
@@ -783,6 +820,35 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     performance_root = PROJECT_ROOT / "src" / "pc" / "performance"
     ai_root = PROJECT_ROOT / "src" / "pc" / "ai"
     expected_ai_sources = {
+        "diplomacy_ai_component_005fa470_005fa5df.cpp": (
+            "0x005FA470",
+            "0x005FA5DF",
+            "0x005FA4CE",
+            "0x005FA4FB",
+            "0x005FA5AE",
+            "0x005FA5D0",
+            "0x005F61B0",
+            "0x005F6250",
+            "0x00542850",
+            "0x00649404",
+            "0x006137BE",
+            "0x0048A2C8",
+            "0x0048A678",
+            "0x005FA4E3",
+            "0x0048AA11",
+            "kDiplomacyAIModuleTypeId = 0x3EB",
+            '"Diplomacy AI"',
+            "ownerId, std::uint32_t argument008",
+            "ownerId, std::uint32_t streamDescriptor",
+            "kDiplomacyAIDefaultField = 0x31",
+            "ReadGuardedBytes_00542850(streamDescriptor, &fieldF4[index], sizeof(fieldF4[index]))",
+            "ReadGuardedBytes_00542850(streamDescriptor, &field11C[index], sizeof(field11C[index]))",
+            "ReadGuardedBytes_00542850(streamDescriptor, &field144[index], sizeof(field144[index]))",
+            "AIObjectIdentity::ScalarDestroy005F6250()",
+            "Any larger retail Diplomacy AI-derived",
+            "fields are not modeled and may begin at or after",
+            "Byte-equivalence verification is still pending.",
+        ),
         "emotional_ai_component_005f9fb0_005fa29f.cpp": (
             "0x005F9FB0",
             "0x005FA29F",
@@ -1896,6 +1962,7 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     tactical_header_path = ai_root / "tactical_ai.h"
     trade_header_path = ai_root / "trade_ai.h"
     inf_header_path = ai_root / "inf_ai.h"
+    diplomacy_header_path = ai_root / "diplomacy_ai.h"
     emotional_header_path = ai_root / "emotional_ai.h"
     resource_header_path = ai_root / "resource_ai.h"
     assert performance_header_path.is_file()
@@ -1904,6 +1971,7 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert tactical_header_path.is_file()
     assert trade_header_path.is_file()
     assert inf_header_path.is_file()
+    assert diplomacy_header_path.is_file()
     assert emotional_header_path.is_file()
     assert resource_header_path.is_file()
     ui_header = ui_header_path.read_text(encoding="utf-8")
@@ -1915,8 +1983,30 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     tactical_header = tactical_header_path.read_text(encoding="utf-8")
     trade_header = trade_header_path.read_text(encoding="utf-8")
     inf_header = inf_header_path.read_text(encoding="utf-8")
+    diplomacy_header = diplomacy_header_path.read_text(encoding="utf-8")
     emotional_header = emotional_header_path.read_text(encoding="utf-8")
     resource_header = resource_header_path.read_text(encoding="utf-8")
+    for token in (
+        'struct DiplomacyAIComponent : AIObjectIdentity',
+        'Construct005FA470(std::uint32_t ownerId, std::uint32_t argument008)',
+        'DeletingDestroy005FA4E0(std::uint32_t deletingFlags)',
+        'Construct005FA500(std::uint32_t ownerId, std::uint32_t streamDescriptor)',
+        'ScalarDestroy005FA5C0()',
+        'offsetof(DiplomacyAIComponent, fieldF0) == 0x0F0',
+        'offsetof(DiplomacyAIComponent, fieldF4) == 0x0F4',
+        'sizeof(DiplomacyAIComponent::fieldF4) == 0x28',
+        'offsetof(DiplomacyAIComponent, field11C) == 0x11C',
+        'sizeof(DiplomacyAIComponent::field11C) == 0x28',
+        'offsetof(DiplomacyAIComponent, field144) == 0x144',
+        'sizeof(DiplomacyAIComponent::field144) == 0x0A',
+        'offsetof(DiplomacyAIComponent, reserved014E) == 0x14E',
+        'sizeof(DiplomacyAIComponent::reserved014E) == 0x02',
+        'offsetof(DiplomacyAIComponent, field150) == 0x150',
+        'sizeof(DiplomacyAIComponent) == 0x154',
+        'Any larger retail Diplomacy AI-derived',
+        'fields are not modeled and may begin at or after',
+    ):
+        assert token in diplomacy_header, token
     for token in (
         'struct EmotionalAIComponent : AIObjectIdentity',
         'Construct005F9FB0(std::uint32_t ownerId, std::uint32_t argument008)',
@@ -2883,6 +2973,38 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
          'kTradeAIAlternateOwnerId = 0x19',
          'kTradeAIUnusedArgument008 = 0x77665544',
          'kTradeAIName[] = "Trade AI"',
+         'kDiplomacyAIModuleTypeId = 0x3EB',
+         'kDiplomacyAIOwnerId = 0x99',
+         'kDiplomacyAIArgument008 = 0x12349ABC',
+         'kDiplomacyAIDefaultField = 0x31',
+         'kDiplomacyAIAlternateOwnerId = 0xAA',
+         'kDiplomacyAIStreamDescriptor = 0x13579BDF',
+         'kDiplomacyAIFieldF4Values[10]',
+         'kDiplomacyAIField11CValues[10]',
+         'kDiplomacyAIField144Values[10]',
+         'kDiplomacyAIName[] = "Diplomacy AI"',
+         'diplomacy.Construct005FA470(kDiplomacyAIOwnerId, kDiplomacyAIArgument008)',
+         'diplomacy.Construct005FA500(kDiplomacyAIAlternateOwnerId, kDiplomacyAIStreamDescriptor)',
+         'diplomacy.ScalarDestroy005FA5C0()',
+         'diplomacy.DeletingDestroy005FA4E0(0)',
+         'diplomacy.DeletingDestroy005FA4E0(1)',
+         '0x005FA470 initializes all ten +0xF4-series fields to 0x31',
+         '0x005FA470 initializes all ten +0x11C-series fields to 0x31',
+         '0x005FA470 initializes all ten +0x144-series bytes to one',
+         '0x005FA470 preserves the two reserved bytes at +0x14E',
+         '0x005FA470 stores -1 at +0x150',
+         '0x005FA500 reads sequential four-byte values into the +0xF4-series fields',
+         '0x005FA500 reads sequential four-byte values into the +0x11C-series fields',
+         '0x005FA500 reads sequential one-byte values into the +0x144-series fields',
+         '0x005FA500 calls the guarded read helper thirty times with one descriptor',
+         '0x005FA5C0 clears the field at +0xF0',
+         '0x005FA5C0 preserves each +0xF4-series field',
+         '0x005FA5C0 preserves each +0x11C-series field',
+         '0x005FA5C0 preserves each +0x144-series byte',
+         '0x005FA5C0 preserves the two reserved bytes at +0x14E',
+         '0x005FA5C0 preserves the field at +0x150',
+         '0x005FA4E0 clears +0xF0 through the scalar destructor',
+         '0x005FA4E0 closes the stream before freeing the Diplomacy AI component',
          'kEmotionalAIModuleTypeId = 0x3EC',
          'kEmotionalAIOwnerId = 0x66',
          'kEmotionalAIArgument008 = 0x77665544',

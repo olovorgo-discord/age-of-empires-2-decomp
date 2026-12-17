@@ -25,12 +25,17 @@
 //   0x005F6310 common-AI history stream toggle
 //   0x005F63A0 common-AI history record formatter
 //   0x005F6FA0 InfAI component constructor
+//   0x005FA470 Diplomacy AI component constructor
+//   0x005FA4E0 Diplomacy AI deleting destructor
+//   0x005FA500 Diplomacy AI alternate constructor
+//   0x005FA5C0 Diplomacy AI scalar destructor
 //   0x005F6FD0 InfAI deleting destructor
 //   0x005F6FF0 InfAI scalar destructor
 //
 // History globals are 0x00792A3C and 0x00680A3C.
 
 #include "ai_object_identity.h"
+#include "diplomacy_ai.h"
 #include "emotional_ai.h"
 #include "inf_ai.h"
 #include "resource_ai.h"
@@ -76,6 +81,20 @@ constexpr std::uint32_t kTradeAIOwnerId = 0x11;
 constexpr std::uint32_t kTradeAIArgument008 = 0xAABBCCDD;
 constexpr std::uint32_t kTradeAIAlternateOwnerId = 0x19;
 constexpr std::uint32_t kTradeAIUnusedArgument008 = 0x77665544;
+constexpr std::uint32_t kDiplomacyAIModuleTypeId = 0x3EB;
+constexpr std::uint32_t kDiplomacyAIOwnerId = 0x99;
+constexpr std::uint32_t kDiplomacyAIArgument008 = 0x12349ABC;
+constexpr std::uint32_t kDiplomacyAIDefaultField = 0x31;
+constexpr std::uint32_t kDiplomacyAIAlternateOwnerId = 0xAA;
+constexpr std::uint32_t kDiplomacyAIStreamDescriptor = 0x13579BDF;
+constexpr std::uint32_t kDiplomacyAIFieldF4Values[10] = {
+    0x101, 0x102, 0x103, 0x104, 0x105, 0x106, 0x107, 0x108, 0x109, 0x10A,
+};
+constexpr std::uint32_t kDiplomacyAIField11CValues[10] = {
+    0x201, 0x202, 0x203, 0x204, 0x205, 0x206, 0x207, 0x208, 0x209, 0x20A,
+};
+constexpr std::uint8_t kDiplomacyAIField144Values[10] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+constexpr char kDiplomacyAIName[] = "Diplomacy AI";
 constexpr std::uint32_t kEmotionalAIModuleTypeId = 0x3EC;
 constexpr std::uint32_t kEmotionalAIOwnerId = 0x66;
 constexpr std::uint32_t kEmotionalAIArgument008 = 0x77665544;
@@ -118,6 +137,7 @@ void *kStrategyAIObjectVtable = reinterpret_cast<void *>(0x00648BA0);
 void *kTacticalAIObjectVtable = reinterpret_cast<void *>(0x00648AE4);
 void *kTradeAIObjectVtable = reinterpret_cast<void *>(0x00648924);
 void *kInfAIObjectVtable = reinterpret_cast<void *>(0x00649100);
+void *kDiplomacyAIObjectVtable = reinterpret_cast<void *>(0x00649404);
 void *kEmotionalAIObjectVtable = reinterpret_cast<void *>(0x00649344);
 void *kResourceAIObjectVtable = reinterpret_cast<void *>(0x0063996C);
 void *kCorruptAIObjectVtable = reinterpret_cast<void *>(0x00BAD00);
@@ -216,6 +236,17 @@ void VerifyLayoutContracts() {
     static_assert(sizeof(aoe2::pc::AIObjectIdentity) == 0x0F0);
     static_assert(offsetof(aoe2::pc::TradeAIComponent, fieldF0) == 0x0F0);
     static_assert(sizeof(aoe2::pc::TradeAIComponent) == 0x0F4);
+    static_assert(offsetof(aoe2::pc::DiplomacyAIComponent, fieldF0) == 0x0F0);
+    static_assert(offsetof(aoe2::pc::DiplomacyAIComponent, fieldF4) == 0x0F4);
+    static_assert(sizeof(aoe2::pc::DiplomacyAIComponent::fieldF4) == 0x28);
+    static_assert(offsetof(aoe2::pc::DiplomacyAIComponent, field11C) == 0x11C);
+    static_assert(sizeof(aoe2::pc::DiplomacyAIComponent::field11C) == 0x28);
+    static_assert(offsetof(aoe2::pc::DiplomacyAIComponent, field144) == 0x144);
+    static_assert(sizeof(aoe2::pc::DiplomacyAIComponent::field144) == 0x0A);
+    static_assert(offsetof(aoe2::pc::DiplomacyAIComponent, reserved014E) == 0x14E);
+    static_assert(sizeof(aoe2::pc::DiplomacyAIComponent::reserved014E) == 0x02);
+    static_assert(offsetof(aoe2::pc::DiplomacyAIComponent, field150) == 0x150);
+    static_assert(sizeof(aoe2::pc::DiplomacyAIComponent) == 0x154);
     static_assert(offsetof(aoe2::pc::EmotionalAIComponent, fieldF0) == 0x0F0);
     static_assert(offsetof(aoe2::pc::EmotionalAIComponent, fieldF4) == 0x0F4);
     static_assert(sizeof(aoe2::pc::EmotionalAIComponent::fieldF4) == 0x18);
@@ -595,6 +626,167 @@ int main() {
                   {"free", PointerText(&emotional)},
               },
           "0x005FA0F0 closes the stream before freeing the Emotional AI component");
+
+    ResetHistoryDependencies();
+    aoe2::pc::DiplomacyAIComponent diplomacy{};
+    std::fill(reinterpret_cast<char *>(&diplomacy), reinterpret_cast<char *>(&diplomacy) + sizeof(diplomacy), '#');
+    diplomacy.vtablePointer = kCorruptAIObjectVtable;
+    aoe2::pc::DiplomacyAIComponent *diplomacyResult = diplomacy.Construct005FA470(kDiplomacyAIOwnerId, kDiplomacyAIArgument008);
+    Check(diplomacyResult == &diplomacy, "0x005FA470 returns the Diplomacy AI component");
+    Check(diplomacy.vtablePointer == kDiplomacyAIObjectVtable, "0x005FA470 installs the Diplomacy AI vtable");
+    Check(diplomacy.baseObject.vtablePointer == kEmbeddedAIObjectVtable,
+          "0x005FA470 constructs the embedded object through the identity constructor");
+    Check(diplomacy.baseObject.moduleTypeId == kDiplomacyAIModuleTypeId, "0x005FA470 supplies the Diplomacy AI module-type value 0x3EB");
+    CheckPrefix(diplomacy.baseObject.name, kDiplomacyAIName, 0x3F, "0x005FA470 copies and zero-pads the retail Diplomacy AI name");
+    Check(diplomacy.ownerId == kDiplomacyAIOwnerId, "0x005FA470 stores its first argument as the owner identifier");
+    Check(diplomacy.fieldF0 == nullptr, "0x005FA470 clears the field at +0xF0");
+    Check(std::all_of(diplomacy.fieldF4, diplomacy.fieldF4 + sizeof(diplomacy.fieldF4) / sizeof(diplomacy.fieldF4[0]),
+                      [](std::uint32_t value) { return value == kDiplomacyAIDefaultField; }),
+          "0x005FA470 initializes all ten +0xF4-series fields to 0x31");
+    Check(std::all_of(diplomacy.field11C, diplomacy.field11C + sizeof(diplomacy.field11C) / sizeof(diplomacy.field11C[0]),
+                      [](std::uint32_t value) { return value == kDiplomacyAIDefaultField; }),
+          "0x005FA470 initializes all ten +0x11C-series fields to 0x31");
+    Check(std::all_of(diplomacy.field144, diplomacy.field144 + sizeof(diplomacy.field144), [](std::uint8_t value) { return value == 1; }),
+          "0x005FA470 initializes all ten +0x144-series bytes to one");
+    Check(diplomacy.reserved014E[0] == '#' && diplomacy.reserved014E[1] == '#', "0x005FA470 preserves the two reserved bytes at +0x14E");
+    Check(diplomacy.field150 == 0xFFFFFFFFu, "0x005FA470 stores -1 at +0x150");
+    Check(std::memcmp(diplomacy.ownerName, "Unknown", sizeof("Unknown")) == 0,
+          "0x005FA470 copies the retail Unknown owner name through the identity constructor");
+    Check(diplomacy.field90 == 0 && diplomacy.field94 == 0, "0x005FA470 clears the identity fields at +0x90 and +0x94");
+    Check(diplomacy.field98 == 0 && diplomacy.historyLoggingEnabled == 0, "0x005FA470 clears the identity fields at +0x98 and +0x9C");
+    Check(diplomacy.fieldA0 == 0 && diplomacy.fieldA4 == 0, "0x005FA470 clears the identity fields at +0xA0 and +0xA4");
+    Check(diplomacy.fieldE4 == 5 && diplomacy.fieldE8 == 0x32 && diplomacy.fieldEC == 0,
+          "0x005FA470 initializes the identity construction fields at +0xE4 through +0xEC");
+    CheckEvent(0, "copy-base", std::string(kDiplomacyAIName) + "|" + PointerText(diplomacy.baseObject.name) + "|63");
+    Check(events.size() == 1, "0x005FA470 does not call the guarded read helper");
+
+    ResetHistoryDependencies();
+    std::fill(reinterpret_cast<char *>(&diplomacy), reinterpret_cast<char *>(&diplomacy) + sizeof(diplomacy), '#');
+    diplomacy.vtablePointer = kCorruptAIObjectVtable;
+    const auto appendGuardedReadU32 = [&](std::uint32_t value) {
+        guardedReadBytes.resize(guardedReadPosition + sizeof(value));
+        std::memcpy(guardedReadBytes.data() + guardedReadPosition, &value, sizeof(value));
+        guardedReadPosition += sizeof(value);
+    };
+    for (std::size_t index = 0; index < 10; ++index) {
+        appendGuardedReadU32(kDiplomacyAIFieldF4Values[index]);
+        appendGuardedReadU32(kDiplomacyAIField11CValues[index]);
+        guardedReadBytes.push_back(kDiplomacyAIField144Values[index]);
+        ++guardedReadPosition;
+    }
+    guardedReadPosition = 0;
+    aoe2::pc::DiplomacyAIComponent *alternateDiplomacyResult =
+        diplomacy.Construct005FA500(kDiplomacyAIAlternateOwnerId, kDiplomacyAIStreamDescriptor);
+    Check(alternateDiplomacyResult == &diplomacy, "0x005FA500 returns the Diplomacy AI component");
+    Check(diplomacy.vtablePointer == kDiplomacyAIObjectVtable, "0x005FA500 installs the Diplomacy AI vtable");
+    Check(diplomacy.baseObject.vtablePointer == kEmbeddedAIObjectVtable,
+          "0x005FA500 constructs the embedded object through the identity constructor");
+    Check(diplomacy.baseObject.moduleTypeId == kDiplomacyAIModuleTypeId, "0x005FA500 supplies the Diplomacy AI module-type value 0x3EB");
+    CheckPrefix(diplomacy.baseObject.name, kDiplomacyAIName, 0x3F, "0x005FA500 copies and zero-pads the retail Diplomacy AI name");
+    Check(diplomacy.ownerId == kDiplomacyAIAlternateOwnerId, "0x005FA500 stores its first argument as the owner identifier");
+    Check(diplomacy.fieldF0 == nullptr, "0x005FA500 clears the field at +0xF0");
+    for (std::size_t index = 0; index < 10; ++index) {
+        Check(diplomacy.fieldF4[index] == kDiplomacyAIFieldF4Values[index],
+              "0x005FA500 reads sequential four-byte values into the +0xF4-series fields");
+        Check(diplomacy.field11C[index] == kDiplomacyAIField11CValues[index],
+              "0x005FA500 reads sequential four-byte values into the +0x11C-series fields");
+        Check(diplomacy.field144[index] == kDiplomacyAIField144Values[index],
+              "0x005FA500 reads sequential one-byte values into the +0x144-series fields");
+    }
+    Check(diplomacy.reserved014E[0] == '#' && diplomacy.reserved014E[1] == '#', "0x005FA500 preserves the two reserved bytes at +0x14E");
+    Check(diplomacy.field150 == 0xFFFFFFFFu, "0x005FA500 stores -1 at +0x150");
+    CheckEvent(0, "copy-base", std::string(kDiplomacyAIName) + "|" + PointerText(diplomacy.baseObject.name) + "|63");
+    for (std::size_t index = 0; index < 10; ++index) {
+        const std::size_t eventIndex = 1 + index * 3;
+        CheckEvent(eventIndex, "read-guarded", std::to_string(kDiplomacyAIStreamDescriptor) + "|" + PointerText(&diplomacy.fieldF4[index]) + "|4");
+        CheckEvent(eventIndex + 1, "read-guarded",
+                   std::to_string(kDiplomacyAIStreamDescriptor) + "|" + PointerText(&diplomacy.field11C[index]) + "|4");
+        CheckEvent(eventIndex + 2, "read-guarded",
+                   std::to_string(kDiplomacyAIStreamDescriptor) + "|" + PointerText(&diplomacy.field144[index]) + "|1");
+    }
+    Check(events.size() == 31, "0x005FA500 calls the guarded read helper thirty times with one descriptor");
+
+    ResetHistoryDependencies();
+    SeedIdentity(diplomacy);
+    diplomacy.vtablePointer = kCorruptAIObjectVtable;
+    diplomacy.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    diplomacy.fieldF0 = &diplomacy;
+    for (std::size_t index = 0; index < 10; ++index) {
+        diplomacy.fieldF4[index] = 0x300 + static_cast<std::uint32_t>(index);
+        diplomacy.field11C[index] = 0x400 + static_cast<std::uint32_t>(index);
+        diplomacy.field144[index] = static_cast<std::uint8_t>(index);
+    }
+    diplomacy.reserved014E[0] = 'D';
+    diplomacy.reserved014E[1] = 'C';
+    diplomacy.field150 = 0x12345678;
+    diplomacy.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    diplomacy.ScalarDestroy005FA5C0();
+    Check(diplomacy.vtablePointer == kOuterAIObjectVtable,
+          "0x005FA5C0 tail-jumps to the identity scalar destructor and restores the outer identity vtable");
+    Check(diplomacy.baseObject.vtablePointer == kEmbeddedAIObjectVtable,
+          "0x005FA5C0 restores the embedded vtable after closing the shared history stream");
+    Check(diplomacy.fieldF0 == nullptr, "0x005FA5C0 clears the field at +0xF0");
+    for (std::size_t index = 0; index < 10; ++index) {
+        Check(diplomacy.fieldF4[index] == 0x300 + index, "0x005FA5C0 preserves each +0xF4-series field");
+        Check(diplomacy.field11C[index] == 0x400 + index, "0x005FA5C0 preserves each +0x11C-series field");
+        Check(diplomacy.field144[index] == index, "0x005FA5C0 preserves each +0x144-series byte");
+    }
+    Check(diplomacy.reserved014E[0] == 'D' && diplomacy.reserved014E[1] == 'C', "0x005FA5C0 preserves the two reserved bytes at +0x14E");
+    Check(diplomacy.field150 == 0x12345678, "0x005FA5C0 preserves the field at +0x150");
+    Check(CommonAIHistoryStream_00792A3C == nullptr, "0x005FA5C0 clears the shared history stream");
+    Check(diplomacy.fieldA0 == 0, "0x005FA5C0 clears the identity field at +0xA0");
+    Check(freedPointers.empty(), "0x005FA5C0 performs no deallocation");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}},
+          "0x005FA5C0 closes the shared history stream through the identity scalar destructor");
+
+    ResetHistoryDependencies();
+    SeedIdentity(diplomacy);
+    diplomacy.vtablePointer = kCorruptAIObjectVtable;
+    diplomacy.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    diplomacy.fieldF0 = &diplomacy;
+    for (std::size_t index = 0; index < 10; ++index) {
+        diplomacy.fieldF4[index] = 0x500 + index;
+        diplomacy.field11C[index] = 0x600 + index;
+        diplomacy.field144[index] = static_cast<std::uint8_t>(index + 1);
+    }
+    diplomacy.field150 = 0xDEADBEEF;
+    diplomacy.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::DiplomacyAIComponent *diplomacyFlagsZeroResult = diplomacy.DeletingDestroy005FA4E0(0);
+    Check(diplomacyFlagsZeroResult == &diplomacy, "0x005FA4E0 returns the Diplomacy AI component with flags zero");
+    Check(diplomacy.vtablePointer == kOuterAIObjectVtable, "0x005FA4E0 ends with the restored identity outer vtable");
+    Check(diplomacy.fieldF0 == nullptr, "0x005FA4E0 clears +0xF0 through the scalar destructor");
+    Check(diplomacy.field150 == 0xDEADBEEF, "0x005FA4E0 preserves +0x150 through the scalar destructor");
+    Check(freedPointers.empty(), "0x005FA4E0 does not free the Diplomacy AI component with flags zero");
+    Check(events == std::vector<DependencyEvent>{{"close", "stream"}}, "0x005FA4E0 closes the stream without freeing with flags zero");
+
+    ResetHistoryDependencies();
+    SeedIdentity(diplomacy);
+    diplomacy.vtablePointer = kCorruptAIObjectVtable;
+    diplomacy.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    diplomacy.fieldF0 = &diplomacy;
+    for (std::size_t index = 0; index < 10; ++index) {
+        diplomacy.fieldF4[index] = 0x700 + index;
+        diplomacy.field11C[index] = 0x800 + index;
+        diplomacy.field144[index] = static_cast<std::uint8_t>(index + 2);
+    }
+    diplomacy.field150 = 0xFEEDFACE;
+    diplomacy.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::DiplomacyAIComponent *diplomacyFlagsOneResult = diplomacy.DeletingDestroy005FA4E0(1);
+    Check(diplomacyFlagsOneResult == &diplomacy, "0x005FA4E0 returns the Diplomacy AI component with flags one");
+    Check(diplomacy.vtablePointer == kOuterAIObjectVtable, "0x005FA4E0 restores the identity outer vtable before freeing");
+    Check(diplomacy.fieldF0 == nullptr, "0x005FA4E0 clears +0xF0 before freeing");
+    Check(diplomacy.field150 == 0xFEEDFACE, "0x005FA4E0 preserves +0x150 before freeing");
+    Check(freedPointers.size() == 1, "0x005FA4E0 frees only the Diplomacy AI component when bit zero is set");
+    Check(freedPointers.at(0) == &diplomacy, "0x005FA4E0 passes the Diplomacy AI component to free memory");
+    Check(events ==
+              std::vector<DependencyEvent>{
+                  {"close", "stream"},
+                  {"free", PointerText(&diplomacy)},
+              },
+          "0x005FA4E0 closes the stream before freeing the Diplomacy AI component");
 
     ResetHistoryDependencies();
     aoe2::pc::InfAIComponent inf{};

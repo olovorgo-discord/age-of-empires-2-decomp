@@ -19,12 +19,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,336 Ninja build edges, compiled 1,221 production reconstruction translation
+1,338 Ninja build edges, compiled 1,222 production reconstruction translation
 units, and compiled 29 test translation units. The 29 test units comprise 14
 recovered native tests and fifteen modern PC-native behavior tests. The build
-promotes fifty-one PC-native source units, including thirty-five render-path
-sources, ten AI sources covering identity, construction, lifecycle, history,
-and the Emotional, Resource, Trade, Tactical, Strategy, and InfAI components, one
+promotes fifty-two PC-native source units, including thirty-five render-path
+sources, eleven AI sources covering identity, construction, lifecycle, history,
+and the Diplomacy, Emotional, Resource, Trade, Tactical, Strategy, and InfAI
+components, one
 game-world source, two UI sources, one performance source, and two memory
 helpers.
 
@@ -78,6 +79,18 @@ The newest AI identity callables are `0x005F62A0`, `0x005F62B0`, and
 that identifier, copies a `0x3F`-byte bounded owner name into the `+0x50`
 buffer, and falls back to the retail `"Unknown"` string for a null name. The
 second getter returns the positional field at `+0x98`.
+
+The Diplomacy AI component is at `0x005FA470`, `0x005FA4E0`,
+`0x005FA500`, and `0x005FA5C0`. Both constructors supply the retail
+`"Diplomacy AI"` name and module type `0x3EB`, clear `+0xF0`, install vtable
+`0x00649404`, preserve the two bytes at `+0x14E`, and store -1 at `+0x150`.
+The first constructor sets ten `+0xF4`-series and ten `+0x11C`-series fields to
+`0x31` and ten `+0x144`-series bytes to one. The alternate constructor consumes
+ten rounds of 4-byte, 4-byte, and 1-byte guarded reads from one stream
+descriptor. The scalar destructor clears `+0xF0`, preserves every other modeled
+field, and tail-transfers to the identity scalar destructor. The deleting
+destructor honors only bit zero and closes the shared history stream before
+freeing.
 
 The Emotional AI component is at `0x005F9FB0`, `0x005FA0F0`,
 `0x005FA110`, and `0x005FA280`. Both constructors supply the retail
@@ -248,6 +261,8 @@ the AI object identity notes are in
 [`analysis/ai_object_identity_5f62a0_5f6300.md`](analysis/ai_object_identity_5f62a0_5f6300.md),
 the AI object construction notes are in
 [`analysis/ai_object_construction_5f6100_5f624f.md`](analysis/ai_object_construction_5f6100_5f624f.md),
+the Diplomacy AI component notes are in
+[`analysis/diplomacy_ai_component_005fa470_005fa5df.md`](analysis/diplomacy_ai_component_005fa470_005fa5df.md),
 the Emotional AI component notes are in
 [`analysis/emotional_ai_component_005f9fb0_005fa29f.md`](analysis/emotional_ai_component_005f9fb0_005fa29f.md),
 the Resource AI component notes are in
