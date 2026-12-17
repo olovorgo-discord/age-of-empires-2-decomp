@@ -19,13 +19,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,360 Ninja build edges, compiled 1,227 production reconstruction translation
-units, and compiled 33 test translation units. The 33 test units comprise 14
-recovered native tests and nineteen modern PC-native behavior tests. The build
-promotes fifty-seven PC-native source units, including thirty-five render-path
-sources, sixteen AI sources covering identity, construction, lifecycle, history,
+1,365 Ninja build edges, compiled 1,228 production reconstruction translation
+units, and compiled 34 test translation units. The 34 test units comprise 14
+recovered native tests and twenty modern PC-native behavior tests. The build
+promotes fifty-eight PC-native source units, including thirty-five render-path
+sources, seventeen AI sources covering identity, construction, lifecycle, history,
 and the ConAI, Diplomacy, Emotional, Resource, Trade, Tactical, Strategy, and
-InfAI components, object helpers, plan updater, and serializer, one
+InfAI components, object helpers, plan updater, serializer, query methods,
+and position lookups, one
 game-world source, two UI sources, one performance source, and two memory
 helpers.
 
@@ -116,6 +117,16 @@ updates the matched item's `+0x78`. The other two clear `+0x74` and `+0x78`,
 read `+0x0C`, pass `-1` to `0x005CA680`, optionally decrement `+0x7C`, and
 return `+0x0C`, or `-1` when no item matches. The native fixture uses a count of
 zero with three linked items and two duplicate positions.
+
+The ConAI position lookup slice spans `0x005FBF70` through `0x005FC0BF`. The
+parallel vtable methods at `0x005FBF70` and `0x005FBFA0` pass coordinates to
+the shared lookup at `0x005FBFD0`, then increment or decrement the selected
+item's `+0x7C` field once for each positive repeat count. A missing result is
+checked for null before the count is read. `0x005FBFD0` searches the first
+list and then the second list, while `0x005FC070` searches only the second
+list. Neither lookup consults either stored list count or detects cycles.
+Detailed evidence is in
+[`analysis/conai_position_lookups_005fbf70_005fc0bf.md`](analysis/conai_position_lookups_005fbf70_005fc0bf.md).
 
 The ConAI helper ranges are `0x005FC0C0` through `0x005FC30F` and
 `0x005FD640` through `0x005FD84F`. They recover the base-object default,
@@ -310,6 +321,10 @@ the AI object construction notes are in
 [`analysis/ai_object_construction_5f6100_5f624f.md`](analysis/ai_object_construction_5f6100_5f624f.md),
 the ConAI component notes are in
 [`analysis/conai_component_005fada0_005fb44f.md`](analysis/conai_component_005fada0_005fb44f.md),
+the ConAI query-method notes are in
+[`analysis/conai_query_methods_005fbe10_005fbf6f.md`](analysis/conai_query_methods_005fbe10_005fbf6f.md),
+the ConAI position lookup notes are in
+[`analysis/conai_position_lookups_005fbf70_005fc0bf.md`](analysis/conai_position_lookups_005fbf70_005fc0bf.md),
 the Diplomacy AI component notes are in
 [`analysis/diplomacy_ai_component_005fa470_005fa5df.md`](analysis/diplomacy_ai_component_005fa470_005fa5df.md),
 the Emotional AI component notes are in

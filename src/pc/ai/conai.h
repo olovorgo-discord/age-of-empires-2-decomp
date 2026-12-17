@@ -100,6 +100,10 @@ struct ConAIComponent : AIObjectIdentity {
     void MatchQuerySetField78_005FBE10(const ConAIObject *query, std::uint32_t value);
     std::uint32_t MatchQueryGetField0C_005FBE60(const ConAIObject *query, std::uint32_t flag);
     std::uint32_t MatchPositionGetField0C_005FBEE0(float x, float y, std::uint32_t flag);
+    void MatchPositionIncrementField7C_005FBF70(float x, float y, std::int32_t count);
+    void MatchPositionDecrementField7C_005FBFA0(float x, float y, std::int32_t count);
+    ConAIObject *FindPositionFirstOrSecondList_005FBFD0(float x, float y);
+    ConAIObject *FindPositionSecondList_005FC070(float x, float y);
     void DestroyFirstList005FC0C0();
     void DestroySecondList005FC110();
 };

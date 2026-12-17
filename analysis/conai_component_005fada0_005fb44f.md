@@ -367,6 +367,15 @@ source count to 54, the production reconstruction translation-unit count to
 registered PC-native CTest executable count to 15. All 15 registered CTest
 executables and both retail-data checks passed.
 
+The position-lookup slice at `0x005FBF70`, `0x005FBFA0`, `0x005FBFD0`, and
+`0x005FC070` adds `src/pc/ai/conai_position_lookups_005fbf70_005fc0bf.cpp` and
+`src/pc/ai/pc_conai_position_lookup_test.cpp`, bringing the current totals to
+58 promoted PC-native source units, 1,228 production reconstruction
+translation units, 34 recovered and PC-native test translation units, and 19
+registered PC-native CTest executables. All 19 registered CTest executables
+and both retail-data checks passed. The detailed position-lookup evidence is
+[`conai_position_lookups_005fbf70_005fc0bf.md`](conai_position_lookups_005fbf70_005fc0bf.md).
+
 The query-method slice at `0x005FBE10`, `0x005FBE60`, and `0x005FBEE0` adds
 `src/pc/ai/conai_query_methods_005fbe10_005fbf6f.cpp` and
 `src/pc/ai/pc_conai_query_methods_test.cpp`, bringing the current totals to 57

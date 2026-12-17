@@ -478,6 +478,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             158,
         ),
         (
+            "conai_position_lookups_005fbf70_005fc0bf_disassembly.txt",
+            0x5FBF70,
+            0x5FC0C0,
+            "4DB0CFC1BF3E39A38611C214E56F11F739271AAFE1C7737423E36F93597F2EA6",
+            145,
+        ),
+        (
             "conai_derived_object_005fc0c0_005fc30f_disassembly.txt",
             0x5FC0C0,
             0x5FC310,
@@ -605,14 +612,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,360 build edges" in normalized_analysis
+    assert "executed 1,365 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,227 production reconstruction translation units" in normalized_analysis
+    assert "1,228 production reconstruction translation units" in normalized_analysis
     assert "1,256" in normalized_analysis
-    assert "33 test units comprise" in normalized_analysis
-    assert "All fifty-seven promoted source units" in normalized_analysis
+    assert "34 test units comprise" in normalized_analysis
+    assert "All fifty-eight promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -984,6 +991,56 @@ def test_pc_conai_query_methods_analysis_documents_evidence() -> None:
         assert token in normalized_analysis, token
 
 
+def test_pc_conai_position_lookup_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "conai_position_lookups_005fbf70_005fc0bf.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FBF70",
+        "0x005FBFA0",
+        "0x005FBFD0",
+        "0x005FC070",
+        "0x005FC0BF",
+        "0x00639ED8",
+        "0x00649518",
+        "0x00639EDC",
+        "0x0064951C",
+        "0x00493975",
+        "0x004A69AE",
+        "0x004A7599",
+        "0x005FBAF0",
+        "0x005FBF7C",
+        "0x005FBFAC",
+        "336 bytes",
+        "145",
+        "4DB0CFC1BF3E39A38611C214E56F11F739271AAFE1C7737423E36F93597F2EA6",
+        "The second two callables are absent from those vtable slots.",
+        "All method names here are observational reconstruction names.",
+        "The third argument is a signed 32-bit repeat count.",
+        "tested for null before the repeat count is read.",
+        "A missing position therefore returns safely even when the repeat count is positive.",
+        "a positive count invokes one accessor once per repetition.",
+        "The decrement helper clamps a negative result to zero after each call.",
+        "component offset `+0x160`",
+        "inline sentinel at `+0xF4`",
+        "component offset `+0x1E4`",
+        "inline sentinel at `+0x178`",
+        "A partial coordinate match is therefore a miss and advances to the next item.",
+        "returns the first-list duplicate before consulting the second list.",
+        "Positive-count wrappers miss safely when both lists contain no match.",
+        "exercising the retail clamp in `0x005FC2E0`.",
+        "caused a positive-count partial-coordinate miss to dereference a null item.",
+        "exactly four unresolved external methods",
+        "fatal error LNK1120: 4 unresolved externals",
+        "Final linked-image placement and byte equivalence remain pending.",
+    ):
+        assert token in normalized_analysis, token
+
+
 def test_pc_resource_ai_analysis_documents_evidence() -> None:
     analysis = (
         (PROJECT_ROOT / "analysis" / "resource_ai_component_0048a030_0048a11f.md")
@@ -1318,6 +1375,29 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "item->GetField50_005FD7D0() == x",
             "item->GetField54_005FD7E0() == y",
             "does not detect cycles",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "conai_position_lookups_005fbf70_005fc0bf.cpp": (
+            "0x005FBF70",
+            "0x005FBFA0",
+            "0x005FBFD0",
+            "0x005FC070",
+            "0x005FC0BF",
+            "0x005FC2D0",
+            "0x005FC2E0",
+            "0x005FD7D0",
+            "0x005FD7E0",
+            "MatchPositionIncrementField7C_005FBF70",
+            "MatchPositionDecrementField7C_005FBFA0",
+            "FindPositionFirstOrSecondList_005FBFD0",
+            "FindPositionSecondList_005FC070",
+            "item != nullptr",
+            "remaining > 0",
+            "item->IncrementField7C_005FC2D0()",
+            "item->DecrementField7C_005FC2E0()",
+            "item->GetField50_005FD7D0() == x",
+            "item->GetField54_005FD7E0() == y",
+            "or detects cycles",
             "Byte-equivalence verification is still pending.",
         ),
         "conai_object_helpers_005fc0c0_005fc30f_005fd640_005fd84f.cpp": (
@@ -4071,6 +4151,38 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in conai_query_test, token
 
+    conai_position_test_path = ai_root / "pc_conai_position_lookup_test.cpp"
+    assert conai_position_test_path.is_file()
+    conai_position_test = conai_position_test_path.read_text(encoding="utf-8")
+    for token in (
+        "// Native behavior coverage for 0x005FBF70 through 0x005FC0BF.",
+        "InitializeItem(firstItems[0], 1.0f, 2.0f, 3)",
+        "InitializeItem(firstItems[1], 5.0f, 6.0f, 20)",
+        "InitializeItem(secondItems[0], 1.0f, 2.0f, 1)",
+        "InitializeItem(secondItems[1], 5.0f, 6.0f, 30)",
+        "component.fieldF0 = -11",
+        "component.field174 = 13",
+        'component.FindPositionFirstOrSecondList_005FBFD0(1.0f, 2.0f) == &firstItems[0]',
+        '"0x005FBFD0 prefers the first-list position match over a later second-list duplicate"',
+        'component.FindPositionSecondList_005FC070(1.0f, 2.0f) == &secondItems[0]',
+        '"0x005FC070 finds the first second-list match"',
+        'component.FindPositionFirstOrSecondList_005FBFD0(9.0f, 9.0f) == nullptr',
+        '"0x005FBFD0 returns null when both lists miss the position"',
+        "component.MatchPositionIncrementField7C_005FBF70(1.0f, 2.0f, 3)",
+        '"0x005FBF70 increments the first-list match\'s field at +0x7C three times"',
+        "component.MatchPositionDecrementField7C_005FBFA0(1.0f, 2.0f, 2)",
+        '"0x005FBFA0 decrements the first-list match\'s field at +0x7C twice"',
+        'component.FindPositionFirstOrSecondList_005FBFD0(9.0f, 10.0f) == nullptr',
+        '"positive-count wrappers make no mutation after both lists miss"',
+        '"0x005FBF70 falls back to a second-list match after the first list misses"',
+        '"0x005FBFA0 clamps the decrement of +0x7C at zero"',
+        "component.fieldF4.field6C = nullptr",
+        '"0x005FBFD0 skips a null first-list head and reaches the second list"',
+        "component.fieldF4.field6C = &component.fieldF4",
+        '"0x005FBFD0 handles empty self-linked sentinels"',
+    ):
+        assert token in conai_position_test, token
+
     cmake = (PROJECT_ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
     assert re.search(r"^    pc$", cmake, re.MULTILINE) is not None
     assert "add_library(aoe2_pc_promoted STATIC ${PC_PROMOTED_SOURCES})" in cmake
@@ -4136,6 +4248,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert (
         "add_test(NAME aoe2_pc_conai_query_methods_tests COMMAND "
         "aoe2_pc_conai_query_methods_test)"
+    ) in cmake
+    assert "add_executable(aoe2_pc_conai_position_lookup_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_conai_position_lookup_test)" in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_conai_position_lookup_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_conai_position_lookup_tests COMMAND "
+        "aoe2_pc_conai_position_lookup_test)"
     ) in cmake
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
@@ -4316,7 +4440,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_conai_component_serialize_test'",
         "'aoe2_pc_conai_plan_helpers_test'",
         "'aoe2_pc_conai_query_methods_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests)$",
+        "'aoe2_pc_conai_position_lookup_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_position_lookup_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

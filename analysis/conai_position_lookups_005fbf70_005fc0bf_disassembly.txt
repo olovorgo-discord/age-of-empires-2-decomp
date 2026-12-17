@@ -1,0 +1,145 @@
+005FBF70 8b442408             mov      eax, dword ptr [esp + 8]
+005FBF74 8b542404             mov      edx, dword ptr [esp + 4]
+005FBF78 56                   push     esi
+005FBF79 57                   push     edi
+005FBF7A 50                   push     eax
+005FBF7B 52                   push     edx
+005FBF7C e84f000000           call     0x5fbfd0
+005FBF81 8bf0                 mov      esi, eax
+005FBF83 85f6                 test     esi, esi
+005FBF85 7412                 je       0x5fbf99
+005FBF87 8b7c2414             mov      edi, dword ptr [esp + 0x14]
+005FBF8B 85ff                 test     edi, edi
+005FBF8D 7e0a                 jle      0x5fbf99
+005FBF8F 8bce                 mov      ecx, esi
+005FBF91 e84a030000           call     0x5fc2e0
+005FBF96 4f                   dec      edi
+005FBF97 75f6                 jne      0x5fbf8f
+005FBF99 5f                   pop      edi
+005FBF9A 5e                   pop      esi
+005FBF9B c20c00               ret      0xc
+005FBF9E 90                   nop
+005FBF9F 90                   nop
+005FBFA0 8b442408             mov      eax, dword ptr [esp + 8]
+005FBFA4 8b542404             mov      edx, dword ptr [esp + 4]
+005FBFA8 56                   push     esi
+005FBFA9 57                   push     edi
+005FBFAA 50                   push     eax
+005FBFAB 52                   push     edx
+005FBFAC e81f000000           call     0x5fbfd0
+005FBFB1 8bf0                 mov      esi, eax
+005FBFB3 85f6                 test     esi, esi
+005FBFB5 7412                 je       0x5fbfc9
+005FBFB7 8b7c2414             mov      edi, dword ptr [esp + 0x14]
+005FBFBB 85ff                 test     edi, edi
+005FBFBD 7e0a                 jle      0x5fbfc9
+005FBFBF 8bce                 mov      ecx, esi
+005FBFC1 e80a030000           call     0x5fc2d0
+005FBFC6 4f                   dec      edi
+005FBFC7 75f6                 jne      0x5fbfbf
+005FBFC9 5f                   pop      edi
+005FBFCA 5e                   pop      esi
+005FBFCB c20c00               ret      0xc
+005FBFCE 90                   nop
+005FBFCF 90                   nop
+005FBFD0 53                   push     ebx
+005FBFD1 56                   push     esi
+005FBFD2 57                   push     edi
+005FBFD3 8bf9                 mov      edi, ecx
+005FBFD5 8bb760010000         mov      esi, dword ptr [edi + 0x160]
+005FBFDB 8d9ff4000000         lea      ebx, [edi + 0xf4]
+005FBFE1 3bf3                 cmp      esi, ebx
+005FBFE3 742f                 je       0x5fc014
+005FBFE5 85f6                 test     esi, esi
+005FBFE7 742b                 je       0x5fc014
+005FBFE9 8bce                 mov      ecx, esi
+005FBFEB e8e0170000           call     0x5fd7d0
+005FBFF0 d85c2410             fcomp    dword ptr [esp + 0x10]
+005FBFF4 dfe0                 fnstsw   ax
+005FBFF6 f6c440               test     ah, 0x40
+005FBFF9 7412                 je       0x5fc00d
+005FBFFB 8bce                 mov      ecx, esi
+005FBFFD e8de170000           call     0x5fd7e0
+005FC002 d85c2414             fcomp    dword ptr [esp + 0x14]
+005FC006 dfe0                 fnstsw   ax
+005FC008 f6c440               test     ah, 0x40
+005FC00B 754e                 jne      0x5fc05b
+005FC00D 8b766c               mov      esi, dword ptr [esi + 0x6c]
+005FC010 3bf3                 cmp      esi, ebx
+005FC012 75d1                 jne      0x5fbfe5
+005FC014 8bb7e4010000         mov      esi, dword ptr [edi + 0x1e4]
+005FC01A 81c778010000         add      edi, 0x178
+005FC020 3bf7                 cmp      esi, edi
+005FC022 742f                 je       0x5fc053
+005FC024 85f6                 test     esi, esi
+005FC026 742b                 je       0x5fc053
+005FC028 8bce                 mov      ecx, esi
+005FC02A e8a1170000           call     0x5fd7d0
+005FC02F d85c2410             fcomp    dword ptr [esp + 0x10]
+005FC033 dfe0                 fnstsw   ax
+005FC035 f6c440               test     ah, 0x40
+005FC038 7412                 je       0x5fc04c
+005FC03A 8bce                 mov      ecx, esi
+005FC03C e89f170000           call     0x5fd7e0
+005FC041 d85c2414             fcomp    dword ptr [esp + 0x14]
+005FC045 dfe0                 fnstsw   ax
+005FC047 f6c440               test     ah, 0x40
+005FC04A 750f                 jne      0x5fc05b
+005FC04C 8b766c               mov      esi, dword ptr [esi + 0x6c]
+005FC04F 3bf7                 cmp      esi, edi
+005FC051 75d1                 jne      0x5fc024
+005FC053 5f                   pop      edi
+005FC054 5e                   pop      esi
+005FC055 33c0                 xor      eax, eax
+005FC057 5b                   pop      ebx
+005FC058 c20800               ret      8
+005FC05B 8bc6                 mov      eax, esi
+005FC05D 5f                   pop      edi
+005FC05E 5e                   pop      esi
+005FC05F 5b                   pop      ebx
+005FC060 c20800               ret      8
+005FC063 90                   nop
+005FC064 90                   nop
+005FC065 90                   nop
+005FC066 90                   nop
+005FC067 90                   nop
+005FC068 90                   nop
+005FC069 90                   nop
+005FC06A 90                   nop
+005FC06B 90                   nop
+005FC06C 90                   nop
+005FC06D 90                   nop
+005FC06E 90                   nop
+005FC06F 90                   nop
+005FC070 56                   push     esi
+005FC071 8bb1e4010000         mov      esi, dword ptr [ecx + 0x1e4]
+005FC077 57                   push     edi
+005FC078 8db978010000         lea      edi, [ecx + 0x178]
+005FC07E 3bf7                 cmp      esi, edi
+005FC080 742f                 je       0x5fc0b1
+005FC082 85f6                 test     esi, esi
+005FC084 742b                 je       0x5fc0b1
+005FC086 8bce                 mov      ecx, esi
+005FC088 e843170000           call     0x5fd7d0
+005FC08D d85c240c             fcomp    dword ptr [esp + 0xc]
+005FC091 dfe0                 fnstsw   ax
+005FC093 f6c440               test     ah, 0x40
+005FC096 7412                 je       0x5fc0aa
+005FC098 8bce                 mov      ecx, esi
+005FC09A e841170000           call     0x5fd7e0
+005FC09F d85c2410             fcomp    dword ptr [esp + 0x10]
+005FC0A3 dfe0                 fnstsw   ax
+005FC0A5 f6c440               test     ah, 0x40
+005FC0A8 750e                 jne      0x5fc0b8
+005FC0AA 8b766c               mov      esi, dword ptr [esi + 0x6c]
+005FC0AD 3bf7                 cmp      esi, edi
+005FC0AF 75d1                 jne      0x5fc082
+005FC0B1 5f                   pop      edi
+005FC0B2 33c0                 xor      eax, eax
+005FC0B4 5e                   pop      esi
+005FC0B5 c20800               ret      8
+005FC0B8 8bc6                 mov      eax, esi
+005FC0BA 5f                   pop      edi
+005FC0BB 5e                   pop      esi
+005FC0BC c20800               ret      8
+005FC0BF 90                   nop
