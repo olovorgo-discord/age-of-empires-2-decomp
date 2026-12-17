@@ -19,13 +19,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,338 Ninja build edges, compiled 1,222 production reconstruction translation
+1,340 Ninja build edges, compiled 1,223 production reconstruction translation
 units, and compiled 29 test translation units. The 29 test units comprise 14
 recovered native tests and fifteen modern PC-native behavior tests. The build
-promotes fifty-two PC-native source units, including thirty-five render-path
-sources, eleven AI sources covering identity, construction, lifecycle, history,
-and the Diplomacy, Emotional, Resource, Trade, Tactical, Strategy, and InfAI
-components, one
+promotes fifty-three PC-native source units, including thirty-five render-path
+sources, twelve AI sources covering identity, construction, lifecycle, history,
+and the ConAI, Diplomacy, Emotional, Resource, Trade, Tactical, Strategy, and
+InfAI components, one
 game-world source, two UI sources, one performance source, and two memory
 helpers.
 
@@ -79,6 +79,18 @@ The newest AI identity callables are `0x005F62A0`, `0x005F62B0`, and
 that identifier, copies a `0x3F`-byte bounded owner name into the `+0x50`
 buffer, and falls back to the retail `"Unknown"` string for a null name. The
 second getter returns the positional field at `+0x98`.
+
+The ConAI base component is at `0x005FADA0`, `0x005FAEA0`, and
+`0x005FB3D0`. Its constructor supplies the retail `"ConAI"` name and module
+type `0x3EA`, clears the two signed list counts at `+0xF0` and `+0x174`,
+constructs two inline 0x80-byte objects at `+0xF4` and `+0x178` through
+`0x005FC160`, installs vtable `0x006494C4`, restores both objects’ `+0x6C` and
+`+0x70` fields to point back to themselves, stores `-1.0f` at `+0x2FC`,
+`+0x300`, and `+0x304`, stores -1 at `+0x308` and `+0x30C`, stores zero at
+`+0x310`, and writes one terminator to `+0x1F8`. The scalar destructor resets
+both inline objects and clears both counts through `0x005FC0C0` and
+`0x005FC110`. The direct wrappers `0x004A60B0` and `0x004A6100` clear the
+first outer field at `+0x314`, proving the component size is `0x314` bytes.
 
 The Diplomacy AI component is at `0x005FA470`, `0x005FA4E0`,
 `0x005FA500`, and `0x005FA5C0`. Both constructors supply the retail
@@ -261,6 +273,8 @@ the AI object identity notes are in
 [`analysis/ai_object_identity_5f62a0_5f6300.md`](analysis/ai_object_identity_5f62a0_5f6300.md),
 the AI object construction notes are in
 [`analysis/ai_object_construction_5f6100_5f624f.md`](analysis/ai_object_construction_5f6100_5f624f.md),
+the ConAI component notes are in
+[`analysis/conai_component_005fada0_005fb44f.md`](analysis/conai_component_005fada0_005fb44f.md),
 the Diplomacy AI component notes are in
 [`analysis/diplomacy_ai_component_005fa470_005fa5df.md`](analysis/diplomacy_ai_component_005fa470_005fa5df.md),
 the Emotional AI component notes are in

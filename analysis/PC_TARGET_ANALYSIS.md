@@ -70,15 +70,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 ```
 
 The clean build completed with exit code 0 using Visual Studio 2026, MSVC toolset
-14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,338 build edges. It
-compiled 1,222 production reconstruction translation units and 29 recovered
+14.50.35717, compiler 19.50, and CMake 4.2.3. The clean Ninja graph executed 1,340 build edges. It
+compiled 1,223 production reconstruction translation units and 29 recovered
 and PC-native test translation units. The 29 test units comprise 14 recovered
 native tests and fifteen modern PC-native behavior tests. The main output is
 `build/windows-msvc-x86/aoe2_generic_reconstruction.lib`.
 
 ## PC-native source promotions
 
-All fifty-two promoted source units are 32-bit x86 reconstruction slices.
+All fifty-three promoted source units are 32-bit x86 reconstruction slices.
 Thirty-five render-path sources use `thiscall`, including the two global-state
 setters. The AI identity source contributes three thiscall methods, with two
 plain `RET` getters and one `RET 8` setter. The Trade AI component source
@@ -106,7 +106,17 @@ tail-transfers to the identity scalar destructor. Its first constructor fills
 ten `+0xF4`-series and ten `+0x11C`-series fields with `0x31`, sets ten
 `+0x144`-series bytes to one, and stores -1 at `+0x150`. Its alternate
 constructor consumes ten rounds of 4-byte, 4-byte, and 1-byte guarded reads from
-one descriptor. The AI construction source contributes two thiscall
+one descriptor. The ConAI component source contributes one `RET 8`
+constructor, one `RET 4` deleting destructor, and one scalar destructor that
+resets two inline lists and tail-transfers to the identity scalar destructor.
+The constructor supplies the retail `"ConAI"` name and module type `0x3EA`,
+constructs two 0x80-byte inline objects through `0x005FC160`, restores both
+objects' `+0x6C` and `+0x70` fields to themselves, initializes three float
+fields to `-1.0f`, stores -1 at two fields, stores zero at `+0x310`, and writes
+one terminator to `+0x1F8`. The scalar destructor clears the signed counts at
+`+0xF0` and `+0x174` and resets both inline objects. Direct wrappers at
+`0x004A60B0` and `0x004A6100` clear `+0x314` after each constructor call,
+fixing the ConAI component size at `0x314` bytes. The AI construction source contributes two thiscall
 constructors, with one `RET 8` embedded constructor and one `RET 0x10` outer
 constructor. The AI lifecycle source contributes two deleting destructors
 with `RET 4` and two scalar destructors with plain `RET`. The common-AI history source contributes one `RET 4` thiscall method and
@@ -185,6 +195,7 @@ remains pending.
 | `0x00576B70` to `0x00576B7C` | 16 bytes including three trailing NOP bytes through `0x00576B80` | Store one argument in the positional global-state field at `+0x148` | `src/pc/render/global_state_setter_576b70.cpp` |
 | `0x005F6100` to `0x005F615F` | 96 bytes including the embedded constructor and four trailing NOP bytes | Store the module-type value at `+0x08`, install the embedded vtable, copy `0x3F` name bytes into `+0x0C`, and return the embedded object | `src/pc/ai/ai_object_construction_5f6100_5f6240.cpp` |
 | `0x005F61B0` to `0x005F624F` | 160 bytes including the outer constructor and thirteen trailing NOP bytes | Construct the embedded object, store the owner ID at `+0x4C`, clear selected fields, initialize `+0xE4` through `+0xEC`, install the outer vtable, and copy `"Unknown"` to `+0x50` | `src/pc/ai/ai_object_construction_5f6100_5f6240.cpp` |
+| `0x005FADA0` to `0x005FB44F` | 1712 bytes including the ConAI constructor, deleting destructor, alternate constructor, scalar destructor, and symbol-group padding | Supply the retail `"ConAI"` name and module type `0x3EA`, construct two 0x80-byte inline objects, clear signed list counts, restore the list link fields, initialize the float and integer fields, write one terminator to `+0x1F8`, reset both lists on scalar destruction, and preserve the `0x314` component extent | `src/pc/ai/conai_component_005fada0_005fb44f.cpp` |
 | `0x005FA470` to `0x005FA5DF` | 368 bytes including two Diplomacy AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Diplomacy AI"` name and module type `0x3EB`, install vtable `0x00649404`, clear `+0xF0`, initialize ten `+0xF4`-series and ten `+0x11C`-series fields, set ten `+0x144`-series bytes, store -1 at `+0x150`, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/diplomacy_ai_component_005fa470_005fa5df.cpp` |
 | `0x005F9FB0` to `0x005FA29F` | 752 bytes including two Emotional AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Emotional AI"` name and module type `0x3EC`, install vtable `0x00649344`, clear `+0xF0`, initialize six `+0xF4`-series fields, copy six retail stance strings into 30-byte regions, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/emotional_ai_component_005f9fb0_005fa29f.cpp` |
 | `0x0048A030` to `0x0048A11F` | 240 bytes including two Resource AI component constructors, both destructors, and symbol-group padding | Supply the retail `"Resource AI"` and `"ResAI"` names and module type `0x3EF`, install vtable `0x0063996C`, store constructor argument two at `+0xF4`, move four alternate-constructor source bytes through `0x00542850`, and tail-transfer scalar destruction to `0x005F6250` | `src/pc/ai/resource_ai_component_0048a030_0048a11f.cpp` |
@@ -603,15 +614,17 @@ executable as `aoe2_pc_game_session_performance_tests`.
 `src/pc/ai/pc_ai_object_identity_test.cpp` records the `+0x00`, `+0x04`,
 `+0x08`, `+0x0C`, `+0x4C`, `+0x50`, `+0x90`, `+0x94`, `+0x98`, `+0x9C`,
 `+0xA0`, `+0xA4`, `+0xE4`, `+0xE8`, `+0xEC`, and `+0xF0` layout. It also
-covers the Diplomacy, Emotional, Resource, Trade, Tactical, Strategy, and InfAI
-component constructors and their destructor sets, including the retail
-`"Diplomacy AI"`, `"Emotional AI"`,
+covers the ConAI, Diplomacy, Emotional, Resource, Trade, Tactical, Strategy,
+and InfAI component constructors and their destructor sets, including the retail
+`"ConAI"`, `"Diplomacy AI"`, `"Emotional AI"`,
 `"Resource AI"`,
 `"ResAI"`, `"Trade AI"`, `"TacAI"`, `"Strategy AI"`, and `"InfAI"` names,
 module types `0x3EC`, `0x3EF`, `0x3F2`, `0x3F1`, `0x3F0`, and `0x3ED`, the
 first-argument-to-owner-ID transfers, Resource's six-word first-constructor
 convention and argument-two-to-`+0xF4` transfer, its alternate guarded-helper
-call, Diplomacy's ten `+0xF4`-series fields, ten `+0x11C`-series fields, ten
+call, ConAI's two 0x80-byte inline objects, two signed list counts, reset list
+links, three float fields, three integer fields, and the caller-established
+`0x314` component size, Diplomacy's ten `+0xF4`-series fields, ten `+0x11C`-series fields, ten
 `+0x144`-series bytes, thirty unchanged-descriptor helper calls, and preserved
 `+0x14E` and `+0x150`, Emotional's six `+0xF4`-series fields, six unchanged-source helper calls,
 six retail stance strings, and cleared `+0xF0`, Trade's two constructor
@@ -642,10 +655,10 @@ consumes the return value.
 
 | Corpus group | Translation-unit count |
 |---|---:|
-| Selected high-level C++ sources | 1,251 |
-| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,222 |
+| Selected high-level C++ sources | 1,252 |
+| Production reconstruction units in `aoe2_generic_reconstruction.lib` | 1,223 |
 | Recovered native test units | 14 |
-| Promoted PC-native production source units | 52 |
+| Promoted PC-native production source units | 53 |
 | Modern PC-native behavior test units | 15 |
 | Remaining PlayStation 2 and KCET C++ units | 775 |
 | Remaining PlayStation 2 and KCET C units | 29 |

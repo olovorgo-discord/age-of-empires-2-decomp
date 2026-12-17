@@ -450,6 +450,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             6,
         ),
         (
+            "conai_component_005fada0_005fb44f_disassembly.txt",
+            0x5FADA0,
+            0x5FB450,
+            "899443A8ADE658D39F10644DDEAAD217649E89A4984C014F4FF76727B3AB298A",
+            535,
+        ),
+        (
             "diplomacy_ai_component_005fa470_005fa5df_disassembly.txt",
             0x5FA470,
             0x5FA5E0,
@@ -563,14 +570,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,338 build edges" in normalized_analysis
+    assert "executed 1,340 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,222 production reconstruction translation units" in normalized_analysis
-    assert "1,251" in normalized_analysis
+    assert "1,223 production reconstruction translation units" in normalized_analysis
+    assert "1,252" in normalized_analysis
     assert "29 test units comprise" in normalized_analysis
-    assert "All fifty-two promoted source units" in normalized_analysis
+    assert "All fifty-three promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -635,6 +642,40 @@ def test_pc_diplomacy_ai_analysis_documents_evidence() -> None:
         "one unchanged stream descriptor",
         "Diplomacy AI component size of `0x154` bytes",
         "The larger retail Diplomacy AI-derived object beginning at `+0x154` is not modeled",
+    ):
+        assert token in normalized_analysis, token
+
+
+def test_pc_conai_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "conai_component_005fada0_005fb44f.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "1712 bytes, 535 instructions",
+        "899443A8ADE658D39F10644DDEAAD217649E89A4984C014F4FF76727B3AB298A",
+        "0x005FADA0",
+        "0x005FAEA0",
+        "0x005FAEC0",
+        "0x005FB3D0",
+        "0x006494C4",
+        "0x004A60BF",
+        "0x004A610F",
+        "0x005FAEA3",
+        "0x004AA11",
+        "RET 8 establishes two four-byte stack arguments",
+        "clears +0xF0 and +0x174",
+        "two inline 0x80-byte ConAI objects at +0xF4 and +0x178",
+        "stores -1.0f at +0x2FC, +0x300, and +0x304",
+        "stores -1 at +0x308 and +0x30C and zero at +0x310",
+        "writes one terminator byte to +0x1F8",
+        "calls first-list cleanup helper 0x005FC0C0 only when +0xF0 is non-null",
+        "calls second-list cleanup helper 0x005FC110 unconditionally",
+        "The larger alternate constructor at 0x005FAEC0 is not reconstructed in this component slice",
+        "ConAI component size of `0x314` bytes",
     ):
         assert token in normalized_analysis, token
 
@@ -820,6 +861,45 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     performance_root = PROJECT_ROOT / "src" / "pc" / "performance"
     ai_root = PROJECT_ROOT / "src" / "pc" / "ai"
     expected_ai_sources = {
+        "conai_component_005fada0_005fb44f.cpp": (
+            "0x005FADA0",
+            "0x005FB44F",
+            "0x005FAE8F",
+            "0x005FAEBB",
+            "0x005FB3C0",
+            "0x005FB44F",
+            "0x005FC160",
+            "0x005FC0C0",
+            "0x005FC110",
+            "0x005F6250",
+            "0x006494C4",
+            "0x004A60BF",
+            "0x004A610F",
+            "0x005FAEA3",
+            "0x004AA11",
+            "kConAIModuleTypeId = 0x3EA",
+            '"ConAI"',
+            "ownerId, std::uint32_t argument008",
+            "ConstructConAIObject_005FC160(&fieldF4)",
+            "ConstructConAIObject_005FC160(&field178)",
+            "fieldF4.field6C = &fieldF4",
+            "fieldF4.field70 = &fieldF4",
+            "field178.field6C = &field178",
+            "field178.field70 = &field178",
+            "field2FC = -1.0f",
+            "field300 = -1.0f",
+            "field304 = -1.0f",
+            "field308 = kConAIDestroyedListMarker",
+            "field30C = kConAIDestroyedListMarker",
+            "field310 = 0",
+            "field1F8[0] = '\\0'",
+            "if (fieldF0 > 0)",
+            "DestroyFirstConAIList_005FC0C0(this)",
+            "DestroySecondConAIList_005FC110(this)",
+            "The larger alternate constructor at 0x005FAEC0 and its 39 calls to guarded-",
+            "remain the next ConAI slice",
+            "Byte-equivalence verification is still pending.",
+        ),
         "diplomacy_ai_component_005fa470_005fa5df.cpp": (
             "0x005FA470",
             "0x005FA5DF",
@@ -1962,6 +2042,7 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     tactical_header_path = ai_root / "tactical_ai.h"
     trade_header_path = ai_root / "trade_ai.h"
     inf_header_path = ai_root / "inf_ai.h"
+    conai_header_path = ai_root / "conai.h"
     diplomacy_header_path = ai_root / "diplomacy_ai.h"
     emotional_header_path = ai_root / "emotional_ai.h"
     resource_header_path = ai_root / "resource_ai.h"
@@ -1971,6 +2052,7 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert tactical_header_path.is_file()
     assert trade_header_path.is_file()
     assert inf_header_path.is_file()
+    assert conai_header_path.is_file()
     assert diplomacy_header_path.is_file()
     assert emotional_header_path.is_file()
     assert resource_header_path.is_file()
@@ -1983,9 +2065,37 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     tactical_header = tactical_header_path.read_text(encoding="utf-8")
     trade_header = trade_header_path.read_text(encoding="utf-8")
     inf_header = inf_header_path.read_text(encoding="utf-8")
+    conai_header = conai_header_path.read_text(encoding="utf-8")
     diplomacy_header = diplomacy_header_path.read_text(encoding="utf-8")
     emotional_header = emotional_header_path.read_text(encoding="utf-8")
     resource_header = resource_header_path.read_text(encoding="utf-8")
+    for token in (
+        'struct ConAIObject',
+        'offsetof(ConAIObject, field6C) == 0x6C',
+        'offsetof(ConAIObject, field70) == 0x70',
+        'offsetof(ConAIObject, field74) == 0x74',
+        'offsetof(ConAIObject, field78) == 0x78',
+        'offsetof(ConAIObject, field7C) == 0x7C',
+        'sizeof(ConAIObject) == 0x80',
+        'struct ConAIComponent : AIObjectIdentity',
+        'Construct005FADA0(std::uint32_t ownerId, std::uint32_t argument008)',
+        'DeletingDestroy005FAEA0(std::uint32_t deletingFlags)',
+        'ScalarDestroy005FB3D0()',
+        'offsetof(ConAIComponent, fieldF0) == 0x0F0',
+        'offsetof(ConAIComponent, fieldF4) == 0x0F4',
+        'offsetof(ConAIComponent, field174) == 0x174',
+        'offsetof(ConAIComponent, field178) == 0x178',
+        'offsetof(ConAIComponent, field1F8) == 0x1F8',
+        'sizeof(ConAIComponent::field1F8) == 0x104',
+        'offsetof(ConAIComponent, field2FC) == 0x2FC',
+        'offsetof(ConAIComponent, field300) == 0x300',
+        'offsetof(ConAIComponent, field304) == 0x304',
+        'offsetof(ConAIComponent, field308) == 0x308',
+        'offsetof(ConAIComponent, field30C) == 0x30C',
+        'offsetof(ConAIComponent, field310) == 0x310',
+        'sizeof(ConAIComponent) == 0x314',
+    ):
+        assert token in conai_header, token
     for token in (
         'struct DiplomacyAIComponent : AIObjectIdentity',
         'Construct005FA470(std::uint32_t ownerId, std::uint32_t argument008)',
@@ -3052,6 +3162,28 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
          '0x0048A070 preserves +0xF0 through the scalar destructor',
          '0x0048A070 preserves +0xF4 through the scalar destructor',
          '0x0048A070 closes the stream before freeing the Resource AI component',
+         'kConAIModuleTypeId = 0x3EA',
+         'kConAIOwnerId = 0x87',
+         'kConAIArgument008 = 0x12345678',
+         'kConAIName[] = "ConAI"',
+         'conai.Construct005FADA0(kConAIOwnerId, kConAIArgument008)',
+         'conai.ScalarDestroy005FB3D0()',
+         'conai.DeletingDestroy005FAEA0(0)',
+         'conai.DeletingDestroy005FAEA0(1)',
+         '0x005FADA0 clears the field at +0xF0',
+         '0x005FADA0 clears the field at +0x174',
+         "0x005FADA0 restores the first object's field at +0x6C",
+         "0x005FADA0 restores the second object's field at +0x70",
+         '0x005FADA0 writes one terminator to the field at +0x1F8',
+         '0x005FADA0 stores -1.0f at +0x2FC, +0x300, and +0x304',
+         '0x005FB3D0 clears the first list count at +0xF0',
+         '0x005FB3D0 clears the second list count at +0x174',
+         "0x005FB3D0 resets the first object's fields at +0x6C and +0x70",
+         "0x005FB3D0 resets the second object's fields at +0x6C and +0x70",
+         '0x005FB3D0 preserves the field at +0x1F8',
+         '0x005FB3D0 preserves the float fields at +0x2FC through +0x304',
+         '0x005FB3D0 preserves the fields at +0x308 through +0x310',
+         '0x005FAEA0 skips the first list when +0xF0 is zero and still destroys the second list',
          'kInfAIModuleTypeId = 0x3ED',
          'kInfAIOwnerId = 0x44',
          'kInfAIArgument008 = 0x1234ABCD',

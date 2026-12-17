@@ -1,0 +1,264 @@
+# ConAI base component
+
+## Scope
+
+The readable local 1.0c image has the following identity.
+
+- File `orig/AGE2_X1_1_0C_EN/age2_x1.unwrapped.exe`
+- SHA-256 `DC237D160E4F556B2202C483CA88ED598A2121599848FA8AB59A624B674C05E`
+
+This slice promotes the first ConAI component constructor, the deleting
+destructor, and the scalar destructor. The component is a reconstruction view of
+the identity-bearing ConAI base subobject. It models the observed layout through
+`+0x310` and has size `0x314`. The larger alternate constructor at
+`0x005FAEC0` is not reconstructed in this component slice.
+
+| Address range | Meaning |
+|---|---|
+| `0x005FADA0` to `0x005FAE8F` | First ConAI component constructor |
+| `0x005FAE92` to `0x005FAE9F` | Fourteen separator NOP bytes |
+| `0x005FAEA0` to `0x005FAEBB` | ConAI deleting destructor |
+| `0x005FAEBE` to `0x005FAEBF` | Two separator NOP bytes |
+| `0x005FAEC0` to `0x005FB3C0` | Alternate ConAI component constructor |
+| `0x005FB3C3` to `0x005FB3CF` | Thirteen separator NOP bytes |
+| `0x005FB3D0` to `0x005FB44F` | ConAI scalar destructor |
+
+The complete `0x005FADA0` through `0x005FB44F` grouping is preserved in
+[`conai_component_005fada0_005fb44f_disassembly.txt`](conai_component_005fada0_005fb44f_disassembly.txt).
+It contains 1712 bytes, 535 instructions, and SHA-256
+`899443A8ADE658D39F10644DDEAAD217649E89A4984C014F4FF76727B3AB298A`.
+
+Two direct enclosing constructors call this component and establish its extent:
+
+| Wrapper | Call site | Behavior after the call |
+|---|---|---|
+| `0x004A60B0` | `0x004A60BF` | Clears the field at `+0x314` and installs outer vtable `0x00639E84` |
+| `0x004A6100` | `0x004A610F` | Clears the field at `+0x314` and installs outer vtable `0x00639E84` |
+
+Those wrapper writes place the first outer field immediately after the ConAI
+component at `+0x314`. This is the strongest direct evidence for the component
+size. The reconstructed ConAI component size of `0x314` bytes is therefore supported by the wrappers.
+
+## Layout
+
+The identity base occupies `0xF0` bytes, matching the other reconstructed AI
+components. Beyond that base, the observed ConAI layout is:
+
+| Offset | Width | Model | Observed meaning |
+|---|---:|---|---|
+| `+0xF0` | 4 | `std::int32_t fieldF0` | Signed count associated with the first list cleanup routine |
+| `+0xF4` | `0x80` | `ConAIObject fieldF4` | First inline object; constructed by `0x005FC160` |
+| `+0x174` | 4 | `std::int32_t field174` | Signed count associated with the second list cleanup routine |
+| `+0x178` | `0x80` | `ConAIObject field178` | Second inline object; constructed by `0x005FC160` |
+| `+0x1F8` | `0x104` | `char field1F8[0x104]` | Byte region; constructor writes only its first byte |
+| `+0x2FC` | 4 | `float field2FC` | Initialized to `-1.0f` |
+| `+0x300` | 4 | `float field300` | Initialized to `-1.0f` |
+| `+0x304` | 4 | `float field304` | Initialized to `-1.0f` |
+| `+0x308` | 4 | `std::uint32_t field308` | Initialized to `0xFFFFFFFF` |
+| `+0x30C` | 4 | `std::uint32_t field30C` | Initialized to `0xFFFFFFFF` |
+| `+0x310` | 4 | `std::uint32_t field310` | Initialized to zero |
+
+The `ConAIObject` subobject is `0x80` bytes:
+
+| Offset | Width | Model | Observed meaning |
+|---|---:|---|---|
+| `+0x00` | 4 | `void *vtablePointer` | Installed by `0x005FC160` as `0x006495A0` |
+| `+0x04` to `+0x6B` | `0x68` | Reserved bytes | Not reconstructed in this component slice |
+| `+0x6C` | 4 | `void *field6C` | Used as the forward link by the first cleanup routine |
+| `+0x70` | 4 | `void *field70` | Used together with `+0x6C`; interpreted conservatively as a reverse link |
+| `+0x74` | 4 | `void *field74` | Cleared by `0x005FC160`; higher meaning unknown |
+| `+0x78` | 4 | `void *field78` | Cleared by `0x005FC160`; higher meaning unknown |
+| `+0x7C` | 4 | `void *field7C` | Cleared by `0x005FC160`; higher meaning unknown |
+
+The use of `+0x6C` and `+0x70` as a linked-list pair is supported by
+`0x005FC0C0` and `0x005FC110`. The constructor restores those two fields on both
+inline objects so each object points back to itself. The cleanup helpers also reset
+those two fields to the owning object's address and clear the associated count.
+The earlier fields at `+0x04` through `+0x6B` remain unreconstructed.
+
+## Constructor `0x005FADA0`
+
+This is a 32-bit x86 `thiscall` constructor. RET 8 establishes two four-byte
+stack arguments. The method returns the object in `EAX`.
+
+The method clears +0xF0 and +0x174, constructs two inline 0x80-byte ConAI
+objects at +0xF4 and +0x178, stores -1.0f at +0x2FC, +0x300, and +0x304,
+and stores -1 at +0x308 and +0x30C and zero at +0x310. It writes one
+terminator byte to +0x1F8. The scalar destructor calls first-list cleanup helper
+0x005FC0C0 only when +0xF0 is non-null; more precisely, it calls it only when
+that signed count is greater than zero. It calls second-list cleanup helper
+0x005FC110 unconditionally.
+
+The method performs the following observable behavior:
+
+1. Read its first stack argument from `[ESP+4]`.
+2. Read its second stack argument from `[ESP+8]`.
+3. Push the second argument and the first argument.
+4. Push module-type value `0x3EA`.
+5. Push the retail `"ConAI"` string at `0x006812F0`.
+6. Call identity constructor `0x005F61B0`.
+7. Clear the signed count at `+0xF0`.
+8. Call inline-object constructor `0x005FC160` with `ECX = this + 0xF4`.
+9. Clear the signed count at `+0x174`.
+10. Call inline-object constructor `0x005FC160` with `ECX = this + 0x178`.
+11. Install vtable `0x006494C4`.
+12. Restore the first object's `+0x6C` and `+0x70` fields to point back to itself.
+13. Restore the second object's `+0x6C` and `+0x70` fields to point back to itself.
+14. Store `-1.0f` at `+0x2FC`, `+0x300`, and `+0x304`.
+15. Store `-1` at `+0x308` and `+0x30C`.
+16. Store zero at `+0x310`.
+17. Write one terminator byte to `+0x1F8`.
+18. Return the object and remove eight argument bytes.
+
+The identity constructor receives these arguments:
+
+| Base-constructor argument | Value |
+|---|---|
+| `+0x04` | `"ConAI"` |
+| `+0x08` | `0x3EA` |
+| `+0x0C` | ConAI constructor argument 1 |
+| `+0x10` | ConAI constructor argument 2 |
+
+The corrected identity layout shows that `0x005F61B0` stores its third argument
+at `+0x4C` and does not read its fourth argument. Therefore ConAI argument 1
+becomes the identity owner identifier. ConAI argument 2 reaches only the unread
+fourth identity argument.
+
+`0x005FC160` is not reconstructed here. Its observed effect on the fields used
+by this component is to install vtable `0x006495A0` and clear the fields at
+`+0x6C`, `+0x70`, `+0x74`, `+0x78`, and `+0x7C`. The component constructor then
+restores `+0x6C` and `+0x70` on both inline objects. This yields two
+self-referential list sentinels.
+
+## Deleting destructor `0x005FAEA0`
+
+This is the deleting destructor. It saves `ESI`, calls `0x005FB3D0`, tests only
+bit zero of its one stack argument, and passes the object to `0x006137BE` only
+when that bit is set. Other flag bits are ignored. It returns the object in
+`EAX` and cleans four bytes with `RET 4` at `0x005FAEBB`.
+
+## Scalar destructor `0x005FB3D0`
+
+This scalar destructor first installs `0x006494C4` at `+0x00`. It then performs
+these calls:
+
+1. Inspect the signed count at `+0xF0`.
+2. Call `0x005FC0C0` only when that count is greater than zero.
+3. Call `0x005FC110` unconditionally.
+4. Jump to `0x005F6250`.
+
+The jump is at `0x005FB43B` and is a tail transfer. Consequently, the
+observable end state uses the identity outer vtable `0x00648EE4`, not the
+temporary ConAI vtable `0x006494C4`.
+
+`0x005FC0C0` is not reconstructed as a separate callable in this slice. Its
+component-level observable behavior is:
+
+1. Reset the first inline object's `+0x6C` and `+0x70` fields to point back to
+   that same object.
+2. Clear the signed count at `+0xF0`.
+
+`0x005FC110` is also not reconstructed as a separate callable here. Its
+component-level observable behavior is:
+
+1. Inspect the signed count at `+0x174`.
+2. If that count is non-zero, reset the second inline object's `+0x6C` and
+   `+0x70` fields to point back to that same object.
+3. Clear the signed count at `+0x174`.
+
+Those two helpers also visit any earlier linked elements through their vtables and
+perform cleanup beyond this component slice. That earlier cleanup is not reconstructed
+here.
+
+## Vtable and callers
+
+The ConAI component vtable at `0x006494C4` begins with:
+
+| Slot | Target |
+|---:|---|
+| `+0x00` | `0x005FAEA0` |
+| `+0x04` | `0x005F6300` |
+| `+0x08` | `0x005246B0` |
+| `+0x0C` | `0x005246A0` |
+| `+0x10` | `0x005246B0` |
+| `+0x14` | `0x005FD550` |
+| `+0x18` | `0x005F6310` |
+| `+0x1C` | `0x005246A0` |
+| `+0x20` | `0x004BBE30` |
+| `+0x24` | `0x004BBE30` |
+| `+0x28` | `0x004BBE30` |
+| `+0x2C` | `0x00553E90` |
+| `+0x30` | `0x00553E90` |
+| `+0x34` | `0x005246B0` |
+| `+0x38` | `0x00553E90` |
+| `+0x3C` | `0x005FB450` |
+| `+0x40` | `0x005FB930` |
+| `+0x44` | `0x00553E90` |
+| `+0x48` | `0x005FBE10` |
+| `+0x4C` | `0x005FBEE0` |
+
+The direct call sites for the ConAI callables recovered here are:
+
+| Call site | Target | Classification |
+|---|---|---|
+| `0x004A60BF` | `0x005FADA0` | Direct call inside wrapper `0x004A60B0` |
+| `0x004A610F` | `0x005FAEC0` | Direct call inside wrapper `0x004A6100` |
+| `0x005FAEA3` | `0x005FB3D0` | Internal deleting-destructor call |
+| `0x004AA11` | `0x005FB3D0` | Direct call outside this component grouping |
+
+Wrapper `0x004A60B0` and wrapper `0x004A6100` each clear `+0x314` and install
+outer vtable `0x00639E84` after their ConAI constructor call. Those writes provide
+direct component-size evidence and establish that `+0x314` belongs to the
+enclosing object, not to this ConAI base component.
+
+## Reconstruction and verification
+
+The promoted source is
+[`src/pc/ai/conai_component_005fada0_005fb44f.cpp`](../src/pc/ai/conai_component_005fada0_005fb44f.cpp).
+The component declaration is in
+[`src/pc/ai/conai.h`](../src/pc/ai/conai.h). The expanded native behavior test is
+[`src/pc/ai/pc_ai_object_identity_test.cpp`](../src/pc/ai/pc_ai_object_identity_test.cpp).
+
+The native test checks:
+
+- The exact return object from the constructor.
+- Installation of the ConAI vtable.
+- Construction of the identity base through `0x005F61B0`.
+- The retail `"ConAI"` name and module type `0x3EA`.
+- The two signed counts at `+0xF0` and `+0x174`.
+- The two inline objects' vtable `0x006495A0`.
+- The restoration of each inline object's `+0x6C` and `+0x70` fields to point
+  back to itself.
+- The clear state of each inline object's `+0x74`, `+0x78`, and `+0x7C` fields.
+- The single terminator written to `+0x1F8`.
+- The float and integer fields at `+0x2FC` through `+0x310`.
+- The zero-count and positive-count cleanup paths.
+- The reset behavior of both inline objects after scalar destruction.
+- Flags-zero and flags-one deleting-destructor behavior.
+- Close-before-free ordering.
+- The observed `0x314`-byte component size and field layout.
+
+An incremental MSVC x86 build configured 53 promoted PC-native source units,
+1,223 production reconstruction translation units, and 29 recovered and
+PC-native test translation units. All 14 registered PC-native CTest executables
+and both retail-data checks passed.
+
+## Limits
+
+- `ConAIComponent`, `ConAIObject`, `fieldF0`, `field174`, and the positional
+  fields from `+0x1F8` through `+0x310` are observational names. The retail
+  image has no usable MSVC RTTI or exported C++ symbol for these types.
+- The strongest structural evidence says `+0xF0` and `+0x174` are signed counts,
+  but their exact gameplay meanings remain unknown.
+- The fields at `+0x6C` and `+0x70` are used as linked-list connections, but
+  the reversed order of those two links is not proven from this slice alone.
+- The fields at `+0x74`, `+0x78`, and `+0x7C` are only observed to be cleared.
+- The fields at `+0x04` through `+0x6B` in each inline object remain
+  unreconstructed.
+- The larger alternate constructor at 0x005FAEC0 is not reconstructed in this
+  component slice.
+- The internal behavior of `0x005FC160`, `0x005FC0C0`, `0x005FC110`, and the
+  earlier linked-element cleanup remains unreconstructed.
+- The outer wrappers `0x004A60B0` and `0x004A6100`, their field at `+0x314`,
+  and their outer vtable `0x00639E84` remain outside this component slice.
+- Final linked-image placement and byte equivalence remain pending.

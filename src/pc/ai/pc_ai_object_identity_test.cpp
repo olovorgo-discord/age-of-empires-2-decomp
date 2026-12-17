@@ -25,6 +25,9 @@
 //   0x005F6310 common-AI history stream toggle
 //   0x005F63A0 common-AI history record formatter
 //   0x005F6FA0 InfAI component constructor
+//   0x005FADA0 ConAI component constructor
+//   0x005FAEA0 ConAI deleting destructor
+//   0x005FB3D0 ConAI scalar destructor
 //   0x005FA470 Diplomacy AI component constructor
 //   0x005FA4E0 Diplomacy AI deleting destructor
 //   0x005FA500 Diplomacy AI alternate constructor
@@ -35,6 +38,7 @@
 // History globals are 0x00792A3C and 0x00680A3C.
 
 #include "ai_object_identity.h"
+#include "conai.h"
 #include "diplomacy_ai.h"
 #include "emotional_ai.h"
 #include "inf_ai.h"
@@ -81,6 +85,10 @@ constexpr std::uint32_t kTradeAIOwnerId = 0x11;
 constexpr std::uint32_t kTradeAIArgument008 = 0xAABBCCDD;
 constexpr std::uint32_t kTradeAIAlternateOwnerId = 0x19;
 constexpr std::uint32_t kTradeAIUnusedArgument008 = 0x77665544;
+constexpr std::uint32_t kConAIModuleTypeId = 0x3EA;
+constexpr std::uint32_t kConAIOwnerId = 0x87;
+constexpr std::uint32_t kConAIArgument008 = 0x12345678;
+constexpr char kConAIName[] = "ConAI";
 constexpr std::uint32_t kDiplomacyAIModuleTypeId = 0x3EB;
 constexpr std::uint32_t kDiplomacyAIOwnerId = 0x99;
 constexpr std::uint32_t kDiplomacyAIArgument008 = 0x12349ABC;
@@ -137,6 +145,8 @@ void *kStrategyAIObjectVtable = reinterpret_cast<void *>(0x00648BA0);
 void *kTacticalAIObjectVtable = reinterpret_cast<void *>(0x00648AE4);
 void *kTradeAIObjectVtable = reinterpret_cast<void *>(0x00648924);
 void *kInfAIObjectVtable = reinterpret_cast<void *>(0x00649100);
+void *kConAIObjectVtable = reinterpret_cast<void *>(0x006494C4);
+void *kConAIInlineObjectVtable = reinterpret_cast<void *>(0x006495A0);
 void *kDiplomacyAIObjectVtable = reinterpret_cast<void *>(0x00649404);
 void *kEmotionalAIObjectVtable = reinterpret_cast<void *>(0x00649344);
 void *kResourceAIObjectVtable = reinterpret_cast<void *>(0x0063996C);
@@ -236,6 +246,25 @@ void VerifyLayoutContracts() {
     static_assert(sizeof(aoe2::pc::AIObjectIdentity) == 0x0F0);
     static_assert(offsetof(aoe2::pc::TradeAIComponent, fieldF0) == 0x0F0);
     static_assert(sizeof(aoe2::pc::TradeAIComponent) == 0x0F4);
+    static_assert(offsetof(aoe2::pc::ConAIObject, field6C) == 0x6C);
+    static_assert(offsetof(aoe2::pc::ConAIObject, field70) == 0x70);
+    static_assert(offsetof(aoe2::pc::ConAIObject, field74) == 0x74);
+    static_assert(offsetof(aoe2::pc::ConAIObject, field78) == 0x78);
+    static_assert(offsetof(aoe2::pc::ConAIObject, field7C) == 0x7C);
+    static_assert(sizeof(aoe2::pc::ConAIObject) == 0x80);
+    static_assert(offsetof(aoe2::pc::ConAIComponent, fieldF0) == 0x0F0);
+    static_assert(offsetof(aoe2::pc::ConAIComponent, fieldF4) == 0x0F4);
+    static_assert(offsetof(aoe2::pc::ConAIComponent, field174) == 0x174);
+    static_assert(offsetof(aoe2::pc::ConAIComponent, field178) == 0x178);
+    static_assert(offsetof(aoe2::pc::ConAIComponent, field1F8) == 0x1F8);
+    static_assert(sizeof(aoe2::pc::ConAIComponent::field1F8) == 0x104);
+    static_assert(offsetof(aoe2::pc::ConAIComponent, field2FC) == 0x2FC);
+    static_assert(offsetof(aoe2::pc::ConAIComponent, field300) == 0x300);
+    static_assert(offsetof(aoe2::pc::ConAIComponent, field304) == 0x304);
+    static_assert(offsetof(aoe2::pc::ConAIComponent, field308) == 0x308);
+    static_assert(offsetof(aoe2::pc::ConAIComponent, field30C) == 0x30C);
+    static_assert(offsetof(aoe2::pc::ConAIComponent, field310) == 0x310);
+    static_assert(sizeof(aoe2::pc::ConAIComponent) == 0x314);
     static_assert(offsetof(aoe2::pc::DiplomacyAIComponent, fieldF0) == 0x0F0);
     static_assert(offsetof(aoe2::pc::DiplomacyAIComponent, fieldF4) == 0x0F4);
     static_assert(sizeof(aoe2::pc::DiplomacyAIComponent::fieldF4) == 0x28);
@@ -329,6 +358,32 @@ int FlushAIHistoryStream_00617115(PCAIHistoryStream *stream) {
 void FreeMemory_006137BE(void *pointer) {
     freedPointers.push_back(pointer);
     Record("free", PointerText(pointer));
+}
+
+void ConstructConAIObject_005FC160(aoe2::pc::ConAIObject *object) {
+    object->vtablePointer = reinterpret_cast<void *>(0x006495A0);
+    object->field6C = nullptr;
+    object->field70 = nullptr;
+    object->field74 = nullptr;
+    object->field78 = nullptr;
+    object->field7C = nullptr;
+    Record("construct-conai-object", PointerText(object));
+}
+
+void DestroyFirstConAIList_005FC0C0(aoe2::pc::ConAIComponent *object) {
+    object->fieldF4.field6C = &object->fieldF4;
+    object->fieldF4.field70 = &object->fieldF4;
+    object->fieldF0 = 0;
+    Record("destroy-conai-first-list", PointerText(object));
+}
+
+void DestroySecondConAIList_005FC110(aoe2::pc::ConAIComponent *object) {
+    if (object->field174 != 0) {
+        object->field178.field6C = &object->field178;
+        object->field178.field70 = &object->field178;
+        object->field174 = 0;
+    }
+    Record("destroy-conai-second-list", PointerText(object));
 }
 
 void ReadGuardedBytes_00542850(std::uint32_t streamDescriptor, void *destination, std::uint32_t count) {
@@ -626,6 +681,137 @@ int main() {
                   {"free", PointerText(&emotional)},
               },
           "0x005FA0F0 closes the stream before freeing the Emotional AI component");
+
+    ResetHistoryDependencies();
+    aoe2::pc::ConAIComponent conai{};
+    std::fill(reinterpret_cast<char *>(&conai), reinterpret_cast<char *>(&conai) + sizeof(conai), '#');
+    conai.vtablePointer = kCorruptAIObjectVtable;
+    aoe2::pc::ConAIComponent *conAIResult = conai.Construct005FADA0(kConAIOwnerId, kConAIArgument008);
+    Check(conAIResult == &conai, "0x005FADA0 returns the ConAI component");
+    Check(conai.vtablePointer == kConAIObjectVtable, "0x005FADA0 installs the ConAI vtable");
+    Check(conai.baseObject.vtablePointer == kEmbeddedAIObjectVtable, "0x005FADA0 constructs the embedded object through the identity constructor");
+    Check(conai.baseObject.moduleTypeId == kConAIModuleTypeId, "0x005FADA0 supplies the ConAI module-type value 0x3EA");
+    CheckPrefix(conai.baseObject.name, kConAIName, 0x3F, "0x005FADA0 copies and zero-pads the retail ConAI name");
+    Check(conai.ownerId == kConAIOwnerId, "0x005FADA0 stores its first argument as the owner identifier");
+    Check(conai.fieldF0 == 0, "0x005FADA0 clears the field at +0xF0");
+    Check(conai.field174 == 0, "0x005FADA0 clears the field at +0x174");
+    Check(conai.fieldF4.vtablePointer == kConAIInlineObjectVtable, "0x005FADA0 constructs the first inline object through helper 0x005FC160");
+    Check(conai.fieldF4.field6C == &conai.fieldF4, "0x005FADA0 restores the first object's field at +0x6C");
+    Check(conai.fieldF4.field70 == &conai.fieldF4, "0x005FADA0 restores the first object's field at +0x70");
+    Check(conai.field178.vtablePointer == kConAIInlineObjectVtable, "0x005FADA0 constructs the second inline object through helper 0x005FC160");
+    Check(conai.field178.field6C == &conai.field178, "0x005FADA0 restores the second object's field at +0x6C");
+    Check(conai.field178.field70 == &conai.field178, "0x005FADA0 restores the second object's field at +0x70");
+    Check(conai.fieldF4.field74 == reinterpret_cast<void *>(0) && conai.fieldF4.field78 == reinterpret_cast<void *>(0) &&
+              conai.fieldF4.field7C == reinterpret_cast<void *>(0),
+          "0x005FADA0 clears the first object's linked-list fields at +0x74 through +0x7C");
+    Check(conai.field178.field74 == reinterpret_cast<void *>(0) && conai.field178.field78 == reinterpret_cast<void *>(0) &&
+              conai.field178.field7C == reinterpret_cast<void *>(0),
+          "0x005FADA0 clears the second object's linked-list fields at +0x74 through +0x7C");
+    Check(conai.field1F8[0] == '\0', "0x005FADA0 writes one terminator to the field at +0x1F8");
+    Check(std::all_of(conai.field1F8 + 1, conai.field1F8 + sizeof(conai.field1F8), [](char value) { return value == '#'; }),
+          "0x005FADA0 leaves the remainder of the 0x104-byte field at +0x1F8 unchanged");
+    Check(conai.field2FC == -1.0f && conai.field300 == -1.0f && conai.field304 == -1.0f, "0x005FADA0 stores -1.0f at +0x2FC, +0x300, and +0x304");
+    Check(conai.field308 == 0xFFFFFFFFu && conai.field30C == 0xFFFFFFFFu && conai.field310 == 0,
+          "0x005FADA0 stores -1 at +0x308 and +0x30C and zero at +0x310");
+    Check(std::memcmp(conai.ownerName, "Unknown", sizeof("Unknown")) == 0,
+          "0x005FADA0 copies the retail Unknown owner name through the identity constructor");
+    Check(conai.field90 == 0 && conai.field94 == 0, "0x005FADA0 clears the identity fields at +0x90 and +0x94");
+    Check(conai.field98 == 0 && conai.historyLoggingEnabled == 0, "0x005FADA0 clears the identity fields at +0x98 and +0x9C");
+    Check(conai.fieldA0 == 0 && conai.fieldA4 == 0, "0x005FADA0 clears the identity fields at +0xA0 and +0xA4");
+    Check(conai.fieldE4 == 5 && conai.fieldE8 == 0x32 && conai.fieldEC == 0,
+          "0x005FADA0 initializes the identity construction fields at +0xE4 through +0xEC");
+    CheckEvent(0, "copy-base", std::string(kConAIName) + "|" + PointerText(conai.baseObject.name) + "|63");
+    CheckEvent(1, "construct-conai-object", PointerText(&conai.fieldF4));
+    CheckEvent(2, "construct-conai-object", PointerText(&conai.field178));
+    Check(events.size() == 3, "0x005FADA0 constructs both inline ConAI objects exactly once");
+
+    ResetHistoryDependencies();
+    SeedIdentity(conai);
+    conai.vtablePointer = kCorruptAIObjectVtable;
+    conai.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    conai.fieldF0 = 3;
+    conai.field174 = 2;
+    conai.fieldF4.field6C = &conai;
+    conai.fieldF4.field70 = &conai.fieldF4;
+    conai.field178.field6C = &conai.field178;
+    conai.field178.field70 = &conai;
+    conai.field1F8[0] = 'C';
+    conai.field1F8[0x103] = 'N';
+    conai.field2FC = -2.0f;
+    conai.field300 = -3.0f;
+    conai.field304 = -4.0f;
+    conai.field308 = 0x12345678;
+    conai.field30C = 0x9ABCDEF0;
+    conai.field310 = 0xCAFEBABE;
+    conai.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    conai.ScalarDestroy005FB3D0();
+    Check(conai.vtablePointer == kOuterAIObjectVtable,
+          "0x005FB3D0 tail-jumps to the identity scalar destructor and restores the outer identity vtable");
+    Check(conai.baseObject.vtablePointer == kEmbeddedAIObjectVtable,
+          "0x005FB3D0 restores the embedded vtable after closing the shared history stream");
+    Check(conai.fieldF0 == 0, "0x005FB3D0 clears the first list count at +0xF0");
+    Check(conai.field174 == 0, "0x005FB3D0 clears the second list count at +0x174");
+    Check(conai.fieldF4.field6C == &conai.fieldF4 && conai.fieldF4.field70 == &conai.fieldF4,
+          "0x005FB3D0 resets the first object's fields at +0x6C and +0x70");
+    Check(conai.field178.field6C == &conai.field178 && conai.field178.field70 == &conai.field178,
+          "0x005FB3D0 resets the second object's fields at +0x6C and +0x70");
+    Check(conai.field1F8[0] == 'C' && conai.field1F8[0x103] == 'N', "0x005FB3D0 preserves the field at +0x1F8");
+    Check(conai.field2FC == -2.0f && conai.field300 == -3.0f && conai.field304 == -4.0f,
+          "0x005FB3D0 preserves the float fields at +0x2FC through +0x304");
+    Check(conai.field308 == 0x12345678 && conai.field30C == 0x9ABCDEF0 && conai.field310 == 0xCAFEBABE,
+          "0x005FB3D0 preserves the fields at +0x308 through +0x310");
+    Check(CommonAIHistoryStream_00792A3C == nullptr, "0x005FB3D0 clears the shared history stream");
+    Check(conai.fieldA0 == 0, "0x005FB3D0 clears the identity field at +0xA0");
+    Check(freedPointers.empty(), "0x005FB3D0 performs no deallocation");
+    Check(events ==
+              std::vector<DependencyEvent>{
+                  {"destroy-conai-first-list", PointerText(&conai)},
+                  {"destroy-conai-second-list", PointerText(&conai)},
+                  {"close", "stream"},
+              },
+          "0x005FB3D0 destroys both inline lists before closing the shared history stream");
+
+    ResetHistoryDependencies();
+    SeedIdentity(conai);
+    conai.vtablePointer = kCorruptAIObjectVtable;
+    conai.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    conai.fieldF0 = 0;
+    conai.field174 = 2;
+    conai.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::ConAIComponent *conAIFlagsZeroResult = conai.DeletingDestroy005FAEA0(0);
+    Check(conAIFlagsZeroResult == &conai, "0x005FAEA0 returns the ConAI component with flags zero");
+    Check(conai.vtablePointer == kOuterAIObjectVtable, "0x005FAEA0 ends with the restored identity outer vtable");
+    Check(freedPointers.empty(), "0x005FAEA0 does not free the ConAI component with flags zero");
+    Check(events ==
+              std::vector<DependencyEvent>{
+                  {"destroy-conai-second-list", PointerText(&conai)},
+                  {"close", "stream"},
+              },
+          "0x005FAEA0 skips the first list when +0xF0 is zero and still destroys the second list");
+
+    ResetHistoryDependencies();
+    SeedIdentity(conai);
+    conai.vtablePointer = kCorruptAIObjectVtable;
+    conai.baseObject.vtablePointer = kCorruptAIObjectVtable;
+    conai.fieldF0 = 3;
+    conai.field174 = 2;
+    conai.historyLoggingEnabled = 1;
+    CommonAIHistoryStream_00792A3C = &fakeStream;
+    aoe2::pc::ConAIComponent *conAIFlagsOneResult = conai.DeletingDestroy005FAEA0(1);
+    Check(conAIFlagsOneResult == &conai, "0x005FAEA0 returns the ConAI component with flags one");
+    Check(conai.vtablePointer == kOuterAIObjectVtable, "0x005FAEA0 restores the identity outer vtable before freeing");
+    Check(freedPointers.size() == 1, "0x005FAEA0 frees only the ConAI component when bit zero is set");
+    Check(freedPointers.at(0) == &conai, "0x005FAEA0 passes the ConAI component to free memory");
+    Check(events ==
+              std::vector<DependencyEvent>{
+                  {"destroy-conai-first-list", PointerText(&conai)},
+                  {"destroy-conai-second-list", PointerText(&conai)},
+                  {"close", "stream"},
+                  {"free", PointerText(&conai)},
+              },
+          "0x005FAEA0 destroys both inline lists before closing the stream and freeing the component");
 
     ResetHistoryDependencies();
     aoe2::pc::DiplomacyAIComponent diplomacy{};
