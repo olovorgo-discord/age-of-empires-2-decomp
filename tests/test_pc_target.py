@@ -548,6 +548,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             95,
         ),
         (
+            "sub_list_action_name_accessors_005fe070_005fe1cf_disassembly.txt",
+            0x5FE070,
+            0x5FE1D0,
+            "DA5D64AF42B4E554FF8066359CBA04375EDB3BEC4AD982C7742623DBFE9F17B3",
+            150,
+        ),
+        (
             "diplomacy_ai_component_005fa470_005fa5df_disassembly.txt",
             0x5FA470,
             0x5FA5E0,
@@ -661,14 +668,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,395 build edges" in normalized_analysis
+    assert "executed 1,400 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,234 production reconstruction translation units" in normalized_analysis
+    assert "1,235 production reconstruction translation units" in normalized_analysis
     assert "1,256" in normalized_analysis
-    assert "40 test units comprise" in normalized_analysis
-    assert "All sixty-four promoted source units" in normalized_analysis
+    assert "41 test units comprise" in normalized_analysis
+    assert "All sixty-five promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -1047,6 +1054,53 @@ def test_pc_sub_list_master_notification_analysis_documents_evidence() -> None:
         "fatal error LNK1120: 1 unresolved externals",
         "PASS: SubList master notification at 0x005FDF90 through 0x005FE06F",
         "No synthetic null guard is added for `+0x34`",
+        "Final linked-image placement and byte equivalence remain pending.",
+    ):
+        assert token in normalized_analysis, token
+
+
+def test_pc_sub_list_action_name_accessors_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "sub_list_action_name_accessors_005fe070_005fe1cf.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FE070",
+        "0x005FE18F",
+        "0x005FE190",
+        "0x005FE1A0",
+        "0x005FE1B0",
+        "0x005FE1C0",
+        "0x005FE1CF",
+        "0x005FE145",
+        "0x005FE148",
+        "0x005FE0FB",
+        "0x005FE124",
+        "0x005FE11F",
+        "352 bytes",
+        "150",
+        "99",
+        "DA5D64AF42B4E554FF8066359CBA04375EDB3BEC4AD982C7742623DBFE9F17B3",
+        "D50B12E726A09AD94C1915CB16FC4B854C97F791",
+        "SubList::func_0013C260",
+        "func_0013C430",
+        "func_0013C440",
+        "func_0013C450",
+        "func_0013C460",
+        '"MoveNoSearch"',
+        '"Unknown"',
+        "REPNE SCASB",
+        "NOT ECX",
+        "REP MOVSD",
+        "REP MOVSB",
+        "destination bytes after the terminator are left unchanged",
+        "does not bound the copied length",
+        "changes only the one byte at `+0x3C`",
+        "fatal error LNK1120: 5 unresolved externals",
+        "PASS: SubList action-name and field accessors at 0x005FE070 through 0x005FE1CF",
         "Final linked-image placement and byte equivalence remain pending.",
     ):
         assert token in normalized_analysis, token
@@ -3120,6 +3174,38 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "m_field30 = record;",
             "Byte-equivalence verification is still pending.",
         ),
+        "sub_list_action_name_accessors_005fe070_005fe1cf.cpp": (
+            "0x005FE070",
+            "0x005FE1CF",
+            "SubList::func_0013C260",
+            "0x005FE148",
+            '"None"',
+            '"Done"',
+            '"Wait"',
+            '"Search"',
+            '"Goto"',
+            '"Goto2"',
+            '"Work"',
+            '"Work2"',
+            '"Return"',
+            '"Turn"',
+            '"Delay"',
+            '"Move"',
+            '"Attack"',
+            '"Failed"',
+            '"Invalidated"',
+            '"MoveNoSearch"',
+            "void CopySelectedActionName(void *destination, const char *source)",
+            "std::strlen(source) + 1",
+            "std::memcpy(destination, source, lengthIncludingTerminator)",
+            "void SubList::GetActionName_005FE070(void *destination)",
+            "float SubList::GetField20Float_005FE190()",
+            "float SubList::GetField24Float_005FE1A0()",
+            "float SubList::GetField28Float_005FE1B0()",
+            "void SubList::SetField3C_005FE1C0(std::uint8_t value)",
+            "m_field3C = value;",
+            "Byte-equivalence verification is still pending.",
+        ),
         "game_world_accessors_43e320.cpp": (
             "0x0043E320",
             "0x0043E367",
@@ -5038,6 +5124,33 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in sub_list_master_notification_test, token
 
+    sub_list_action_name_test_path = core_root / "pc_sub_list_action_name_accessors_test.cpp"
+    assert sub_list_action_name_test_path.is_file()
+    sub_list_action_name_test = sub_list_action_name_test_path.read_text(encoding="utf-8")
+    for token in (
+        "0x005FE070, 0x005FE190, 0x005FE1A0,",
+        "0x005FE1B0, and 0x005FE1C0.",
+        'const char *const actionNames[16]',
+        '"MoveNoSearch"',
+        'void CheckActionName(SubList &object, std::uint8_t action, const char *expected)',
+        "object.GetActionName_005FE070(destination)",
+        "std::memcmp(destination, expected, copiedSize) == 0",
+        "0x005FE070 copies the selected action name and terminator",
+        "0x005FE070 leaves every byte after the terminator unchanged",
+        "object.GetField20Float_005FE190() == 12.5f",
+        '"0x005FE190 returns the float at +0x20"',
+        "object.GetField24Float_005FE1A0() == -3.25f",
+        '"0x005FE1A0 returns the float at +0x24"',
+        "object.GetField28Float_005FE1B0() == 7.75f",
+        '"0x005FE1B0 returns the float at +0x28"',
+        "object.SetField3C_005FE1C0(0x5C)",
+        '"0x005FE1C0 stores its byte argument at +0x3C"',
+        "objectBytes[0x3B] == kFill && objectBytes[0x3D] == kFill",
+        '"0x005FE1C0 changes only the byte at +0x3C"',
+        "PASS: SubList action-name and field accessors at 0x005FE070 through 0x005FE1CF",
+    ):
+        assert token in sub_list_action_name_test, token
+
     sub_list_header_path = PROJECT_ROOT / "include" / "sub_list.h"
     assert sub_list_header_path.is_file()
     sub_list_header = sub_list_header_path.read_text(encoding="utf-8")
@@ -5089,6 +5202,11 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "void CallSubListEventMethod44_005FDF90(SubList *self, void *world, void *currentMaster, void *masterRecord);",
         "void CallSubListCollectionEventMethod1C_005FDF90(void *list, void *world, void *currentMaster, void *masterRecord);",
         "void CallPlayerNotificationMethod4C_005FDF90(void *player, std::int32_t notification);",
+        "void GetActionName_005FE070(void *destination);",
+        "float GetField20Float_005FE190();",
+        "float GetField24Float_005FE1A0();",
+        "float GetField28Float_005FE1B0();",
+        "void SetField3C_005FE1C0(std::uint8_t value);",
     ):
         assert token in sub_list_header, token
 
@@ -5296,6 +5414,22 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
         "aoe2_pc_sub_list_master_notification_test)"
         in cmake
     )
+    assert "add_executable(aoe2_pc_sub_list_action_name_accessors_test" in cmake
+    assert (
+        "configure_reconstruction_target("
+        "aoe2_pc_sub_list_action_name_accessors_test)"
+        in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_sub_list_action_name_accessors_test PRIVATE "
+        "aoe2_pc_promoted)"
+        in cmake
+    )
+    assert (
+        "add_test(NAME aoe2_pc_sub_list_action_name_accessors_tests COMMAND "
+        "aoe2_pc_sub_list_action_name_accessors_test)"
+        in cmake
+    )
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
     assert "add_test(NAME aoe2_pc_render_tests COMMAND aoe2_pc_render_test)" in cmake
@@ -5482,7 +5616,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_sub_list_collection_test'",
         "'aoe2_pc_sub_list_targets_test'",
         "'aoe2_pc_sub_list_master_notification_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests|aoe2_pc_sub_list_collection_tests|aoe2_pc_sub_list_targets_tests|aoe2_pc_sub_list_master_notification_tests)$",
+        "'aoe2_pc_sub_list_action_name_accessors_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests|aoe2_pc_conai_plan_loader_tests|aoe2_pc_conai_position_lookup_tests|aoe2_pc_build_ai_constructors_tests|aoe2_pc_sub_list_lifecycle_tests|aoe2_pc_sub_list_collection_tests|aoe2_pc_sub_list_targets_tests|aoe2_pc_sub_list_master_notification_tests|aoe2_pc_sub_list_action_name_accessors_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):

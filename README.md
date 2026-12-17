@@ -19,16 +19,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,395 Ninja build edges, compiled 1,234 production reconstruction translation
-units, and compiled 40 test translation units. The 40 test units comprise 14
-recovered native tests and twenty-six modern PC-native behavior tests. The build
-promotes sixty-four PC-native source units, including thirty-five render-path
+1,400 Ninja build edges, compiled 1,235 production reconstruction translation
+units, and compiled 41 test translation units. The 41 test units comprise 14
+recovered native tests and twenty-seven modern PC-native behavior tests. The build
+promotes sixty-five PC-native source units, including thirty-five render-path
 sources, nineteen AI sources covering identity, construction, lifecycle, history,
 and the ConAI, BuildAI, Diplomacy, Emotional, Resource, Trade, Tactical,
 Strategy, and InfAI components, object helpers, plan updater, serializer, plan
-loader, query methods, position lookups, and embedded list initialization, five
+loader, query methods, position lookups, and embedded list initialization, six
 core sources covering game-world accessors, SubList lifecycle, SubList
-collection, SubList targets, and SubList master notification, two UI
+collection, SubList targets, SubList master notification, and SubList
+action-name and field accessors, two UI
 sources, one performance source, and two memory helpers.
 
 The newest render routines are the RenderManager deleting destructor at
@@ -227,6 +228,21 @@ slot `+0x1C` before replacing `+0x30`. The retail sequence retains the final
 candidate value when no comparison succeeds, so a non-zero `+0x40` still causes
 a player notification. Detailed evidence is in
 [`analysis/sub_list_master_notification_005fdf90_005fe06f.md`](analysis/sub_list_master_notification_005fdf90_005fe06f.md).
+
+
+The SubList action-name and field-accessor slice is `0x005FE070` through
+`0x005FE1CF`. Its 352 bytes contain 150 linear instructions and hash to
+`DA5D64AF42B4E554FF8066359CBA04375EDB3BEC4AD982C7742623DBFE9F17B3`.
+`0x005FE070` dispatches action byte `+0x0C` through a sixteen-entry jump table
+embedded at `0x005FE148`, copies the selected string plus its terminator with
+inline length scanning and dword/remainder copies, and selects `"Unknown"` for
+every action above fifteen. The exact PC order is `"None"`, `"Done"`, `"Wait"`,
+`"Search"`, `"Goto"`, `"Goto2"`, `"Work"`, `"Work2"`, `"Return"`, `"Turn"`,
+`"Delay"`, `"Move"`, `"Attack"`, `"Failed"`, `"Invalidated"`, and
+`"MoveNoSearch"`. The following three callables return the dword values at
+`+0x20`, `+0x24`, and `+0x28`, and `0x005FE1C0` stores one byte at `+0x3C`.
+Detailed evidence is in
+[`analysis/sub_list_action_name_accessors_005fe070_005fe1cf.md`](analysis/sub_list_action_name_accessors_005fe070_005fe1cf.md).
 
 
 The Diplomacy AI component is at `0x005FA470`, `0x005FA4E0`,
@@ -428,6 +444,8 @@ the SubList target notes are in
 [`analysis/sub_list_targets_005fddf0_005fdf8f.md`](analysis/sub_list_targets_005fddf0_005fdf8f.md),
 the SubList master-notification notes are in
 [`analysis/sub_list_master_notification_005fdf90_005fe06f.md`](analysis/sub_list_master_notification_005fdf90_005fe06f.md),
+the SubList action-name and field-accessor notes are in
+[`analysis/sub_list_action_name_accessors_005fe070_005fe1cf.md`](analysis/sub_list_action_name_accessors_005fe070_005fe1cf.md),
 the Diplomacy AI component notes are in
 [`analysis/diplomacy_ai_component_005fa470_005fa5df.md`](analysis/diplomacy_ai_component_005fa470_005fa5df.md),
 the Emotional AI component notes are in

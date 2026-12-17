@@ -333,6 +333,11 @@ public:
     void SetField10_005FDE90(void *target);
     void SetField14_005FDF10(void *target);
     void UpdateMaster_005FDF90(void *world);
+    void GetActionName_005FE070(void *destination);
+    float GetField20Float_005FE190();
+    float GetField24Float_005FE1A0();
+    float GetField28Float_005FE1B0();
+    void SetField3C_005FE1C0(std::uint8_t value);
 };
 
 extern "C" {
