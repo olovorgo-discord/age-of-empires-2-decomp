@@ -367,6 +367,15 @@ source count to 54, the production reconstruction translation-unit count to
 registered PC-native CTest executable count to 15. All 15 registered CTest
 executables and both retail-data checks passed.
 
+The query-method slice at `0x005FBE10`, `0x005FBE60`, and `0x005FBEE0` adds
+`src/pc/ai/conai_query_methods_005fbe10_005fbf6f.cpp` and
+`src/pc/ai/pc_conai_query_methods_test.cpp`, bringing the current totals to 57
+promoted PC-native source units, 1,227 production reconstruction translation
+units, 33 recovered and PC-native test translation units, and 18 registered
+PC-native CTest executables. All 18 registered CTest executables and both
+retail-data checks passed. The detailed query evidence is in
+[`conai_query_methods_005fbe10_005fbf6f.md`](conai_query_methods_005fbe10_005fbf6f.md).
+
 The plan-helper slice at `0x005FBC10` and `0x005FBC20` adds
 `src/pc/ai/conai_plan_helpers_005fbc10_005fbe0f.cpp` and
 `src/pc/ai/pc_conai_plan_helpers_test.cpp`, bringing the current totals to 56

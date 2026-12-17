@@ -19,11 +19,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,355 Ninja build edges, compiled 1,226 production reconstruction translation
-units, and compiled 32 test translation units. The 32 test units comprise 14
-recovered native tests and eighteen modern PC-native behavior tests. The build
-promotes fifty-six PC-native source units, including thirty-five render-path
-sources, fifteen AI sources covering identity, construction, lifecycle, history,
+1,360 Ninja build edges, compiled 1,227 production reconstruction translation
+units, and compiled 33 test translation units. The 33 test units comprise 14
+recovered native tests and nineteen modern PC-native behavior tests. The build
+promotes fifty-seven PC-native source units, including thirty-five render-path
+sources, sixteen AI sources covering identity, construction, lifecycle, history,
 and the ConAI, Diplomacy, Emotional, Resource, Trade, Tactical, Strategy, and
 InfAI components, object helpers, plan updater, and serializer, one
 game-world source, two UI sources, one performance source, and two memory
@@ -109,6 +109,13 @@ visited first-list item, and removes items outside the observed bounds. Equality
 is retained at all four bounds, each removal decrements the count once, and the
 count never bounds traversal. The native fixture links eight items with a
 stored count of nine, removes three, and retains five.
+
+The ConAI query methods are `0x005FBE10`, `0x005FBE60`, and `0x005FBEE0`.
+All three walk the first list and stop at the first match. The first method
+updates the matched item's `+0x78`. The other two clear `+0x74` and `+0x78`,
+read `+0x0C`, pass `-1` to `0x005CA680`, optionally decrement `+0x7C`, and
+return `+0x0C`, or `-1` when no item matches. The native fixture uses a count of
+zero with three linked items and two duplicate positions.
 
 The ConAI helper ranges are `0x005FC0C0` through `0x005FC30F` and
 `0x005FD640` through `0x005FD84F`. They recover the base-object default,

@@ -97,6 +97,9 @@ struct ConAIComponent : AIObjectIdentity {
     std::uint32_t Serialize005FB450(std::uint32_t serializer);
     char *GetText005FBC10();
     void UpdateFirstList005FBC20(std::int32_t field308, std::int32_t field30C, float field2FC, float field300, float field304);
+    void MatchQuerySetField78_005FBE10(const ConAIObject *query, std::uint32_t value);
+    std::uint32_t MatchQueryGetField0C_005FBE60(const ConAIObject *query, std::uint32_t flag);
+    std::uint32_t MatchPositionGetField0C_005FBEE0(float x, float y, std::uint32_t flag);
     void DestroyFirstList005FC0C0();
     void DestroySecondList005FC110();
 };

@@ -471,6 +471,13 @@ def test_recent_pc_native_grouping_evidence_matches_reference_image() -> None:
             156,
         ),
         (
+            "conai_query_methods_005fbe10_005fbf6f_disassembly.txt",
+            0x5FBE10,
+            0x5FBF70,
+            "071521642FE8F617121EE80FCC8A7AE20D5AC3792A1309A6B73C4700EACC439F",
+            158,
+        ),
+        (
             "conai_derived_object_005fc0c0_005fc30f_disassembly.txt",
             0x5FC0C0,
             0x5FC310,
@@ -598,14 +605,14 @@ def test_pc_analysis_documents_limits_and_source_scope() -> None:
     normalized_analysis = " ".join(analysis.split())
 
     assert "90.485 percent" in normalized_analysis
-    assert "executed 1,355 build edges" in normalized_analysis
+    assert "executed 1,360 build edges" in normalized_analysis
     assert "4,809" in normalized_analysis
     assert "651" in normalized_analysis
     assert "122" in normalized_analysis
-    assert "1,226 production reconstruction translation units" in normalized_analysis
-    assert "1,255" in normalized_analysis
-    assert "32 test units comprise" in normalized_analysis
-    assert "All fifty-six promoted source units" in normalized_analysis
+    assert "1,227 production reconstruction translation units" in normalized_analysis
+    assert "1,256" in normalized_analysis
+    assert "33 test units comprise" in normalized_analysis
+    assert "All fifty-seven promoted source units" in normalized_analysis
     assert "large static reconstruction corpus" in normalized_analysis
 
 
@@ -918,6 +925,65 @@ def test_pc_conai_plan_helpers_analysis_documents_evidence() -> None:
         assert token in normalized_analysis, token
 
 
+def test_pc_conai_query_methods_analysis_documents_evidence() -> None:
+    analysis = (
+        (PROJECT_ROOT / "analysis" / "conai_query_methods_005fbe10_005fbf6f.md")
+        .read_text(encoding="utf-8")
+    )
+
+    normalized_analysis = " ".join(analysis.split())
+
+    for token in (
+        "0x005FBE10",
+        "0x005FBE60",
+        "0x005FBEE0",
+        "0x005FBF6F",
+        "0x005FC270",
+        "0x005FC2B0",
+        "0x005FC2C0",
+        "0x005FC2E0",
+        "0x005FD7D0",
+        "0x005FD7E0",
+        "0x005812D0",
+        "0x005CA680",
+        "0x00639ECC",
+        "0x0064950C",
+        "0x00639ED0",
+        "0x00649510",
+        "0x00639ED4",
+        "0x00649514",
+        "352 bytes",
+        "158",
+        "071521642FE8F617121EE80FCC8A7AE20D5AC3792A1309A6B73C4700EACC439F",
+        "The vtable order is `0x005FBE10`, `0x005FBEE0`, and `0x005FBE60`.",
+        "all method names here are observational reconstruction names",
+        "component offset `+0x160`",
+        "The signed count at `+0xF0` is neither read nor changed.",
+        "compares `+0x50` and `+0x54`",
+        "stores its second argument in the matched item's `+0x78` field",
+        "Later duplicate matches are not visited.",
+        "Clears `+0x74` through `0x005FC2B0`.",
+        "Clears `+0x78` through `0x005FC2C0`.",
+        "Reads `+0x0C` through external getter `0x005812D0`.",
+        "Passes `-1` to external method `0x005CA680`.",
+        "Decrements `+0x7C` through `0x005FC2E0` only when its second argument is one.",
+        "Returns the value read from `+0x0C`.",
+        "The getter call happens before the method call.",
+        "obtained through getters `0x005FD7D0` and `0x005FD7E0`",
+        "links three first-list items while deliberately storing a count of zero",
+        "proving that all three methods stop at the first match",
+        "`0x005FBE10` updates only the first duplicate match's `+0x78`.",
+        "`0x005CA680` receives `-1`.",
+        "Missed query and position searches return `0xFFFFFFFF`",
+        "exactly three unresolved external methods",
+        "func_0013F190",
+        "func_0013F220",
+        "func_0013F2F0",
+        "Final linked-image placement and byte equivalence remain pending.",
+    ):
+        assert token in normalized_analysis, token
+
+
 def test_pc_resource_ai_analysis_documents_evidence() -> None:
     analysis = (
         (PROJECT_ROOT / "analysis" / "resource_ai_component_0048a030_0048a11f.md")
@@ -1220,6 +1286,38 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
             "InvokeFirstVirtualDestroy(item, kDeletingFlagBit);",
             "item = next;",
             "does not add cycle protection",
+            "Byte-equivalence verification is still pending.",
+        ),
+        "conai_query_methods_005fbe10_005fbf6f.cpp": (
+            "0x005FBE10",
+            "0x005FBE60",
+            "0x005FBEE0",
+            "0x005FBF6F",
+            "0x005FC270",
+            "0x005FC2B0",
+            "0x005FC2C0",
+            "0x005FC2E0",
+            "0x005FD7D0",
+            "0x005FD7E0",
+            "0x005812D0",
+            "0x005CA680",
+            "kNoMatch = 0xFFFFFFFFu",
+            "kMethodArgument = 0xFFFFFFFFu",
+            "kDecrementFlag = 1U",
+            "kClearField = 0",
+            "NextFirstListItem",
+            "FinishMatch",
+            "MatchQuerySetField78_005FBE10",
+            "MatchQueryGetField0C_005FBE60",
+            "MatchPositionGetField0C_005FBEE0",
+            "ConAIObject::AreFieldsEqual005FC270(*item, *query)",
+            "item->SetField78_005FC2C0(value)",
+            "CallConAIObjectGetter005812D0(item)",
+            "CallConAIObjectMethod_005CA680(item, kMethodArgument)",
+            "item->DecrementField7C_005FC2E0()",
+            "item->GetField50_005FD7D0() == x",
+            "item->GetField54_005FD7E0() == y",
+            "does not detect cycles",
             "Byte-equivalence verification is still pending.",
         ),
         "conai_object_helpers_005fc0c0_005fc30f_005fd640_005fd84f.cpp": (
@@ -3939,6 +4037,40 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     ):
         assert token in conai_plan_helpers_test, token
 
+    conai_query_test_path = ai_root / "pc_conai_query_methods_test.cpp"
+    assert conai_query_test_path.is_file()
+    conai_query_test = conai_query_test_path.read_text(encoding="utf-8")
+    for token in (
+        "// Native behavior coverage for 0x005FBE10 through 0x005FBF6F.",
+        "0x005812D0",
+        "0x005CA680",
+        "kNoMatch = 0xFFFFFFFFu",
+        "InitializeItem(items[0], 1.0f, 2.0f, 100)",
+        "InitializeItem(items[1], 1.0f, 2.0f, 200)",
+        "InitializeItem(items[2], 3.0f, 4.0f, 300)",
+        "component.fieldF0 = 0",
+        "component.MatchQuerySetField78_005FBE10(&query, 77)",
+        '"0x005FBE10 updates the first matching item\'s field at +0x78"',
+        '"0x005FBE10 does not update a later duplicate match"',
+        "component.MatchQueryGetField0C_005FBE60(&query, 1)",
+        '"0x005FBE60 returns the first matching item\'s field at +0x0C"',
+        '"0x005FBE60 calls getter 0x005812D0 first"',
+        '"0x005FBE60 calls method 0x005CA680 second with -1"',
+        "component.MatchQueryGetField0C_005FBE60(&query, 0)",
+        '"0x005FBE60 does not decrement +0x7C when its second argument is zero"',
+        "component.MatchQueryGetField0C_005FBE60(&query, 1)",
+        '"0x005FBE60 returns -1 when no item matches"',
+        "component.MatchPositionGetField0C_005FBEE0(1.0f, 2.0f, 0)",
+        '"0x005FBEE0 returns the first position match\'s field at +0x0C"',
+        "component.MatchPositionGetField0C_005FBEE0(3.0f, 4.0f, 1)",
+        '"0x005FBEE0 decrements +0x7C when its third argument is one"',
+        "component.MatchPositionGetField0C_005FBEE0(9.0f, 9.0f, 1)",
+        '"0x005FBEE0 returns -1 when no position matches"',
+        "externalCalls.size() == 2",
+        "externalCalls.empty()",
+    ):
+        assert token in conai_query_test, token
+
     cmake = (PROJECT_ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
     assert re.search(r"^    pc$", cmake, re.MULTILINE) is not None
     assert "add_library(aoe2_pc_promoted STATIC ${PC_PROMOTED_SOURCES})" in cmake
@@ -3992,6 +4124,18 @@ def test_pc_native_render_and_memory_translations_exist() -> None:
     assert (
         "add_test(NAME aoe2_pc_conai_plan_helpers_tests COMMAND "
         "aoe2_pc_conai_plan_helpers_test)"
+    ) in cmake
+    assert "add_executable(aoe2_pc_conai_query_methods_test" in cmake
+    assert (
+        "configure_reconstruction_target(aoe2_pc_conai_query_methods_test)" in cmake
+    )
+    assert (
+        "target_link_libraries(aoe2_pc_conai_query_methods_test PRIVATE "
+        "aoe2_pc_promoted)"
+    ) in cmake
+    assert (
+        "add_test(NAME aoe2_pc_conai_query_methods_tests COMMAND "
+        "aoe2_pc_conai_query_methods_test)"
     ) in cmake
     assert "add_executable(aoe2_pc_render_test" in cmake
     assert "target_link_libraries(aoe2_pc_render_test PRIVATE aoe2_pc_promoted)" in cmake
@@ -4171,7 +4315,8 @@ def test_windows_build_script_registers_all_pc_validation_gates() -> None:
         "'aoe2_pc_conai_object_helpers_test'",
         "'aoe2_pc_conai_component_serialize_test'",
         "'aoe2_pc_conai_plan_helpers_test'",
-        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests)$",
+        "'aoe2_pc_conai_query_methods_test'",
+        "^(aoe2_pc_render_tests|aoe2_pc_loader_tests|aoe2_pc_edge_loader_tests|aoe2_pc_cleanup_tests|aoe2_pc_dynamic_slp_tests|aoe2_pc_dynamic_slp_destructor_tests|aoe2_pc_memory_helper_tests|aoe2_pc_render_manager_destroy_tests|aoe2_pc_game_world_accessors_tests|aoe2_pc_shared_base_registry_transition_tests|aoe2_pc_one_button_tech_tree_command_tests|aoe2_pc_one_button_tech_tree_state_tests|aoe2_pc_game_session_performance_tests|aoe2_pc_ai_object_identity_tests|aoe2_pc_conai_object_helpers_tests|aoe2_pc_conai_component_serialize_tests|aoe2_pc_conai_plan_helpers_tests|aoe2_pc_conai_query_methods_tests)$",
         "& $retailTest $RetailInstallRoot",
         "& $edgeTest $RetailInstallRoot",
     ):
