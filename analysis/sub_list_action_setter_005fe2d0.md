@@ -47,26 +47,26 @@ The method then reads the low byte of its stack argument and stores it at
 `+0x0C`. The action comparison subtracts `2`, then `2`, then `7`.
 
 - Action `2` selects the Wait path.
-- Action `4` selects the Search path.
+- Action `4` selects the Goto path.
 - Action `11` selects the Move path.
 - Every other action returns after the common collection clear and action store.
 
 The recovered action-name table maps actions `2`, `4`, and `11` to `"Wait"`,
-`"Search"`, and `"Move"`.
+`"Goto"`, and `"Move"`.
 
 ## Wait path at 0x005FE457
 
 For action `2`, the method loads the context at `+0x08`, loads the world pointer
-at context `+0x08`, and loads the object pointer at context `+0x04`. It then
+at context `+0x08`, and loads the vtable pointer at context `+0x00`. It then
 loads the dword at world `+0x18`, pushes that value, and calls virtual slot
-`+0x40` on the context object.
+`+0x40` with the context object in `ECX`.
 
 The reconstruction represents this indirect call with
 `CallSubListContextObjectSlot40`. It passes the context object and the world
 `+0x18` value as explicit arguments. No null guard is added for the context,
 world, or context object.
 
-## Search and Move lookup
+## Goto and Move lookup
 
 Actions `4` and `11` share one path beginning at `0x005FE317`.
 
@@ -116,9 +116,11 @@ pointers, but the method discards those writes and retains the original fields.
 If `0x0057EE00` returns null, the method skips `0x0057B7E0` entirely and also
 retains the original fields.
 
-The context layout therefore gains fields `field38` and `field3C`. Their first
-three pointers occupy `0x0C` bytes, so the padding from `+0x0C` to `+0x38` is
-`0x2C` bytes.
+The context is a virtual object. Its first four dword-sized fields are the
+vtable at `+0x00`, a positional field at `+0x04`, the world pointer at `+0x08`,
+and the resolver source at `+0x0C`. Fields `+0x38` and `+0x3C` are raw 32-bit
+dwords, not pointers. A later consumer, `0x004D3740` at `0x005FE480`, loads
+those two values as floats, confirming the raw representation.
 
 ## Action-object construction
 
@@ -245,16 +247,23 @@ reconstructed setter, so recursive Wait clears the collection again and invokes
 context slot `+0x40`. A separate constructor-returns-null case was added. The
 complete 29-test gate passed after each correction.
 
-The fixture checks unsupported actions, Wait, Search, and Move. It verifies all
+A later cross-slice audit of `0x005FE480` and its calls through `0x004D3740`
+corrected three interpretations. Context `+0x00` is the vtable pointer, so
+Wait passes the context object itself. Context `+0x38` and `+0x3C` are raw
+32-bit dwords. The action-name table also establishes action `4` as `"Goto"`.
+The full modern PC gate grew to thirty tests and passed after these
+corrections.
+
+The fixture checks unsupported actions, Wait, Goto, and Move. It verifies all
 of the following.
 
 - The collection is cleared before the new action byte is stored.
 - Unsupported actions perform no lookup, allocation, construction, or recursive
   Wait call.
-- Wait passes context `+0x04` and world `+0x18` to context slot `+0x40`.
-- Search follows global `+0x424`, owner `+0x74`, and passes world `+0x08` to
+- Wait passes the context object and world `+0x18` to context slot `+0x40`.
+- Goto follows global `+0x424`, owner `+0x74`, and passes world `+0x08` to
   `0x0057EE00`.
-- Search passes the lookup result and context fields `+0x38` and `+0x3C` to
+- Goto passes the lookup result and raw context dwords `+0x38` and `+0x3C` to
   `0x0057B7E0`.
 - A true coordinate transform updates `+0x20` and `+0x24`.
 - A false coordinate transform leaves `+0x20` and `+0x24` unchanged.
@@ -279,5 +288,6 @@ of the following.
   lookup context, context, world, or context object.
 - The `0x00601C20` state-dependent slot `+0x00` branch remains unreconstructed.
 - Final linked-image placement and byte equivalence remain pending.
-- The next contiguous method begins at `0x005FE480` and is not recovered in
-  this slice.
+- The next contiguous method begins at `0x005FE480`. Its reconstruction and
+  native coverage are documented in
+  [`sub_list_action_processor_005fe480.md`](sub_list_action_processor_005fe480.md).

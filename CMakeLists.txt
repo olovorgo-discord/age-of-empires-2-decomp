@@ -215,6 +215,11 @@ add_executable(aoe2_pc_sub_list_action_setter_test
 configure_reconstruction_target(aoe2_pc_sub_list_action_setter_test)
 target_link_libraries(aoe2_pc_sub_list_action_setter_test PRIVATE aoe2_pc_promoted)
 add_test(NAME aoe2_pc_sub_list_action_setter_tests COMMAND aoe2_pc_sub_list_action_setter_test)
+add_executable(aoe2_pc_sub_list_action_processor_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/core/pc_sub_list_action_processor_005fe480_test.cpp")
+configure_reconstruction_target(aoe2_pc_sub_list_action_processor_test)
+target_link_libraries(aoe2_pc_sub_list_action_processor_test PRIVATE aoe2_pc_promoted)
+add_test(NAME aoe2_pc_sub_list_action_processor_tests COMMAND aoe2_pc_sub_list_action_processor_test)
 add_executable(aoe2_pc_render_test
     "${CMAKE_CURRENT_SOURCE_DIR}/src/pc/render/pc_render_test.cpp")
 configure_reconstruction_target(aoe2_pc_render_test)

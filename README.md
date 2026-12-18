@@ -19,10 +19,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_windows.ps1 -Cle
 
 The latest clean run used the MSVC 14.50.35717 toolset and compiler 19.50 for x86, and completed with exit code 0.
 It verified all three reference binaries, generated the PC inventory, executed
-1,415 Ninja build edges, compiled 1,238 production reconstruction translation
-units, and compiled 44 test translation units. The 44 test units comprise 14
+1,420 Ninja build edges, compiled 1,239 production reconstruction translation
+units, and compiled 45 test translation units. The 45 test units comprise 15
 recovered native tests and thirty modern PC-native behavior tests. The build
-promotes sixty-eight PC-native source units, including thirty-five render-path
+promotes sixty-nine PC-native source units, including thirty-five render-path
 sources, nineteen AI sources covering identity, construction, lifecycle, history,
 and the ConAI, BuildAI, Diplomacy, Emotional, Resource, Trade, Tactical,
 Strategy, and InfAI components, object helpers, plan updater, serializer, plan
@@ -279,13 +279,28 @@ contain 148 instructions and hash to
 occupies derived vtable slot `+0x5C`. It clears the collection at `+0x34`,
 stores the low action byte at `+0x0C`, and specializes actions `2`, `4`, and
 `11`. Wait invokes context slot `+0x40` with context `+0x04` and world `+0x18`.
-Search and Move resolve through global `+0x424`, owner `+0x74`, and
+Goto and Move resolve through global `+0x424`, owner `+0x74`, and
 `0x0057EE00`, optionally transform `+0x20` and `+0x24` through `0x0057B7E0`,
 allocate a `0x44`-byte object, construct it through `0x005FFCA0`, add it
 through `0x00601C20`, and set its `+0x3C` byte to one through `0x005FE1C0`.
 Allocation failure and a null constructor result recursively run Wait through
 slot `+0x5C`. Detailed evidence is in
 [`analysis/sub_list_action_setter_005fe2d0.md`](analysis/sub_list_action_setter_005fe2d0.md).
+
+
+The SubList action processor is `0x005FE480` through `0x005FE65F`. Its 480 bytes
+contain 169 linear Capstone instructions and hash to
+`0021A27309DE7A7348DDEBB6FA7671BA4CE743D806BB913913E8388DD59AB343`. The method
+occupies derived vtable slot `+0x28` and correlates with the PlayStation 2
+validation-and-execution method `func_0013BE90`. Done returns one, Goto evaluates
+the collection and transitions a result from one through five to Wait, Work
+performs its two-position validation, optional virtual gate, three terminal
+terrain checks, and resolver notifications, and Failed notifies context slot
+`+0x170` with code `0x1F9` before transitioning to Wait and returning three.
+Every unrecognized action returns zero. The native fixture also proves that Work
+checks context `+0x24` before and after virtual slot `+0x60`, suppressing the
+resolver callback if that field becomes null. Detailed evidence is in
+[`analysis/sub_list_action_processor_005fe480.md`](analysis/sub_list_action_processor_005fe480.md).
 
 
 The Diplomacy AI component is at `0x005FA470`, `0x005FA4E0`,

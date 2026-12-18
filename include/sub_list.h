@@ -41,12 +41,21 @@ struct ScaleInfo {
 };
 
 struct PCSubListStreamContext {
-    void *field04;
+    void *vtablePointerAt00;
+    std::uint32_t field04;
     void *worldAt08;
     void *entitySourceAt0C;
-    unsigned char padding0C[0x38 - 0x0C];
-    void *field38;
-    void *field3C;
+    unsigned char padding10[0x24 - 0x10];
+    void *field24;
+    unsigned char padding28[0x38 - 0x28];
+    union {
+        std::uint32_t field38Bits;
+        float field38Float;
+    };
+    union {
+        std::uint32_t field3CBits;
+        float field3CFloat;
+    };
 };
 
 struct PCSubListLookupOwner {
@@ -92,8 +101,19 @@ struct PCSubListEntityGroup {
     void **entitiesAt04;
 };
 struct PCSubListResolverSource {
-    unsigned char field00[0x8C];
+    void *vtablePointerAt00;
+    unsigned char padding04[0x8C - 0x04];
     void *lookupContextAt8C;
+};
+
+struct PCSubListTerrainSource {
+    unsigned char padding00[0x34];
+    void *terrainAt34;
+};
+
+struct PCSubListCounter {
+    unsigned char padding00[0x04];
+    std::int32_t countAt04;
 };
 
 struct PCSubListTarget {
@@ -350,6 +370,7 @@ public:
     void SetField3C_005FE1C0(std::uint8_t value);
     void SelectMoveOrWait_005FE280(std::uint8_t argument);
     void SetAction_005FE2D0(std::uint8_t action);
+    std::uint8_t ValidateAndExecute_005FE480();
     void *ResolveField18Target_005FE1D0();
     void *ResolveField1CTarget_005FE1F0();
     SubList *ConstructDerivedSubList_005FE210(void *argument04, void *argument08);
@@ -383,9 +404,23 @@ extern "C" {
     void CallPlayerNotificationMethod4C_005FDF90(void *player, std::int32_t notification);
     void CallSubListSetAction_005FE2D0(SubList *self, std::int32_t action);
     void CallSubListCollectionClear_006015E0(ListItem *list);
-    void CallSubListContextObjectSlot40(void *object, void *argument);
+    void CallSubListContextObjectSlot40(PCSubListStreamContext *object, void *argument);
+    std::uint8_t CallSubListCollectionEvaluate_00601BD0(ListItem *list);
+    void CallSubListContextObjectSlot170(PCSubListStreamContext *object, std::uint32_t field04First, std::uint32_t field04Second,
+                                          std::uint32_t eventCode, std::uint32_t category, std::uint32_t argument5,
+                                          std::uint32_t argument6);
+    std::int32_t CallSubListResolvePoint_005FE910(SubList *self);
+    std::uint32_t CallSubListPrimaryPositionQuery_004D3740(PCSubListStreamContext *object, std::int32_t point,
+                                                           std::uint32_t mask);
+    std::uint32_t CallSubListVirtualSlot60(SubList *self);
+    bool CallSubListSecondaryPositionTest_004D3070(PCSubListStreamContext *object, std::int32_t point);
+    std::int32_t CallSubListFloatToInt_006139E4(float value);
+    std::uint8_t CallSubListTerrainType_00584E00(void *terrain, std::int32_t x, std::int32_t y);
+    void CallSubListResolverSlot124(PCSubListResolverSource *object, std::uint32_t field04First, std::uint32_t field04Second,
+                                    std::uint32_t eventCode, std::uint32_t category, std::uint32_t argument5,
+                                    std::uint32_t argument6);
     void *CallSubListCoordinateLookup_0057EE00(void *lookupContext, void *source);
-    bool CallSubListCoordinateTransform_0057B7E0(void *lookup, void *field38, void *field3C, std::uint32_t x,
+    bool CallSubListCoordinateTransform_0057B7E0(void *lookup, std::uint32_t field38, std::uint32_t field3C, std::uint32_t x,
                                                  std::uint32_t y, float *xOut, float *yOut);
     void *CallSubListActionConstructor_005FFCA0(void *memory, void *context, std::uint32_t field20, std::uint32_t field24,
                                                 std::uint32_t field28, float field40, void *field38);

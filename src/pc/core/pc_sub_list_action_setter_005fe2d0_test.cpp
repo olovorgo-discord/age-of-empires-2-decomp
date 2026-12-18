@@ -34,7 +34,7 @@ struct ClearEvent {
 };
 
 struct ContextEvent {
-    void *object;
+    PCSubListStreamContext *object;
     void *argument;
     std::uint8_t fieldCAtCall;
 };
@@ -47,8 +47,8 @@ struct LookupEvent {
 
 struct TransformEvent {
     void *lookup;
-    void *field38;
-    void *field3C;
+    std::uint32_t field38Bits;
+    std::uint32_t field3CBits;
     float inputX;
     float inputY;
     std::uint8_t fieldCAtCall;
@@ -161,7 +161,7 @@ void CallSubListCollectionClear_006015E0(ListItem *list) {
     clearEvents.push_back({list, activeObject->m_fieldC});
 }
 
-void CallSubListContextObjectSlot40(void *object, void *argument) {
+void CallSubListContextObjectSlot40(PCSubListStreamContext *object, void *argument) {
     Record(EventKind::ContextSlot40);
     contextEvents.push_back({object, argument, activeObject->m_fieldC});
 }
@@ -172,7 +172,8 @@ void *CallSubListCoordinateLookup_0057EE00(void *lookupContext, void *source) {
     return lookupResult;
 }
 
-bool CallSubListCoordinateTransform_0057B7E0(void *lookup, void *field38, void *field3C, std::uint32_t x, std::uint32_t y, float *xOut, float *yOut) {
+bool CallSubListCoordinateTransform_0057B7E0(void *lookup, std::uint32_t field38, std::uint32_t field3C, std::uint32_t x, std::uint32_t y,
+                                             float *xOut, float *yOut) {
     Record(EventKind::CoordinateTransform);
     Check(xOut != nullptr, "0x005FE2D0 passes a non-null transformed-X destination");
     Check(yOut != nullptr, "0x005FE2D0 passes a non-null transformed-Y destination");
@@ -222,8 +223,8 @@ void CallSubListSetAction_005FE2D0(SubList *self, std::int32_t action) {
 
 int main() {
     static_assert(offsetof(PCSubListLookupOwner, lookupContextAt74) == 0x74);
-    static_assert(offsetof(PCSubListStreamContext, field38) == 0x38);
-    static_assert(offsetof(PCSubListStreamContext, field3C) == 0x3C);
+    static_assert(offsetof(PCSubListStreamContext, field38Bits) == 0x38);
+    static_assert(offsetof(PCSubListStreamContext, field3CBits) == 0x3C);
     static_assert(offsetof(PCSubListWorld, field18) == 0x18);
     static_assert(offsetof(PCSubListWorld, entityGroupsAtFC) == 0xFC);
     static_assert(offsetof(TechnologyTreeStateObject, lookupOwner424) == 0x424);
@@ -250,8 +251,8 @@ int main() {
     TechnologyTreeStatePointer_007912A0 = &globalState;
 
     context.worldAt08 = &world;
-    context.field38 = reinterpret_cast<void *>(0x11111111);
-    context.field3C = reinterpret_cast<void *>(0x22222222);
+    context.field38Bits = 0x11111111;
+    context.field3CBits = 0x22222222;
     world.field18 = reinterpret_cast<void *>(0x33333333);
     auto *masterField34 = reinterpret_cast<void **>(masterStorage + 0x34);
     *masterField34 = reinterpret_cast<void *>(0x44444444);
@@ -273,7 +274,7 @@ int main() {
     // Wait clears first, stores action 2, then invokes context slot +0x40.
     Seed(object);
     ResetHarness(object);
-    context.field04 = reinterpret_cast<void *>(0x55667788);
+    context.field04 = 0x55667788;
     object.m_field8 = reinterpret_cast<WorldContainer *>(&context);
     object.m_field34 = reinterpret_cast<ListItem *>(listStorage);
     object.m_fieldC = 0x66;
@@ -281,13 +282,13 @@ int main() {
     Check(object.m_fieldC == 2, "Wait stores action 2 at +0x0C");
     CheckSequence({EventKind::ClearCollection, EventKind::ContextSlot40}, "Wait clears the collection and invokes context slot +0x40");
     Check(clearEvents.size() == 1 && clearEvents[0].fieldCAtCall == 0x66, "Wait clears +0x34 before storing action 2");
-    Check(contextEvents.size() == 1 && contextEvents[0].object == context.field04 && contextEvents[0].argument == world.field18 &&
+    Check(contextEvents.size() == 1 && contextEvents[0].object == &context && contextEvents[0].argument == world.field18 &&
               contextEvents[0].fieldCAtCall == 2,
-          "Wait passes context +0x04 and world +0x18 to context slot +0x40");
+          "Wait passes the context object and world +0x18 to context slot +0x40");
     CheckNoConstructionCalls();
     Check(lookupEvents.empty(), "Wait does not perform a coordinate lookup");
 
-    // Search performs a successful coordinate transform and constructs with the
+    // Goto performs a successful coordinate transform and constructs with the
     // non-null master object's +0x34 value.
     Seed(object);
     ResetHarness(object);
@@ -304,33 +305,33 @@ int main() {
     constructedObject.m_field3C = 0x77;
 
     object.SetAction_005FE2D0(4);
-    Check(object.m_fieldC == 4, "Search stores action 4 at +0x0C");
-    Check(object.m_field20_float == 101.5f, "Search stores the transformed X coordinate at +0x20");
-    Check(object.m_field24_float == -42.25f, "Search stores the transformed Y coordinate at +0x24");
-    Check(object.m_field28_float == 7.75f, "Search preserves +0x28 for the constructor");
+    Check(object.m_fieldC == 4, "Goto stores action 4 at +0x0C");
+    Check(object.m_field20_float == 101.5f, "Goto stores the transformed X coordinate at +0x20");
+    Check(object.m_field24_float == -42.25f, "Goto stores the transformed Y coordinate at +0x24");
+    Check(object.m_field28_float == 7.75f, "Goto preserves +0x28 for the constructor");
     CheckSequence({EventKind::ClearCollection, EventKind::CoordinateLookup, EventKind::CoordinateTransform, EventKind::Allocate, EventKind::Construct,
                    EventKind::Add},
-                  "Search clears, resolves, transforms, allocates, constructs, and adds");
-    Check(clearEvents.size() == 1 && clearEvents[0].fieldCAtCall == 0x44, "Search clears +0x34 before storing action 4");
+                  "Goto clears, resolves, transforms, allocates, constructs, and adds");
+    Check(clearEvents.size() == 1 && clearEvents[0].fieldCAtCall == 0x44, "Goto clears +0x34 before storing action 4");
     Check(lookupEvents.size() == 1 && lookupEvents[0].lookupContext == lookupContext && lookupEvents[0].source == &world &&
               lookupEvents[0].fieldCAtCall == 4,
-          "Search follows global +0x424, owner +0x74, and passes world +0x08 to 0x0057EE00");
-    Check(transformEvents.size() == 1 && transformEvents[0].lookup == lookupResult && transformEvents[0].field38 == context.field38 &&
-              transformEvents[0].field3C == context.field3C,
-          "Search passes the lookup result and context fields +0x38 and +0x3C to 0x0057B7E0");
+          "Goto follows global +0x424, owner +0x74, and passes world +0x08 to 0x0057EE00");
+    Check(transformEvents.size() == 1 && transformEvents[0].lookup == lookupResult && transformEvents[0].field38Bits == context.field38Bits &&
+              transformEvents[0].field3CBits == context.field3CBits,
+          "Goto passes the lookup result and raw context fields +0x38 and +0x3C to 0x0057B7E0");
     Check(transformEvents[0].inputX == 10.5f && transformEvents[0].inputY == -3.25f,
           "0x0057B7E0 receives the original +0x20 and +0x24 values as output seeds");
-    Check(allocateEvents.size() == 1 && allocateEvents[0].size == kActionObjectSize, "Search allocates one 0x44-byte action object");
+    Check(allocateEvents.size() == 1 && allocateEvents[0].size == kActionObjectSize, "Goto allocates one 0x44-byte action object");
     Check(constructEvents.size() == 1 && constructEvents[0].memory == &constructedObject && constructEvents[0].context == &context &&
               DecodeFloat(constructEvents[0].field20) == 101.5f && DecodeFloat(constructEvents[0].field24) == -42.25f &&
               DecodeFloat(constructEvents[0].field28) == 7.75f && constructEvents[0].field40 == kConstructorField40 &&
               constructEvents[0].field38 == *masterField34 && constructEvents[0].fieldCAtCall == 4,
-          "Search constructs the action object with transformed coordinates, 0.3f, and master +0x34");
+          "Goto constructs the action object with transformed coordinates, 0.3f, and master +0x34");
     Check(addEvents.size() == 1 && addEvents[0].list == reinterpret_cast<ListItem *>(listStorage) && addEvents[0].item == &constructedObject &&
               addEvents[0].itemField3CAtCall == 0x77,
-          "Search adds through 0x00601C20 before setting the new object's +0x3C byte");
-    Check(constructedObject.m_field3C == 1, "Search sets the new action object's +0x3C byte to one");
-    Check(setActionFallbackEvents.empty(), "successful Search construction does not recursively set Wait");
+          "Goto adds through 0x00601C20 before setting the new object's +0x3C byte");
+    Check(constructedObject.m_field3C == 1, "Goto sets the new action object's +0x3C byte to one");
+    Check(setActionFallbackEvents.empty(), "successful Goto construction does not recursively set Wait");
 
     // A missing lookup skips the coordinate transform and uses world +0x18 when
     // no master object is present.
@@ -391,9 +392,9 @@ int main() {
           "allocation failure invokes slot +0x5C on this object with Wait after retaining action 11");
     Check(clearEvents.size() == 2 && clearEvents[0].fieldCAtCall == 0x22 && clearEvents[1].fieldCAtCall == 11,
           "the recursive Wait call clears the collection again while action 11 is still stored");
-    Check(contextEvents.size() == 1 && contextEvents[0].object == context.field04 && contextEvents[0].argument == world.field18 &&
+    Check(contextEvents.size() == 1 && contextEvents[0].object == &context && contextEvents[0].argument == world.field18 &&
               contextEvents[0].fieldCAtCall == 2,
-          "the recursive Wait call invokes context slot +0x40 with world +0x18");
+          "the recursive Wait call invokes context slot +0x40 on the context object with world +0x18");
 
     // A constructor that returns null follows the same recursive Wait path as
     // allocation failure, even though allocation itself succeeded.
@@ -416,7 +417,7 @@ int main() {
           "a missing lookup and null constructor leave +0x20 and +0x24 unchanged");
     CheckSequence({EventKind::ClearCollection, EventKind::CoordinateLookup, EventKind::Allocate, EventKind::Construct, EventKind::SetActionFallback,
                    EventKind::ClearCollection, EventKind::ContextSlot40},
-                  "Search clears, misses the lookup, constructs null, and recursively runs Wait");
+                  "Goto clears, misses the lookup, constructs null, and recursively runs Wait");
     Check(allocateEvents.size() == 1 && allocateEvents[0].size == kActionObjectSize,
           "the null-constructor case still allocates one 0x44-byte object");
     Check(constructEvents.size() == 1 && constructEvents[0].memory == &constructedObject && constructEvents[0].context == &context &&

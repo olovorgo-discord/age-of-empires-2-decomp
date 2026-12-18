@@ -91,9 +91,10 @@ void ResetStreamFixture(std::initializer_list<StreamTestDataPoint> values) {
 }
 
 struct StreamReferenceChain {
-    void *padding0;
-    void *worldAt8;
-    void *playerSourceAtC;
+    void *vtablePointerAt00;
+    void *field04At04;
+    void *worldAt08;
+    void *playerSourceAt0C;
 };
 
 struct EntityReferenceHolder {
@@ -180,7 +181,7 @@ int VerifyStreamSetup() {
     void *playerArray[4] = {reinterpret_cast<void *>(0x100), reinterpret_cast<void *>(0x101), reinterpret_cast<void *>(0x102), &resolvedPlayerTarget};
     EntityReferenceHolder entityReferences = {nullptr, playerArray};
     world.playersAtFC = &entityReferences;
-    serializationContext.worldAt8 = &world;
+    serializationContext.worldAt08 = &world;
 
     SubList object{};
     Seed(object);
@@ -285,6 +286,10 @@ int VerifyPlayerSetup() {
     return 0;
 }
 int main() {
+    static_assert(offsetof(StreamReferenceChain, vtablePointerAt00) == 0x00);
+    static_assert(offsetof(StreamReferenceChain, field04At04) == 0x04);
+    static_assert(offsetof(StreamReferenceChain, worldAt08) == 0x08);
+    static_assert(offsetof(StreamReferenceChain, playerSourceAt0C) == 0x0C);
     static_assert(offsetof(SubList, m_field18) == 0x18);
     static_assert(offsetof(SubList, m_field1C) == 0x1C);
     static_assert(offsetof(SubList, m_field34) == 0x34);
@@ -316,7 +321,7 @@ int main() {
                                       &constructorResolvedTarget};
     EntityReferenceHolder constructorReferenceHolder = {nullptr, constructorReferences};
     constructorWorld.playersAtFC = &constructorReferenceHolder;
-    constructorContext.worldAt8 = &constructorWorld;
+    constructorContext.worldAt08 = &constructorWorld;
     resolvedPlayer = &constructorResolvedTarget;
 
     SubList object{};

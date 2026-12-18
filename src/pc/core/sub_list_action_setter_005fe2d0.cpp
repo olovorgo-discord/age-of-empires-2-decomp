@@ -4,7 +4,7 @@
 // 0x005FE2D0 is the action setter at derived SubList vtable slot +0x5C. It
 // first clears the collection at +0x34 through 0x006015E0, then stores the
 // low-byte action at +0x0C. Action 2 is Wait and invokes context slot +0x40
-// with context +0x04 and world +0x18. Actions 4 and 11 are Search and Move.
+// with the context object and world +0x18. Actions 4 and 11 are Goto and Move.
 // They resolve a coordinate context through global +0x424, owner +0x74, and
 // 0x0057EE00, optionally transform +0x20 and +0x24 through 0x0057B7E0,
 // allocate a 0x44-byte object, construct it through 0x005FFCA0, add it
@@ -26,7 +26,7 @@
 namespace {
 
 constexpr std::uint8_t kWait = 2;
-constexpr std::uint8_t kSearch = 4;
+constexpr std::uint8_t kGoto = 4;
 constexpr std::uint8_t kMove = 11;
 constexpr std::uint8_t kConstructedField3C = 1;
 constexpr std::uint32_t kActionObjectSize = 0x44;
@@ -44,11 +44,11 @@ void SubList::SetAction_005FE2D0(std::uint8_t action) {
     auto *world = reinterpret_cast<PCSubListWorld *>(context->worldAt08);
 
     if (action == kWait) {
-        CallSubListContextObjectSlot40(context->field04, world->field18);
+        CallSubListContextObjectSlot40(context, world->field18);
         return;
     }
 
-    if (action != kSearch && action != kMove) {
+    if (action != kGoto && action != kMove) {
         return;
     }
 
@@ -58,8 +58,8 @@ void SubList::SetAction_005FE2D0(std::uint8_t action) {
     float transformedX = m_field20_float;
     float transformedY = m_field24_float;
     if (lookup != nullptr) {
-        const bool transformed =
-            CallSubListCoordinateTransform_0057B7E0(lookup, context->field38, context->field3C, m_field20, m_field24, &transformedX, &transformedY);
+        const bool transformed = CallSubListCoordinateTransform_0057B7E0(lookup, context->field38Bits, context->field3CBits, m_field20, m_field24,
+                                                                         &transformedX, &transformedY);
         if (transformed) {
             m_field20_float = transformedX;
             m_field24_float = transformedY;
